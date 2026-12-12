@@ -189,6 +189,8 @@ function EpisodeView({
   const [showText, setShowText] = useState(false);
   const [showVocab, setShowVocab] = useState(false);
   const [revealed, setRevealed] = useState(false);
+  const [audioFailed, setAudioFailed] = useState(false);
+  const useFile = Boolean(ep.audio) && !audioFailed;
   const stopRef = useRef<() => void>(() => undefined);
   const lineRefs = useRef<(HTMLDivElement | null)[]>([]);
 
@@ -227,7 +229,7 @@ function EpisodeView({
       </button>
       <div className="ur2-hero ep">
         <span className="ur2-kicker">
-          Épisode {ep.n} · <span className={'ur2-lv lv-' + ep.lv}>{ep.lv}</span> · ~{minutesOf(script)} min
+          Épisode {ep.n} · <span className={'ur2-lv lv-' + ep.lv}>{ep.lv}</span> · ~{useFile && ep.dur ? Math.max(1, Math.round(ep.dur / 60)) : minutesOf(script)} min
         </span>
         <h1 dir="ltr" lang="fr">
           {ep.fr}
@@ -256,6 +258,11 @@ function EpisodeView({
         )}
       </div>
 
+      {useFile && ep.audio && (
+        <FilePlayer ep={ep} src={ep.audio} onFail={() => setAudioFailed(true)} onEnded={() => setRevealed(true)} />
+      )}
+
+      {!useFile && (
       <div className="ur2-card ur2-player">
         <div className="ur2-row">
           {!playing ? (
@@ -300,6 +307,7 @@ function EpisodeView({
         </div>
         <p className="ur2-muted small">نصيحة: استمع أولاً دون النص، ثم استمع مرة ثانية مع النص، ثم كرّر الجمل بصوت عالٍ.</p>
       </div>
+      )}
 
       {showVocab && (
         <div className="ur2-card">
@@ -320,7 +328,7 @@ function EpisodeView({
         </div>
       )}
 
-      {showText && (
+      {!useFile && showText && (
         <div className="ur2-card">
           <h2>📄 Transcription · نص الحلقة</h2>
           <p className="ur2-muted small">اضغط أي سطر للاستماع منه.</p>
@@ -369,5 +377,92 @@ function EpisodeView({
         )}
       </div>
     </div>
+  );
+}
+
+// تشغيل ملف صوتي ثابت (حلقات 101 فما بعد) مع إبراز السطر الحالي وترجمته.
+// إذا تعذّر تحميل الملف نعود إلى القراءة الآلية عبر onFail.
+function FilePlayer({ ep, src, onFail, onEnded }: { ep: Episode; src: string; onFail: () => void; onEnded: () => void }) {
+  const [line, setLine] = useState(-1);
+  const [showTr, setShowTr] = useState(true);
+  const [showVocab, setShowVocab] = useState(false);
+  const audioRef = useRef<HTMLAudioElement | null>(null);
+  const cues = ep.cues || [];
+  const seek = (i: number) => {
+    const cue = cues.find(c => c[1] === i);
+    const a = audioRef.current;
+    if (!cue || !a) return;
+    a.currentTime = cue[0];
+    void a.play();
+  };
+  return (
+    <>
+      <div className="ur2-card ur2-player">
+        <audio
+          ref={audioRef}
+          controls
+          preload="metadata"
+          src={src}
+          style={{ width: '100%' }}
+          onError={onFail}
+          onEnded={onEnded}
+          onTimeUpdate={e => {
+            const t = e.currentTarget.currentTime + 0.05;
+            let c = -1;
+            for (const [start, idx] of cues) if (start <= t) c = idx;
+            setLine(c);
+          }}
+        />
+        <div className="ur2-row">
+          <button type="button" className={'ur2-chip' + (showTr ? ' on' : '')} onClick={() => setShowTr(v => !v)}>
+            🌐 {showTr ? 'إخفاء الترجمة' : 'إظهار الترجمة'}
+          </button>
+          <button type="button" className={'ur2-chip' + (showVocab ? ' on' : '')} onClick={() => setShowVocab(v => !v)}>
+            🗂️ {showVocab ? 'إخفاء المفردات' : 'المفردات الجديدة'}
+          </button>
+        </div>
+      </div>
+      {showVocab && (
+        <div className="ur2-card">
+          <h2>🗂️ Vocabulaire · مفردات الحلقة</h2>
+          <div className="ur2-vgrid">
+            {ep.v.map(([fr, ar]) => (
+              <div className="ur2-voc" key={fr}>
+                <SpeakButton text={fr} />
+                <div>
+                  <b dir="ltr" lang="fr">{fr}</b>
+                  <small>{ar}</small>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+      <div className="ur2-card">
+        <h2>📄 Transcription · نص الحلقة</h2>
+        <p className="ur2-muted small">اضغط أي سطر لتسمعه.</p>
+        <div className="ur2-transcript" dir="ltr" lang="fr">
+          {ep.b.map((l, i) => (
+            <div
+              key={i}
+              className={'ur2-line' + (i === line ? ' now' : '') + (l.charAt(0) === 'N' ? ' nour' : '')}
+              onClick={() => seek(i)}
+              role="button"
+              tabIndex={0}
+              onKeyDown={e => {
+                if (e.key === 'Enter') seek(i);
+              }}
+            >
+              <b>{l.charAt(0) === 'J' ? 'Julien' : 'Nour'} :</b> {l.slice(2)}
+              {showTr && ep.tr?.[i] && (
+                <small dir="rtl" lang="ar" style={{ display: 'block', textAlign: 'right' }}>
+                  {ep.tr[i]}
+                </small>
+              )}
+            </div>
+          ))}
+        </div>
+      </div>
+    </>
   );
 }

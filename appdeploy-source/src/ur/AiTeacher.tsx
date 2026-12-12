@@ -418,7 +418,7 @@ export default function AiTeacher({ signedIn }: { signedIn: boolean }) {
           العربية
         </button>
         <button type="button" className={'ur2-chip' + (prefs.style === 'fr' ? ' on' : '')} onClick={() => setPrefs(p => ({ ...p, style: 'fr' }))}>
-          🇫🇷 انغماس بالفرنسية
+          انغماس بالفرنسية
         </button>
         <label>
           المستوى:{' '}

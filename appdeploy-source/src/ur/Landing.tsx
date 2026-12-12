@@ -1,12 +1,11 @@
-import { useEffect, useState } from 'react';
-import { getVoicePref } from './voiceGuard';
+import { useState } from 'react';
 
 const FEATURES: [string, string, string][] = [
   ['📘', '43 درساً مشروحاً بالعربية', 'من Pré-A1 حتى C1، لكل درس أهداف واضحة وشرح خطوة بخطوة وأمثلة منطوقة وأخطاء شائعة.'],
   ['🤖', 'مدرّس ذكي يتابعك', 'اسأله عن أي قاعدة، واطلب منه تصحيح كتابتك كمصحّح DELF، وتحدّث معه بالفرنسية.'],
   ['🎮', '229 حزمة ألعاب', 'تسع ألعاب تثبّت المفردات والقواعد: مطابقة، سباق سريع، إملاء، باني الجمل وغيرها.'],
   ['🧭', 'مسار شخصي لكل مستوى', 'نسبة إتقانك، وجلسة يومية من 15 دقيقة، وتوصيات مبنية على أدائك الفعلي.'],
-  ['🎧', 'بودكاست من 100 حلقة', 'حوارات قصيرة من A1 إلى B2 مع النص والمفردات وأسئلة الفهم.'],
+  ['🎧', 'بودكاست من 116 حلقة', 'حوارات قصيرة من Pré-A1 إلى C1 مع النص والمفردات وأسئلة الفهم.'],
   ['🎓', 'امتحانات DELF كاملة', 'من A1 إلى B2 بالأجزاء الأربعة وتصحيح تلقائي من 100.'],
 ];
 
@@ -18,13 +17,8 @@ const STEPS: [string, string][] = [
 
 export default function Landing({ onGuest, onLogin, error }: { onGuest: () => void; onLogin: () => void; error?: string }) {
   const [privacy, setPrivacy] = useState(false);
-  // عند دخول المنصة نعرض نافذة اختيار الصوت إن لم يُختر بعد
-  useEffect(
-    () => () => {
-      if (!getVoicePref().chosen) window.setTimeout(() => window.dispatchEvent(new Event('ur-open-voice-picker')), 400);
-    },
-    [],
-  );
+  // لا نعرض نافذة الصوت عند الدخول: يُختار أفضل صوت فرنسي تلقائياً،
+  // ويغيّره المتعلم من «إعدادات الصوت» في القائمة عند الحاجة.
   return (
     <div className="ur2 l-page" dir="rtl">
       <header className="l-top">

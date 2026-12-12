@@ -1,4 +1,5 @@
 // شروح موسّعة للدروس (43 درساً)
+import pack from './ur-content-pack.json';
 export type LessonPlus = {
   id: string;
   lv: string;
@@ -19,7 +20,7 @@ intro:"نتعرف على تعليمات الصف التي ستسمعها كثي�
 voc:[["Écoutez.","استمعوا."],["Répétez.","كرّروا."],["Lisez.","اقرؤوا."],["Écrivez.","اكتبوا."],["Regardez.","انظروا."],["Je ne comprends pas.","لا أفهم."],["Vous pouvez répéter ?","هل يمكنك أن تكرر؟"],["Comment dit-on… ?","كيف نقول…؟"]],
 g:{t:"صيغة الأمر المهذّبة (vous)",p:["الأفعال في التعليمات تنتهي غالباً بـ -ez لأنها موجّهة إلى «أنتم/حضرتك».","Écouter → Écoutez · Répéter → Répétez","حرف z في آخر الكلمة لا يُنطق: Écoutez = إيكوتيه."]},
 ex:[["Écoutez et répétez.","استمعوا وكرّروا."],["Lisez le texte.","اقرؤوا النص."],["Je ne comprends pas, vous pouvez répéter ?","لا أفهم، هل يمكنك التكرار؟"]],
-q:[["ما معنى Écoutez؟",["اكتبوا","استمعوا","اقرؤوا"],1,"Écouter = يستمع."],["كيف تقول «لا أفهم»؟",["Je ne comprends pas.","Je ne sais pas.","Je n’écoute pas."],0,"comprendre = يفهم."],["هل يُنطق حرف z في Répétez؟",["نعم","لا"],1,"الصوت é فقط."],["أي جملة تطلب التكرار؟",["Regardez.","Vous pouvez répéter ?","Écrivez."],1,"répéter = يكرّر."]],
+q:[["ما معنى Écoutez؟",["اكتبوا","استمعوا","اقرؤوا"],1,"Écouter = يستمع."],["كيف تقول «لا أفهم»؟",["Je ne comprends pas.","Je ne sais pas.","Je n’écoute pas."],0,"comprendre = يفهم."],["هل يُنطق حرف z في Répétez؟",["نعم","لا","أحياناً"],1,"في Répétez نسمع صوت é في النهاية، ولا يُنطق z."],["أي جملة تطلب التكرار؟",["Regardez.","Vous pouvez répéter ?","Écrivez."],1,"répéter = يكرّر."]],
 sp:["Écoutez et répétez.","Je ne comprends pas.","Vous pouvez répéter, s’il vous plaît ?"]},
 
 {id:"pa1-02",lv:"Pré-A1",ar:"التحيات والتوديع",fr:"Saluer et prendre congé",min:20,
@@ -27,7 +28,7 @@ intro:"التحية في الفرنسية تختلف بين الرسمي وغي�
 voc:[["Bonjour","صباح الخير / مرحباً (نهاراً)"],["Bonsoir","مساء الخير"],["Salut","أهلاً (غير رسمي)"],["Au revoir","إلى اللقاء"],["À bientôt","أراك قريباً"],["À demain","إلى الغد"],["Bonne journée","يوماً سعيداً"],["Bonne nuit","تصبح على خير"]],
 g:{t:"tu أم vous؟",p:["tu مع الأصدقاء والأطفال والعائلة.","vous مع الغرباء والكبار والموظفين، أو لمخاطبة جماعة.","Comment ça va ? (غير رسمي) ← Comment allez-vous ? (رسمي)."]},
 ex:[["Bonjour madame, comment allez-vous ?","صباح الخير سيدتي، كيف حالك؟"],["Salut Karim, ça va ?","أهلاً كريم، كيف الحال؟"],["Au revoir, à demain !","إلى اللقاء، إلى الغد!"]],
-q:[["الساعة 8 مساءً، تقول:",["Bonjour","Bonsoir","Bonne journée"],1,"Bonsoir للمساء."],["مع مدير الشركة تقول:",["Salut, ça va ?","Bonjour, comment allez-vous ?"],1,"الرسمي مع vous."],["معنى À bientôt:",["إلى الغد","أراك قريباً","تصبح على خير"],1,""],["قبل النوم تقول:",["Bonne nuit","Bonsoir","Bonne journée"],0,""]],
+q:[["الساعة 8 مساءً، تقول:",["Bonjour","Bonsoir","Bonne journée"],1,"Bonsoir للمساء."],["مع مدير الشركة تقول:",["Salut, ça va ?","Bonjour, comment allez-vous ?","Bonne nuit, ça va ?"],1,"مع شخص لا نعرفه جيداً أو في العمل نستعمل vous: Comment allez-vous ?"],["معنى À bientôt:",["إلى الغد","أراك قريباً","تصبح على خير"],1,"À bientôt = أراك قريباً، دون تحديد موعد. أما «إلى الغد» فهي À demain."],["قبل النوم تقول:",["Bonne nuit","Bonsoir","Bonne journée"],0,"Bonne nuit نقولها قبل النوم فقط. Bonsoir تحية عند اللقاء في المساء."]],
 sp:["Bonjour, comment allez-vous ?","Salut, ça va ?","Au revoir, à bientôt !"]},
 
 {id:"pa1-03",lv:"Pré-A1",ar:"أسماء الحروف والأبجدية الفرنسية",fr:"L’alphabet français",min:25,
@@ -35,7 +36,7 @@ intro:"الأبجدية الفرنسية 26 حرفاً مثل الإنجليزي
 voc:[["A B C D","آ · بيه · سيه · ديه"],["E F G H","أُ · إف · جيه · آش"],["I J K L","إي · جي · كا · إل"],["M N O P","إم · إن · أو · بيه"],["Q R S T","كو · إر · إس · تيه"],["U V W X","يو(ü) · ڤيه · دوبل ڤيه · إيكس"],["Y Z","إي غريك · زِد"],["Ça s’écrit comment ?","كيف تُكتب؟"]],
 g:{t:"العلامات على الحروف",p:["é (accent aigu) يُنطق «إيه» مغلقة.","è ê تُنطق «إ» مفتوحة.","ç (cédille) تُنطق «س»: français.","للتهجئة نقول: M-A-R-I-E، و deux L لحرفين متتاليين."]},
 ex:[["Je m’appelle Sara : S-A-R-A.","اسمي سارة: س-ا-ر-ا."],["Ça s’écrit avec deux L.","تُكتب بحرفي L."],["C cédille","حرف C بالسيديّ (ç)."]],
-q:[["كيف يُنطق اسم الحرف G؟",["جي","جيه","غيه"],1,"G = جيه، و J = جي."],["حرف ç يُنطق:",["ك","س","تش"],1,""],["é تُنطق مثل:",["إيه","أو","آ"],0,""],["«كيف تُكتب؟» بالفرنسية:",["Ça s’écrit comment ?","Comment ça va ?","Tu t’appelles comment ?"],0,""]],
+q:[["كيف يُنطق اسم الحرف G؟",["جي","جيه","غيه"],1,"G = جيه، و J = جي."],["حرف ç يُنطق:",["ك","س","تش"],1,"ç (c cédille) تُنطق دائماً «س»، مثل ça وfrançais."],["é تُنطق مثل:",["إيه","أو","آ"],0,"é (accent aigu) صوت قريب من «إيه» القصيرة، مثل café."],["«كيف تُكتب؟» بالفرنسية:",["Ça s’écrit comment ?","Comment ça va ?","Tu t’appelles comment ?"],0,"Ça s’écrit comment ? = كيف تُكتب؟ نستعملها لطلب التهجئة."]],
 sp:["A, B, C, D, E","Ça s’écrit comment ?","Je m’appelle Sara, S-A-R-A."]},
 
 {id:"pa1-04",lv:"Pré-A1",ar:"الحركات والأصوات الأولى",fr:"Les voyelles et les premiers sons",min:25,
@@ -43,7 +44,7 @@ intro:"أصوات العلّة الفرنسية دقيقة: u ليست ou، وا
 voc:[["ou — vous","صوت «أو» طويل"],["u — tu","«يو» بشفتين مدوّرتين"],["eu — deux","صوت بين «أُ» و«إ»"],["oi — moi","«وا»"],["an/en — enfant","أنفي مفتوح"],["on — bonjour","أنفي مستدير"],["in — vin","أنفي «آن» رقيق"],["au/eau — eau","«أو»"]],
 g:{t:"الحروف الصامتة في آخر الكلمة",p:["غالباً لا تُنطق الحروف الأخيرة: petit, vous, Paris.","استثناءات شائعة يُنطق فيها الحرف: c, r, f, l (CaReFuL): avec, bonjour, neuf, il.","h لا يُنطق أبداً: hôtel = أوتيل."]},
 ex:[["tu / tout","أنت / كل — فرق u و ou"],["Il boit de l’eau.","هو يشرب الماء."],["Bonjour, mon enfant.","صباح الخير يا ولدي."]],
-q:[["أي كلمة فيها صوت u (ü)؟",["vous","tu","nous"],1,""],["oi في moi تُنطق:",["مُوي","موا","مي"],1,""],["هل يُنطق s في Paris؟",["نعم","لا"],1,""],["هل يُنطق c في avec؟",["نعم","لا"],0,"قاعدة CaReFuL."]],
+q:[["أي كلمة فيها صوت u (ü)؟",["vous","tu","nous"],1,"u في tu صوت لا مقابل له في العربية: نقول «إي» مع ضمّ الشفتين."],["oi في moi تُنطق:",["مُوي","موا","مي"],1,"oi تُنطق «وا»: moi = «موا»، toi = «توا»."],["هل يُنطق s في Paris؟",["نعم","لا","فقط في الجمع"],1,"الحروف الساكنة في نهاية الكلمة لا تُنطق غالباً: Paris = «باري»."],["هل يُنطق c في avec؟",["نعم","لا","فقط قبل حرف علة"],0,"قاعدة CaReFuL."]],
 sp:["tu, tout, vous","Bonjour, mon enfant.","Il boit de l’eau."]},
 
 {id:"pa1-05",lv:"Pré-A1",ar:"الأرقام من صفر إلى عشرين",fr:"Les nombres de zéro à vingt",min:20,
@@ -51,7 +52,7 @@ intro:"الأرقام أساس الأسعار والعمر والهاتف وال
 voc:[["zéro, un, deux, trois","0، 1، 2، 3"],["quatre, cinq, six","4، 5، 6"],["sept, huit, neuf, dix","7، 8، 9، 10"],["onze, douze, treize","11، 12، 13"],["quatorze, quinze, seize","14، 15، 16"],["dix-sept, dix-huit","17، 18"],["dix-neuf, vingt","19، 20"],["Quel âge as-tu ?","كم عمرك؟"]],
 g:{t:"العمر بفعل avoir",p:["الفرنسية تقول «أملك X سنة»: J’ai douze ans.","لا تقل Je suis 12 ❌.","six و dix: يُنطق x «س» وحدها، ويسكت قبل حرف ساكن: six livres."]},
 ex:[["J’ai vingt ans.","عمري عشرون سنة."],["Il a huit ans.","عمره ثماني سنوات."],["Quel âge a ta sœur ?","كم عمر أختك؟"]],
-q:[["quinze =",["14","15","16"],1,""],["«عمري 18 سنة»:",["Je suis dix-huit.","J’ai dix-huit ans.","J’ai dix-huit."],1,""],["treize =",["3","13","30"],1,""],["dix-neuf =",["19","9","17"],0,""]],
+q:[["quinze =",["14","15","16"],1,"quinze = 15. أما 14 فهي quatorze و16 هي seize."],["«عمري 18 سنة»:",["Je suis dix-huit.","J’ai dix-huit ans.","J’ai dix-huit."],1,"العمر في الفرنسية بالفعل avoir ومعه كلمة ans: J’ai dix-huit ans."],["treize =",["3","13","30"],1,"treize = 13. أما 3 فهي trois و30 هي trente."],["dix-neuf =",["19","9","17"],0,"dix-neuf = 10 + 9 = 19."]],
 sp:["un, deux, trois, quatre, cinq","J’ai vingt ans.","Quel âge as-tu ?"]},
 
 {id:"pa1-06",lv:"Pré-A1",ar:"الأرقام من 21 إلى 100",fr:"Les nombres jusqu’à cent",min:25,
@@ -59,7 +60,7 @@ intro:"العشرات سهلة حتى 60، ثم يبدأ الحساب الفرن
 voc:[["vingt et un","21"],["trente, quarante","30، 40"],["cinquante, soixante","50، 60"],["soixante-dix","70 (60+10)"],["soixante et onze","71"],["quatre-vingts","80 (4×20)"],["quatre-vingt-dix","90 (4×20+10)"],["cent","100"]],
 g:{t:"قواعد العشرات",p:["et مع 21، 31، 41، 51، 61، 71: trente et un.","81 و 91 بدون et: quatre-vingt-un.","في بلجيكا وسويسرا: septante (70), nonante (90)."]},
 ex:[["Mon numéro : zéro six, quatre-vingt-dix…","رقمي: 06، 90…"],["Ça coûte soixante-quinze euros.","سعرها 75 يورو."],["Il y a cent étudiants.","يوجد مئة طالب."]],
-q:[["soixante-dix-huit =",["68","78","88"],1,"60+18."],["كيف تقول 91؟",["quatre-vingt-onze","quatre-vingt et onze","nonante-un"],0,""],["quarante et un =",["14","41","44"],1,""],["80 =",["huitante","quatre-vingts","octante"],1,"في فرنسا."]],
+q:[["soixante-dix-huit =",["68","78","88"],1,"60+18."],["كيف تقول 91؟",["quatre-vingt-onze","quatre-vingt et onze","nonante-un"],0,"91 = 80 + 11: quatre-vingt-onze، بلا et. أما nonante فتُستعمل في بلجيكا وسويسرا."],["quarante et un =",["14","41","44"],1,"quarante = 40، وquarante et un = 41."],["80 =",["huitante","quatre-vingts","octante"],1,"في فرنسا."]],
 sp:["soixante-dix, quatre-vingts, quatre-vingt-dix","Ça coûte soixante-quinze euros.","trente et un"]},
 
 {id:"pa1-07",lv:"Pré-A1",ar:"التعريف بالاسم: أنا وأنت",fr:"Dire son prénom",min:15,
@@ -67,7 +68,7 @@ intro:"أول حوار في أي لغة: ما اسمك؟ اسمي…",
 voc:[["Je m’appelle…","اسمي…"],["Tu t’appelles comment ?","ما اسمك؟ (غير رسمي)"],["Comment vous appelez-vous ?","ما اسمك؟ (رسمي)"],["Mon prénom, c’est…","اسمي الأول هو…"],["Mon nom (de famille)","اسم العائلة"],["Enchanté(e) !","تشرفنا!"],["Et toi ?","وأنت؟"],["Moi, c’est Ali.","أنا علي."]],
 g:{t:"فعل s’appeler",p:["je m’appelle · tu t’appelles · il/elle s’appelle","nous nous appelons · vous vous appelez","Enchanté للذكر و Enchantée للأنثى (النطق واحد)."]},
 ex:[["— Tu t’appelles comment ? — Je m’appelle Lina.","— ما اسمك؟ — اسمي لينا."],["Elle s’appelle Marie.","اسمها ماري."],["Enchantée, moi c’est Nour.","تشرفنا، أنا نور."]],
-q:[["أكمل: Il ___ Paul.",["m’appelle","s’appelle","t’appelles"],1,""],["سؤال رسمي عن الاسم:",["Tu t’appelles comment ?","Comment vous appelez-vous ?"],1,""],["Mon nom تعني غالباً:",["اسم العائلة","الاسم الأول"],0,"prénom = الاسم الأول."],["امرأة تكتب:",["Enchanté","Enchantée"],1,""]],
+q:[["أكمل: Il ___ Paul.",["m’appelle","s’appelle","t’appelles"],1,"il/elle s’appelle = اسمه / اسمها."],["سؤال رسمي عن الاسم:",["Tu t’appelles comment ?","Comment vous appelez-vous ?","Comment tu t’appelles, madame ?"],1,"مع شخص لا نعرفه نستعمل vous: Comment vous appelez-vous ?"],["Mon nom تعني غالباً:",["اسم العائلة","الاسم الأول","اسم المدينة"],0,"prénom = الاسم الأول."],["امرأة تكتب:",["Enchanté","Enchantée","Enchantés"],1,"المؤنث يأخذ e: Enchantée. أما Enchantés فللجمع المذكر."]],
 sp:["Je m’appelle Karim.","Comment vous appelez-vous ?","Enchanté !"]},
 
 {id:"pa1-08",lv:"Pré-A1",ar:"من فضلك وشكراً والاعتذار",fr:"Les mots de politesse",min:15,
@@ -75,7 +76,7 @@ intro:"المجاملة جزء أساسي من الثقافة الفرنسية؛
 voc:[["S’il vous plaît","من فضلك (رسمي)"],["S’il te plaît","من فضلك (غير رسمي)"],["Merci (beaucoup)","شكراً (جزيلاً)"],["De rien","عفواً / لا شكر على واجب"],["Pardon","عذراً"],["Excusez-moi","المعذرة"],["Désolé(e)","آسف(ة)"],["Je vous en prie","تفضل / العفو (رسمي)"]],
 g:{t:"صيغ مهذبة للطلب",p:["Je voudrais… = أودّ… (أكثر تهذيباً من Je veux).","Pouvez-vous… ? = هل يمكنك…؟","Excusez-moi للفت الانتباه، و Pardon عند الاصطدام أو المرور."]},
 ex:[["Un café, s’il vous plaît.","قهوة من فضلك."],["— Merci beaucoup ! — De rien.","— شكراً جزيلاً! — عفواً."],["Excusez-moi, où est la gare ?","المعذرة، أين المحطة؟"]],
-q:[["الرد على Merci:",["Pardon","De rien","S’il vous plaît"],1,""],["الصيغة الأكثر تهذيباً:",["Je veux un thé.","Je voudrais un thé."],1,""],["للفت انتباه موظف:",["Excusez-moi","Désolé","De rien"],0,""],["S’il te plaît تُستخدم مع:",["صديق","موظف بنك"],0,""]],
+q:[["الرد على Merci:",["Pardon","De rien","S’il vous plaît"],1,"De rien = لا شكر على واجب، ردّ على Merci."],["الصيغة الأكثر تهذيباً:",["Je veux un thé.","Je voudrais un thé.","Donne-moi un thé."],1,"Je voudrais (conditionnel) ألطف من Je veux."],["للفت انتباه موظف:",["Excusez-moi","Désolé","De rien"],0,"Excusez-moi لجذب انتباه شخص بأدب. Désolé للاعتذار."],["S’il te plaît تُستخدم مع:",["صديق","موظف بنك","مدير لا تعرفه"],0,"S’il te plaît مع من نخاطبه بـ tu (صديق، أسرة). مع غيره: S’il vous plaît."]],
 sp:["Je voudrais un café, s’il vous plaît.","Merci beaucoup !","Excusez-moi, madame."]},
 
 {id:"pa1-09",lv:"Pré-A1",ar:"الأشياء في الصف",fr:"Les objets de la classe",min:20,
@@ -83,7 +84,7 @@ intro:"مفردات الصف مع أدوات التنكير un / une.",
 voc:[["un livre","كتاب"],["un cahier","دفتر"],["un stylo","قلم حبر"],["un crayon","قلم رصاص"],["une gomme","ممحاة"],["une table","طاولة"],["une chaise","كرسي"],["un tableau","سبورة"]],
 g:{t:"un / une / des",p:["un للمذكر، une للمؤنث، des للجمع.","جنس الكلمة يُحفظ معها: احفظ une chaise لا chaise وحدها.","Qu’est-ce que c’est ? — C’est un stylo."]},
 ex:[["Qu’est-ce que c’est ? C’est un cahier.","ما هذا؟ إنه دفتر."],["Il y a des livres sur la table.","توجد كتب على الطاولة."],["J’ai une gomme et un crayon.","عندي ممحاة وقلم رصاص."]],
-q:[["___ chaise",["un","une"],1,""],["___ livre",["un","une"],0,""],["جمع un stylo:",["des stylos","les stylo","uns stylos"],0,""],["Qu’est-ce que c’est ? =",["من هذا؟","ما هذا؟","أين هذا؟"],1,""]],
+q:[["___ chaise",["un","une","des"],1,"chaise اسم مؤنث ← une chaise. أما des فللجمع."],["___ livre",["un","une","des"],0,"livre اسم مذكر ← un livre."],["جمع un stylo:",["des stylos","les stylo","uns stylos"],0,"جمع un هو des، ونضيف s إلى الاسم: des stylos."],["Qu’est-ce que c’est ? =",["من هذا؟","ما هذا؟","أين هذا؟"],1,"Qu’est-ce que c’est ? = ما هذا؟ أما «من هذا؟» فهي Qui est-ce ?"]],
 sp:["C’est un livre.","Qu’est-ce que c’est ?","Il y a une table et des chaises."]},
 
 {id:"pa1-10",lv:"Pré-A1",ar:"أيام الأسبوع والشهور",fr:"Les jours et les mois",min:20,
@@ -91,7 +92,7 @@ intro:"أيام الأسبوع والشهور تُكتب بحروف صغيرة �
 voc:[["lundi, mardi, mercredi","الإثنين، الثلاثاء، الأربعاء"],["jeudi, vendredi","الخميس، الجمعة"],["samedi, dimanche","السبت، الأحد"],["janvier, février, mars","يناير، فبراير، مارس"],["avril, mai, juin","أبريل، مايو، يونيو"],["juillet, août, septembre","يوليو، أغسطس، سبتمبر"],["octobre, novembre, décembre","أكتوبر، نوفمبر، ديسمبر"],["Quelle est la date ?","ما التاريخ؟"]],
 g:{t:"كتابة التاريخ",p:["le + رقم + شهر: le 14 novembre.","اليوم الأول: le premier mai (وليس le un).","en mars = في مارس · le lundi = كل إثنين."]},
 ex:[["Aujourd’hui, c’est samedi 14 novembre.","اليوم السبت 14 نوفمبر."],["Mon anniversaire, c’est le premier juin.","عيد ميلادي في الأول من يونيو."],["Je travaille le lundi.","أعمل أيام الإثنين."]],
-q:[["اليوم بعد mardi:",["lundi","mercredi","jeudi"],1,""],["«الأول من مايو»:",["le un mai","le premier mai"],1,""],["août =",["أبريل","أغسطس","أكتوبر"],1,""],["هل تُكتب الشهور بحرف كبير؟",["نعم","لا"],1,""]],
+q:[["اليوم بعد mardi:",["lundi","mercredi","jeudi"],1,"lundi ← mardi ← mercredi: الإثنين، الثلاثاء، الأربعاء."],["«الأول من مايو»:",["le un mai","le premier mai","le une mai"],1,"اليوم الأول من الشهر: le premier. باقي الأيام بالعدد: le deux mai."],["août =",["أبريل","أغسطس","أكتوبر"],1,"août = أغسطس. أبريل = avril، وأكتوبر = octobre."],["هل تُكتب الشهور بحرف كبير؟",["نعم","لا","فقط أسماء الأشهر الصيفية"],1,"الشهور والأيام تُكتب بحرف صغير في الفرنسية: le 3 mars."]],
 sp:["lundi, mardi, mercredi, jeudi, vendredi","Aujourd’hui, c’est samedi.","le premier janvier"]},
 
 {id:"pa1-11",lv:"Pré-A1",ar:"الأسرة والأشخاص",fr:"La famille et les personnes",min:20,
@@ -99,7 +100,7 @@ intro:"أفراد العائلة مع صفات الملكية البسيطة.",
 voc:[["le père / la mère","الأب / الأم"],["le frère / la sœur","الأخ / الأخت"],["le fils / la fille","الابن / البنت"],["les parents","الوالدان"],["le mari / la femme","الزوج / الزوجة"],["le grand-père / la grand-mère","الجد / الجدة"],["un homme / une femme","رجل / امرأة"],["un enfant","طفل"]],
 g:{t:"mon / ma / mes",p:["mon père (مذكر) · ma mère (مؤنث) · mes parents (جمع).","قبل مؤنث يبدأ بحرف علة نستخدم mon: mon amie.","ton/ta/tes = لك (أنت)."]},
 ex:[["Voici mon fils Adam.","هذا ابني آدم."],["Ma sœur habite en France.","أختي تسكن في فرنسا."],["J’ai deux frères.","لدي أخَوان."]],
-q:[["___ mère",["mon","ma","mes"],1,""],["___ parents",["mon","ma","mes"],2,""],["___ amie",["mon","ma"],0,"لتسهيل النطق."],["la fille تعني أيضاً:",["البنت / الابنة","الأخت"],0,""]],
+q:[["___ mère",["mon","ma","mes"],1,"mère مؤنث مفرد ← ma mère."],["___ parents",["mon","ma","mes"],2,"parents جمع ← mes parents."],["___ amie",["mon","ma","mes"],0,"أمام اسم مؤنث يبدأ بحرف علة نستعمل mon لتسهيل النطق: mon amie."],["la fille تعني أيضاً:",["البنت / الابنة","الأخت","الأم"],0,"la fille = البنت، وma fille = ابنتي. الأخت = la sœur."]],
 sp:["Voici mon fils.","Ma sœur habite en France.","J’ai deux enfants."]},
 
 {id:"pa1-12",lv:"Pré-A1",ar:"مراجعة وتمهيد للانتقال إلى A1",fr:"Révision et préparation au niveau A1",min:25,
@@ -107,7 +108,7 @@ intro:"نراجع كل ما سبق في حوار واحد قبل الانتقا�
 voc:[["Bonjour, je m’appelle…","مرحباً، اسمي…"],["J’ai … ans.","عمري … سنة."],["J’habite à Lyon.","أسكن في ليون."],["Je parle arabe.","أتكلم العربية."],["J’apprends le français.","أتعلم الفرنسية."],["Mon numéro, c’est…","رقمي هو…"],["Merci, au revoir !","شكراً، إلى اللقاء!"],["À la semaine prochaine !","إلى الأسبوع القادم!"]],
 g:{t:"خريطة الحوار الأول",p:["تحية ← الاسم ← العمر ← السكن ← اللغة ← توديع.","استعمل à قبل المدن: à Paris، و en قبل الدول المؤنثة: en France."]},
 ex:[["Bonjour ! Je m’appelle Lina, j’ai seize ans.","مرحباً! اسمي لينا، عمري 16 سنة."],["J’habite à Nancy, en France.","أسكن في نانسي، في فرنسا."],["Je parle arabe et j’apprends le français.","أتكلم العربية وأتعلم الفرنسية."]],
-q:[["___ Lyon",["à","en"],0,""],["___ France",["à","en"],1,""],["«أتعلم الفرنسية»:",["J’apprends le français.","Je parle français."],0,""],["ترتيب منطقي للتعارف يبدأ بـ:",["Au revoir","Bonjour","Merci"],1,""]],
+q:[["___ Lyon",["à","en","au"],0,"à قبل أسماء المدن: à Lyon."],["___ France",["à","en","au"],1,"en قبل أسماء الدول المؤنثة: en France."],["«أتعلم الفرنسية»:",["J’apprends le français.","Je parle français.","J’écoute le français."],0,"apprendre = يتعلّم، وparler = يتكلّم."],["ترتيب منطقي للتعارف يبدأ بـ:",["Au revoir","Bonjour","Merci"],1,"نبدأ التعارف بالتحية: Bonjour."]],
 sp:["Bonjour, je m’appelle Karim. J’habite à Lyon.","Je parle arabe et j’apprends le français.","À la semaine prochaine !"]},
 
 {id:"a1-01",lv:"A1",ar:"الحروف الفرنسية وطريقة نطقها",fr:"L’alphabet français et la prononciation",min:25,
@@ -115,7 +116,7 @@ intro:"نتعمق في قواعد النطق: الوصل (liaison) والحذف 
 voc:[["les amis","الأصدقاء (لِيزامي)"],["vous avez","لديكم (ڤوزاڤيه)"],["l’école","المدرسة"],["j’aime","أحب"],["c’est","هو / إنه"],["un hôtel","فندق"],["deux heures","ساعتان"],["ils ont","لديهم (إيلزون)"]],
 g:{t:"الوصل والحذف",p:["Liaison: يُنطق الحرف الأخير الساكن إذا تلته كلمة تبدأ بحرف علة: les‿amis.","s, x تُنطق «ز» في الوصل: deux‿heures.","Élision: le, la, je, ne, de, que تفقد حرف العلة أمام حرف علة: l’école, j’aime."]},
 ex:[["Les enfants aiment l’école.","الأطفال يحبون المدرسة."],["Vous avez un hôtel ?","هل لديكم فندق؟"],["Je n’aime pas le café.","لا أحب القهوة."]],
-q:[["الصواب:",["le école","l’école"],1,""],["les amis يُنطق:",["لي أمي","ليزامي"],1,""],["الصواب:",["je aime","j’aime"],1,""],["ils ont و ils sont:",["متشابهان في النطق","مختلفان: «إيلزون» و«إيل سون»"],1,"الفرق بين avoir و être!"]],
+q:[["الصواب:",["le école","l’école","la école"],1,"أمام حرف علة تُحذف a أو e: l’école."],["les amis يُنطق:",["لي أمي","ليزامي","ليس آمي"],1,"liaison: s الأخيرة في les تُنطق «ز» أمام حرف علة: les‿amis."],["الصواب:",["je aime","j’aime","je aimes"],1,"je أمام حرف علة تصير j’: j’aime."],["ils ont و ils sont:",["متشابهان في النطق","مختلفان: «إيلزون» و«إيل سون»","كلاهما «إيل سون»"],1,"الفرق بين avoir و être!"]],
 sp:["Les enfants aiment l’école.","Vous avez deux heures.","Ils ont des amis."]},
 
 {id:"a1-02",lv:"A1",ar:"التعارف وتقديم النفس",fr:"Se présenter",min:25,
@@ -123,7 +124,7 @@ intro:"تقديم نفسك بالتفصيل: الجنسية، المهنة، ا�
 voc:[["Je suis irakien / irakienne.","أنا عراقي / عراقية."],["Je suis ingénieur.","أنا مهندس."],["Je suis professeur.","أنا أستاذ."],["Je travaille à l’université.","أعمل في الجامعة."],["Je suis marié(e).","أنا متزوج(ة)."],["J’habite en Belgique.","أسكن في بلجيكا."],["Je parle anglais.","أتكلم الإنجليزية."],["Je viens d’Irak.","أنا قادم من العراق."]],
 g:{t:"فعل être وتأنيث الصفات",p:["je suis · tu es · il/elle est · nous sommes · vous êtes · ils/elles sont","المهنة بدون أداة: Je suis médecin (لا un médecin).","التأنيث غالباً بإضافة e: français → française، -ien → -ienne."]},
 ex:[["Je suis ingénieur et je travaille à Lyon.","أنا مهندس وأعمل في ليون."],["Elle est française.","هي فرنسية."],["Nous sommes irakiens.","نحن عراقيون."]],
-q:[["Vous ___ professeur ?",["es","êtes","est"],1,""],["الصواب:",["Je suis un médecin.","Je suis médecin."],1,""],["مؤنث irakien:",["irakiene","irakienne"],1,""],["Nous ___ mariés.",["sommes","sont","êtes"],0,""]],
+q:[["Vous ___ professeur ?",["es","êtes","est"],1,"vous ← êtes: Vous êtes professeur ?"],["الصواب:",["Je suis un médecin.","Je suis médecin.","Je suis le médecin."],1,"المهنة بعد être بلا أداة: Je suis médecin."],["مؤنث irakien:",["irakiene","irakienne","irakiènne"],1,"-ien يصير -ienne في المؤنث: irakienne."],["Nous ___ mariés.",["sommes","sont","êtes"],0,"nous ← sommes."]],
 sp:["Je suis ingénieur et je travaille à l’université.","Je viens d’Irak.","J’habite en Belgique."]},
 
 {id:"a1-03",lv:"A1",ar:"الضمائر وأفعال المجموعة الأولى",fr:"Pronoms et verbes en -er",min:30,
@@ -131,7 +132,7 @@ intro:"90% من الأفعال الفرنسية تنتهي بـ -er وتُصرّ
 voc:[["parler","يتكلم"],["habiter","يسكن"],["travailler","يعمل"],["aimer","يحب"],["manger","يأكل"],["regarder","يشاهد"],["écouter","يستمع"],["étudier","يدرس"]],
 g:{t:"تصريف -er في الحاضر",p:["نحذف -er ونضيف: -e, -es, -e, -ons, -ez, -ent.","je parle, tu parles, il parle, nous parlons, vous parlez, ils parlent","-e, -es, -ent لا تُنطق: parle, parles, parlent تُنطق كلها «بارل»."]},
 ex:[["Nous habitons à Lyon.","نسكن في ليون."],["Ils regardent un film.","هم يشاهدون فيلماً."],["Tu aimes le thé ?","هل تحب الشاي؟"]],
-q:[["Nous ___ (parler)",["parlons","parlez","parlent"],0,""],["Elles ___ (travailler)",["travaille","travaillent","travaillez"],1,""],["Vous ___ (étudier)",["étudiez","étudions","étudies"],0,""],["هل تُنطق -ent في ils parlent؟",["نعم","لا"],1,""]],
+q:[["Nous ___ (parler)",["parlons","parlez","parlent"],0,"nous ← -ons: nous parlons."],["Elles ___ (travailler)",["travaille","travaillent","travaillez"],1,"ils/elles ← -ent: elles travaillent."],["Vous ___ (étudier)",["étudiez","étudions","étudies"],0,"vous ← -ez: vous étudiez."],["هل تُنطق -ent في ils parlent؟",["نعم","لا","فقط أمام حرف علة"],1,"-ent في نهاية الفعل تُكتب ولا تُنطق: ils parlent = «إيل بارل»."]],
 sp:["Je parle arabe, tu parles français.","Nous habitons à Lyon.","Ils regardent la télévision."]},
 
 {id:"a1-04",lv:"A1",ar:"أدوات التعريف والجنس والعدد",fr:"Articles, genre et nombre",min:25,
@@ -139,7 +140,7 @@ intro:"le / la / les مقابل un / une / des، وكيف نكوّن الجمع.
 voc:[["le livre / les livres","الكتاب / الكتب"],["la maison / les maisons","البيت / البيوت"],["l’ami / les amis","الصديق / الأصدقاء"],["le journal / les journaux","الجريدة / الجرائد"],["le gâteau / les gâteaux","الكعكة / الكعكات"],["le bus / les bus","الحافلة / الحافلات"],["la voiture","السيارة"],["l’université (f)","الجامعة"]],
 g:{t:"التعريف والتنكير",p:["le مذكر، la مؤنث، l’ أمام حرف علة، les للجمع.","مع أفعال الحب والكره نستخدم أداة التعريف: J’aime le café.","الجمع: +s (غير منطوقة)، -al → -aux، -eau → -eaux، و -s/-x/-z لا تتغير."]},
 ex:[["J’aime la musique.","أحب الموسيقى."],["J’ai une voiture. La voiture est rouge.","لدي سيارة. السيارة حمراء."],["Les journaux sont sur la table.","الجرائد على الطاولة."]],
-q:[["___ université",["le","la","l’"],2,""],["جمع animal:",["animals","animaux"],1,""],["J’aime ___ chocolat.",["un","le","du"],1,""],["جمع bateau:",["bateaus","bateaux"],1,""]],
+q:[["___ université",["le","la","l’"],2,"université تبدأ بحرف علة ← l’université."],["جمع animal:",["animals","animaux","animales"],1,"-al يصير -aux في الجمع: animaux."],["J’aime ___ chocolat.",["un","le","du"],1,"بعد aimer نستعمل أداة التعريف للحديث عن الشيء عموماً: J’aime le chocolat."],["جمع bateau:",["bateaus","bateaux","bateau"],1,"-eau يأخذ x في الجمع: bateaux."]],
 sp:["J’aime la musique.","Les journaux sont sur la table.","l’ami, les amis"]},
 
 {id:"a1-05",lv:"A1",ar:"الأسرة والأرقام والمعلومات الشخصية",fr:"Famille et informations personnelles",min:25,
@@ -147,7 +148,7 @@ intro:"ملء استمارة بسيطة وتقديم أفراد العائلة."
 voc:[["le nom","اسم العائلة"],["le prénom","الاسم الأول"],["la date de naissance","تاريخ الميلاد"],["l’adresse","العنوان"],["la nationalité","الجنسية"],["la situation familiale","الحالة الاجتماعية"],["célibataire","أعزب"],["le numéro de téléphone","رقم الهاتف"]],
 g:{t:"فعل avoir",p:["j’ai · tu as · il/elle a · nous avons · vous avez · ils/elles ont","Il y a = يوجد (ثابتة لا تتغير).","avoir للعمر والملكية: J’ai trois enfants."]},
 ex:[["J’ai deux enfants : un fils et une fille.","لدي طفلان: ابن وبنت."],["Ma date de naissance : le 3 mars 1980.","تاريخ ميلادي: 3 مارس 1980."],["Il y a cinq personnes dans ma famille.","في عائلتي خمسة أشخاص."]],
-q:[["Nous ___ une maison.",["avons","avez","ont"],0,""],["في الاستمارة، prénom هو:",["اسم العائلة","الاسم الأول"],1,""],["Ils ___ deux chats.",["sont","ont","a"],1,""],["«يوجد» =",["Il est","Il y a","Il a"],1,""]],
+q:[["Nous ___ une maison.",["avons","avez","ont"],0,"nous ← avons."],["في الاستمارة، prénom هو:",["اسم العائلة","الاسم الأول","العنوان"],1,"prénom = الاسم الأول، وnom = اسم العائلة."],["Ils ___ deux chats.",["sont","ont","a"],1,"الامتلاك بالفعل avoir: ils ont."],["«يوجد» =",["Il est","Il y a","Il a"],1,"il y a = يوجد / هناك."]],
 sp:["J’ai deux enfants.","Il y a cinq personnes dans ma famille.","Mon numéro de téléphone, c’est le…"]},
 
 {id:"a1-06",lv:"A1",ar:"المدينة والأماكن والاتجاهات",fr:"La ville et les lieux",min:30,
@@ -155,7 +156,7 @@ intro:"السؤال عن الطريق وفهم الاتجاهات.",
 voc:[["la gare","محطة القطار"],["la pharmacie","الصيدلية"],["la banque","البنك"],["la boulangerie","المخبز"],["à droite / à gauche","يميناً / يساراً"],["tout droit","مباشرة إلى الأمام"],["à côté de","بجانب"],["en face de","مقابل"]],
 g:{t:"حرف الجر à مع الأداة",p:["à + le = au: Je vais au cinéma.","à + les = aux: aux toilettes.","à la و à l’ لا تتغيران: à la gare, à l’hôpital.","de + le = du: en face du parc."]},
 ex:[["Excusez-moi, où est la pharmacie ?","المعذرة، أين الصيدلية؟"],["Allez tout droit, puis tournez à gauche.","اذهب مباشرة ثم انعطف يساراً."],["La banque est en face du musée.","البنك مقابل المتحف."]],
-q:[["Je vais ___ cinéma.",["à le","au","à la"],1,""],["tout droit =",["يميناً","إلى الأمام مباشرة","خلف"],1,""],["en face ___ parc",["de le","du","des"],1,""],["Je vais ___ gare.",["au","à la"],1,""]],
+q:[["Je vais ___ cinéma.",["à le","au","à la"],1,"à + le = au: au cinéma."],["tout droit =",["يميناً","إلى الأمام مباشرة","خلف"],1,"tout droit = مباشرة إلى الأمام."],["en face ___ parc",["de le","du","des"],1,"de + le = du: en face du parc."],["Je vais ___ gare.",["au","à la","à l’"],1,"gare مؤنث ← à la gare."]],
 sp:["Excusez-moi, où est la gare ?","Allez tout droit, puis tournez à droite.","La pharmacie est à côté de la banque."]},
 
 {id:"a1-07",lv:"A1",ar:"الطعام والشراب والطلب في المقهى",fr:"Les aliments et au café",min:30,
@@ -163,7 +164,7 @@ intro:"الطلب في المقهى والمطعم وأدوات التجزئة."
 voc:[["un café / un thé","قهوة / شاي"],["de l’eau","ماء"],["du pain","خبز"],["de la viande","لحم"],["du poisson","سمك"],["des légumes","خضروات"],["l’addition","الحساب (الفاتورة)"],["Je voudrais…","أودّ…"]],
 g:{t:"أدوات التجزئة",p:["du (مذكر)، de la (مؤنث)، de l’ (حرف علة)، des (جمع) = «بعض».","بعد النفي تصبح كلها de / d’: Je ne mange pas de viande.","J’aime le poisson (عام) ← Je mange du poisson (كمية)."]},
 ex:[["Je voudrais un café et de l’eau, s’il vous plaît.","أود قهوة وماء من فضلك."],["Je ne mange pas de viande.","لا آكل اللحم."],["L’addition, s’il vous plaît !","الحساب من فضلك!"]],
-q:[["Je mange ___ pain.",["du","de la","le"],0,""],["Je ne bois pas ___ café.",["du","de","le"],1,"بعد النفي."],["Tu veux ___ eau ?",["du","de l’","de la"],1,""],["لطلب الفاتورة:",["Le menu","L’addition"],1,""]],
+q:[["Je mange ___ pain.",["du","de la","le"],0,"pain مذكر غير معدود ← du pain."],["Je ne bois pas ___ café.",["du","de","le"],1,"بعد النفي تصير du وde la وdes: de."],["Tu veux ___ eau ?",["du","de l’","de la"],1,"eau تبدأ بحرف علة ← de l’eau."],["لطلب الفاتورة:",["Le menu","L’addition","Le pourboire"],1,"l’addition = الفاتورة في المطعم."]],
 sp:["Je voudrais un café, s’il vous plaît.","Je ne mange pas de viande.","L’addition, s’il vous plaît."]},
 
 {id:"a1-08",lv:"A1",ar:"الوقت والأيام والمواعيد",fr:"L’heure, les jours et les rendez-vous",min:25,
@@ -171,7 +172,7 @@ intro:"قراءة الساعة وتحديد موعد.",
 voc:[["Quelle heure est-il ?","كم الساعة؟"],["Il est trois heures.","الساعة الثالثة."],["et quart","والربع"],["et demie","والنصف"],["moins le quart","إلا ربعاً"],["midi / minuit","الظهر / منتصف الليل"],["un rendez-vous","موعد"],["Tu es libre samedi ?","هل أنت متفرغ السبت؟"]],
 g:{t:"الساعة",p:["Il est + رقم + heure(s): Il est une heure.","14 h 30 = quatorze heures trente (رسمي) أو deux heures et demie.","à 10 heures = في الساعة العاشرة."]},
 ex:[["Il est huit heures et quart.","الساعة الثامنة والربع."],["Le rendez-vous est à quinze heures.","الموعد في الثالثة عصراً."],["On se voit samedi à midi ?","نلتقي السبت ظهراً؟"]],
-q:[["9:45 =",["neuf heures et quart","dix heures moins le quart"],1,""],["12:00 (ظهراً) =",["minuit","midi"],1,""],["et demie =",["والربع","والنصف"],1,""],["«في الساعة 5»:",["à cinq heures","en cinq heures"],0,""]],
+q:[["9:45 =",["neuf heures et quart","dix heures moins le quart","neuf heures et demie"],1,"9:45 = العاشرة إلا ربعاً: dix heures moins le quart."],["12:00 (ظهراً) =",["minuit","midi","midi et demi"],1,"midi = الظهر (12:00)، وminuit = منتصف الليل."],["et demie =",["والربع","والنصف","إلا ربعاً"],1,"et demie = والنصف، et quart = والربع."],["«في الساعة 5»:",["à cinq heures","en cinq heures","dans cinq heures"],0,"à + الساعة: à cinq heures. أما dans cinq heures فتعني «بعد خمس ساعات»."]],
 sp:["Quelle heure est-il ?","Il est huit heures et quart.","Le rendez-vous est à quinze heures."]},
 
 {id:"a1-09",lv:"A1",ar:"التسوق والملابس والأسعار",fr:"Les achats, les vêtements et les prix",min:25,
@@ -179,7 +180,7 @@ intro:"شراء الملابس، السؤال عن السعر والمقاس، �
 voc:[["Combien ça coûte ?","بكم هذا؟"],["une chemise","قميص"],["un pantalon","بنطال"],["une robe","فستان"],["des chaussures","حذاء"],["la taille","المقاس"],["C’est trop cher.","هذا غالٍ جداً."],["Je peux essayer ?","هل يمكنني التجربة؟"]],
 g:{t:"أسماء الإشارة",p:["ce (مذكر) · cet (مذكر أمام حرف علة) · cette (مؤنث) · ces (جمع).","ce pantalon, cet anorak, cette robe, ces chaussures.","الألوان صفات تتبع الاسم وتتطابق معه: une robe noire."]},
 ex:[["Combien coûte cette robe ?","بكم هذا الفستان؟"],["Je cherche ce pantalon en taille 40.","أبحث عن هذا البنطال بمقاس 40."],["Ces chaussures sont trop chères.","هذا الحذاء غالٍ جداً."]],
-q:[["___ chemise",["ce","cette","cet"],1,""],["___ homme",["ce","cet"],1,""],["___ chaussures",["ces","cettes"],0,""],["«هل يمكنني التجربة؟»",["Je peux essayer ?","Je peux acheter ?"],0,""]],
+q:[["___ chemise",["ce","cette","cet"],1,"chemise مؤنث ← cette chemise."],["___ homme",["ce","cet","cette"],1,"cet قبل اسم مذكر يبدأ بحرف علة أو h صامت: cet homme."],["___ chaussures",["ces","cettes","cet"],0,"الجمع دائماً ces، للمذكر والمؤنث."],["«هل يمكنني التجربة؟»",["Je peux essayer ?","Je peux acheter ?","Je peux payer ?"],0,"essayer = يجرّب (الملابس)."]],
 sp:["Combien coûte cette chemise ?","C’est trop cher.","Je peux essayer, s’il vous plaît ?"]},
 
 {id:"a1-10",lv:"A1",ar:"الضمائر الشخصية وفعل avoir وصفات الملكية",fr:"Pronoms personnels, verbe avoir et adjectifs possessifs",min:30,
@@ -187,7 +188,7 @@ intro:"مراجعة شاملة لصفات الملكية لكل الضمائر."
 voc:[["mon, ma, mes","لي"],["ton, ta, tes","لك"],["son, sa, ses","له / لها"],["notre, nos","لنا"],["votre, vos","لكم"],["leur, leurs","لهم"],["C’est à moi.","هذا لي."],["C’est à qui ?","لمن هذا؟"]],
 g:{t:"son / sa: يتبع الشيء لا المالك",p:["sa voiture = سيارته أو سيارتها (لأن voiture مؤنث).","son livre = كتابه أو كتابها.","leur maison (شيء واحد) ← leurs enfants (أشياء كثيرة)."]},
 ex:[["Lina aime son école.","لينا تحب مدرستها."],["Nous avons notre appartement à Nancy.","لدينا شقتنا في نانسي."],["Les étudiants ont leurs livres.","الطلاب معهم كتبهم."]],
-q:[["سيارة ماري: ___ voiture",["son","sa"],1,"voiture مؤنث."],["كتاب ماري: ___ livre",["son","sa"],0,""],["أطفالهم: ___ enfants",["leur","leurs"],1,""],["Vous avez ___ passeport ?",["votre","vos","notre"],0,""]],
+q:[["سيارة ماري: ___ voiture",["son","sa","leur"],1,"الصفة الملكية توافق الشيء المملوك لا المالك: voiture مؤنث ← sa voiture."],["كتاب ماري: ___ livre",["son","sa","leur"],0,"livre مذكر ← son livre، حتى لو كانت المالكة امرأة."],["أطفالهم: ___ enfants",["leur","leurs","ses"],1,"مالكون متعددون وأشياء متعددة ← leurs enfants."],["Vous avez ___ passeport ?",["votre","vos","notre"],0,"vous + شيء مفرد ← votre passeport."]],
 sp:["C’est à qui ?","Lina aime son école.","Nous avons notre appartement."]},
 
 {id:"a2-01",lv:"A2",ar:"الحياة اليومية والروتين",fr:"La routine quotidienne",min:30,
@@ -195,7 +196,7 @@ intro:"الأفعال الانعكاسية لوصف يومك من الاستيق
 voc:[["se réveiller","يستيقظ"],["se lever","ينهض"],["se laver","يغتسل"],["s’habiller","يرتدي ملابسه"],["prendre le petit-déjeuner","يتناول الفطور"],["aller au travail","يذهب إلى العمل"],["se coucher","ينام (يذهب إلى السرير)"],["d’habitude","عادةً"]],
 g:{t:"الأفعال الانعكاسية",p:["je me lève · tu te lèves · il se lève · nous nous levons · vous vous levez · ils se lèvent","النفي يحيط بالضمير والفعل: Je ne me lève pas tôt.","أدوات الترتيب: d’abord, ensuite, puis, enfin."]},
 ex:[["D’habitude, je me réveille à six heures.","عادةً أستيقظ في السادسة."],["D’abord je me lave, ensuite je m’habille.","أولاً أغتسل، ثم أرتدي ملابسي."],["Le dimanche, on ne se lève pas tôt.","يوم الأحد لا ننهض باكراً."]],
-q:[["Nous ___ couchons tard.",["se","nous","vous"],1,""],["النفي الصحيح:",["Je me ne lève pas.","Je ne me lève pas."],1,""],["enfin =",["أولاً","أخيراً","ثم"],1,""],["Elle ___ habille.",["s’","se","me"],0,"élision أمام حرف علة."]],
+q:[["Nous ___ couchons tard.",["se","nous","vous"],1,"الضمير الانعكاسي يوافق الفاعل: nous nous couchons."],["النفي الصحيح:",["Je me ne lève pas.","Je ne me lève pas.","Je ne lève me pas."],1,"ne … pas يحيطان بالضمير والفعل معاً: je ne me lève pas."],["enfin =",["أولاً","أخيراً","ثم"],1,"enfin = أخيراً، d’abord = أولاً، ensuite = ثم."],["Elle ___ habille.",["s’","se","me"],0,"élision أمام حرف علة."]],
 sp:["D’habitude, je me réveille à six heures.","Ensuite, je prends le petit-déjeuner.","Je me couche à onze heures."]},
 
 {id:"a2-02",lv:"A2",ar:"السفر والتنقل وحجز الإقامة",fr:"Voyager, se déplacer et réserver",min:30,
@@ -203,7 +204,7 @@ intro:"شراء تذكرة قطار وحجز غرفة فندق.",
 voc:[["un billet aller-retour","تذكرة ذهاب وعودة"],["le quai","الرصيف"],["en retard / à l’heure","متأخر / في الموعد"],["réserver une chambre","يحجز غرفة"],["une nuit","ليلة"],["le petit-déjeuner compris","الفطور مشمول"],["l’aéroport","المطار"],["prendre le train","يركب القطار"]],
 g:{t:"حروف الجر مع وسائل النقل والبلدان",p:["en train, en voiture, en avion ← لكن à pied, à vélo.","en France (f) · au Canada (m) · aux États-Unis (pl) · à Paris.","Je voudrais réserver… pour deux nuits."]},
 ex:[["Je voudrais un billet aller-retour pour Nancy.","أود تذكرة ذهاب وعودة إلى نانسي."],["Le train part du quai 5.","يغادر القطار من الرصيف 5."],["Je voudrais réserver une chambre pour deux nuits.","أود حجز غرفة لليلتين."]],
-q:[["Je vais ___ Canada.",["en","au","à"],1,""],["Je viens ___ pied.",["en","à"],1,""],["aller-retour =",["ذهاب فقط","ذهاب وعودة"],1,""],["Le train est en retard:",["القطار متأخر","القطار في موعده"],0,""]],
+q:[["Je vais ___ Canada.",["en","au","à"],1,"Canada مذكر ← au Canada."],["Je viens ___ pied.",["en","à","par"],1,"à pied = سيراً على الأقدام. مع وسائل النقل المغلقة نستعمل en: en train."],["aller-retour =",["ذهاب فقط","ذهاب وعودة","ذهاب مع توقف"],1,"aller-retour = ذهاب وعودة، وaller simple = ذهاب فقط."],["Le train est en retard:",["القطار متأخر","القطار في موعده","القطار ملغى"],0,"en retard = متأخر، وà l’heure = في الموعد."]],
 sp:["Je voudrais un billet aller-retour pour Nancy.","Le train part à quelle heure ?","Je voudrais réserver une chambre."]},
 
 {id:"a2-03",lv:"A2",ar:"الصحة والجسم وحجز موعد طبي",fr:"La santé et prendre rendez-vous",min:30,
@@ -211,7 +212,7 @@ intro:"وصف الألم وحجز موعد عند الطبيب.",
 voc:[["J’ai mal à la tête.","رأسي يؤلمني."],["J’ai mal au ventre.","بطني يؤلمني."],["J’ai de la fièvre.","عندي حمى."],["une ordonnance","وصفة طبية"],["un médicament","دواء"],["le médecin généraliste","الطبيب العام"],["prendre rendez-vous","يحجز موعداً"],["la carte Vitale","بطاقة التأمين الصحي الفرنسية"]],
 g:{t:"avoir mal à + الأداة",p:["mal à la gorge · mal au dos · mal aux dents · mal à l’oreille.","Il faut + مصدر = يجب: Il faut prendre ce médicament.","depuis = منذ: J’ai mal depuis deux jours."]},
 ex:[["Bonjour, je voudrais prendre rendez-vous avec le docteur Martin.","مرحباً، أود حجز موعد مع الدكتور مارتان."],["J’ai mal à la gorge depuis hier.","حلقي يؤلمني منذ الأمس."],["Il faut boire beaucoup d’eau.","يجب شرب الكثير من الماء."]],
-q:[["J’ai mal ___ dents.",["à la","au","aux"],2,""],["J’ai mal ___ dos.",["au","à la"],0,""],["une ordonnance =",["موعد","وصفة طبية","صيدلية"],1,""],["«منذ ثلاثة أيام»:",["pendant trois jours","depuis trois jours"],1,""]],
+q:[["J’ai mal ___ dents.",["à la","au","aux"],2,"dents جمع ← à + les = aux dents."],["J’ai mal ___ dos.",["au","à la","aux"],0,"dos مذكر مفرد ← au dos."],["une ordonnance =",["موعد","وصفة طبية","صيدلية"],1,"une ordonnance = وصفة طبية يكتبها الطبيب."],["«منذ ثلاثة أيام»:",["pendant trois jours","depuis trois jours","il y a trois jours"],1,"depuis لشيء بدأ وما زال مستمراً. أما il y a trois jours فتعني «قبل ثلاثة أيام»."]],
 sp:["J’ai mal à la tête depuis hier.","Je voudrais prendre rendez-vous.","Il faut prendre ce médicament."]},
 
 {id:"a2-04",lv:"A2",ar:"التحدث عن الماضي والتجارب",fr:"Raconter au passé composé",min:35,
@@ -219,7 +220,7 @@ intro:"الماضي المركّب لسرد أحداث منتهية.",
 voc:[["hier","أمس"],["la semaine dernière","الأسبوع الماضي"],["il y a deux ans","قبل سنتين"],["j’ai visité","زرتُ"],["je suis allé(e)","ذهبتُ"],["nous avons mangé","أكلنا"],["elle est née","وُلدت"],["déjà / jamais","سبق أن / أبداً"]],
 g:{t:"avoir أم être؟",p:["أغلب الأفعال مع avoir: j’ai parlé, j’ai fini, j’ai pris.","مع être: أفعال الحركة (aller, venir, partir, arriver, entrer, sortir, naître, mourir, rester, tomber…) وكل الأفعال الانعكاسية.","مع être يتطابق اسم المفعول: Elle est allée, ils sont partis."]},
 ex:[["Hier, j’ai visité le musée.","أمس زرت المتحف."],["Lina est arrivée à Lyon samedi.","وصلت لينا إلى ليون السبت."],["Nous nous sommes levés tôt.","نهضنا باكراً."]],
-q:[["Elle ___ partie.",["a","est"],1,""],["J’ai ___ un livre.",["lu","lire","lisé"],0,"lire → lu."],["Ils sont ___ (venir).",["venu","venus","venue"],1,""],["Nous ___ mangé.",["sommes","avons"],1,""]],
+q:[["Elle ___ partie.",["a","est","ait"],1,"partir من أفعال الحركة التي تتصرف مع être: elle est partie."],["J’ai ___ un livre.",["lu","lire","lisé"],0,"lire → lu."],["Ils sont ___ (venir).",["venu","venus","venue"],1,"مع être يوافق اسم المفعول الفاعل: ils sont venus."],["Nous ___ mangé.",["sommes","avons","ont"],1,"manger يتصرف مع avoir: nous avons mangé."]],
 sp:["Hier, je suis allé au musée.","Nous avons mangé au restaurant.","Elle est arrivée samedi."]},
 
 {id:"a2-05",lv:"A2",ar:"الخطط المستقبلية والمقارنة والضمائر",fr:"Projets, comparaisons et pronoms",min:35,
@@ -227,7 +228,7 @@ intro:"المستقبل القريب، المقارنة، وضمائر المف�
 voc:[["je vais partir","سأغادر (قريباً)"],["l’année prochaine","السنة القادمة"],["plus … que","أكثر … من"],["moins … que","أقل … من"],["aussi … que","مثل / بقدر"],["meilleur","أفضل (صفة)"],["mieux","أفضل (ظرف)"],["le / la / les — lui / leur","ضمائر المفعول"]],
 g:{t:"المستقبل القريب وضمائر المفعول",p:["aller + مصدر: Je vais étudier en France.","bon → meilleur، bien → mieux (لا plus bon).","المفعول المباشر le/la/les، وغير المباشر lui/leur، ويأتي قبل الفعل: Je le vois. Je lui parle."]},
 ex:[["L’année prochaine, je vais apprendre l’espagnol.","السنة القادمة سأتعلم الإسبانية."],["Paris est plus grand que Nancy.","باريس أكبر من نانسي."],["Tu appelles ta sœur ? — Oui, je l’appelle ce soir.","هل تتصل بأختك؟ — نعم، أتصل بها الليلة."]],
-q:[["Ce café est ___ que l’autre.",["plus bon","meilleur"],1,""],["Je parle à Marie → Je ___ parle.",["la","lui"],1,"parler à = غير مباشر."],["Je vois les enfants → Je ___ vois.",["les","leur"],0,""],["المستقبل القريب:",["Je vais voyager.","Je voyagerai demain hier."],0,""]],
+q:[["Ce café est ___ que l’autre.",["plus bon","meilleur","plus meilleur"],1,"bon ← meilleur (شاذ). لا نقول plus bon ولا plus meilleur."],["Je parle à Marie → Je ___ parle.",["la","lui","le"],1,"parler à = غير مباشر."],["Je vois les enfants → Je ___ vois.",["les","leur","lui"],0,"voir + مفعول مباشر ← les."],["المستقبل القريب:",["Je vais voyager.","Je voyagerai demain.","Je voyageais."],0,"aller + infinitif = futur proche. Je voyagerai = futur simple."]],
 sp:["L’année prochaine, je vais étudier en France.","Lyon est plus grande que Nancy.","Je lui parle tous les jours."]},
 
 {id:"a2-06",lv:"A2",ar:"السكن والعمل والمراسلات اليومية",fr:"Logement, travail et messages pratiques",min:35,
@@ -235,7 +236,7 @@ intro:"البحث عن شقة، الحديث عن العمل، وكتابة رس
 voc:[["un appartement meublé","شقة مفروشة"],["le loyer","الإيجار"],["les charges","المصاريف (الخدمات)"],["le propriétaire","المالك"],["un CV","سيرة ذاتية"],["un entretien d’embauche","مقابلة توظيف"],["Cordialement","مع التحية (ختام رسالة)"],["Je vous écris pour…","أكتب إليكم من أجل…"]],
 g:{t:"الماضي الناقص (imparfait) للوصف",p:["الجذر من nous في الحاضر + -ais, -ais, -ait, -ions, -iez, -aient.","Avant, j’habitais à Bagdad = كنتُ أسكن (عادة/وصف).","être → j’étais (الاستثناء الوحيد)."]},
 ex:[["Le loyer est de 650 euros, charges comprises.","الإيجار 650 يورو شاملة المصاريف."],["Avant, je travaillais dans une usine.","سابقاً كنت أعمل في مصنع."],["Madame, je vous écris pour demander un rendez-vous. Cordialement.","سيدتي، أكتب إليك لطلب موعد. مع التحية."]],
-q:[["Avant, nous ___ à Bagdad.",["habitions","avons habité","habitons"],0,""],["être في imparfait مع je:",["j’étais","j’êtais","je suis été"],0,""],["le loyer =",["المالك","الإيجار","الشقة"],1,""],["ختام رسالة رسمية:",["Bisous","Cordialement","Salut"],1,""]],
+q:[["Avant, nous ___ à Bagdad.",["habitions","avons habité","habitons"],0,"Avant (في الماضي) لعادة أو وضع مستمر ← imparfait: nous habitions."],["être في imparfait مع je:",["j’étais","j’êtais","je suis été"],0,"être في imparfait جذره ét-: j’étais."],["le loyer =",["المالك","الإيجار","الشقة"],1,"le loyer = الإيجار الذي يُدفع شهرياً."],["ختام رسالة رسمية:",["Bisous","Cordialement","Salut"],1,"Cordialement ختام رسمي محايد. Bisous وSalut للأصدقاء."]],
 sp:["Je cherche un appartement meublé.","Avant, je travaillais dans une usine.","Je vous écris pour demander un rendez-vous."]},
 
 {id:"b1-01",lv:"B1",ar:"السرد والتجارب: الماضي المركب والناقص",fr:"Récits et expériences : passé composé et imparfait",min:40,
@@ -243,15 +244,15 @@ intro:"الجمع بين الزمنين في قصة واحدة: الخلفية �
 voc:[["soudain","فجأة"],["pendant que","بينما"],["à ce moment-là","في تلك اللحظة"],["tout à coup","فجأة"],["autrefois","في الماضي"],["un souvenir","ذكرى"],["se rendre compte","يدرك"],["finalement","في النهاية"]],
 g:{t:"الخلفية مقابل الحدث",p:["Imparfait: وصف، طقس، عادة، حدث مستمر ← Il pleuvait, j’étais fatigué.","Passé composé: حدث محدد قطع الخلفية ← Soudain, le téléphone a sonné.","Plus-que-parfait (حدث قبل حدث): J’avais déjà mangé quand il est arrivé."]},
 ex:[["Il faisait beau quand nous sommes arrivés à Lyon.","كان الجو جميلاً عندما وصلنا إلى ليون."],["Pendant que je lisais, quelqu’un a frappé à la porte.","بينما كنت أقرأ، طرق أحدهم الباب."],["Je me suis rendu compte que j’avais oublié mon passeport.","أدركت أنني كنت قد نسيت جواز سفري."]],
-q:[["Il ___ (pleuvoir) quand je suis sorti.",["a plu","pleuvait"],1,"خلفية."],["Soudain, la lumière ___ (s’éteindre).",["s’éteignait","s’est éteinte"],1,"حدث مفاجئ."],["J’___ déjà ___ quand tu as appelé.",["avais / fini","ai / fini"],0,"plus-que-parfait."],["autrefois يرافق عادة:",["passé composé","imparfait"],1,""]],
+q:[["Il ___ (pleuvoir) quand je suis sorti.",["a plu","pleuvait","pleuvra"],1,"imparfait للخلفية والوصف: كان المطر يهطل لحظة خروجي."],["Soudain, la lumière ___ (s’éteindre).",["s’éteignait","s’est éteinte","s’éteint"],1,"soudain يدل على حدث مفاجئ ومنتهٍ ← passé composé."],["J’___ déjà ___ quand tu as appelé.",["avais / fini","ai / fini","aurai / fini"],0,"plus-que-parfait لحدث سبق حدثاً آخر في الماضي."],["autrefois يرافق عادة:",["passé composé","imparfait","futur simple"],1,"autrefois (في الماضي) يصف عادة متكررة ← imparfait."]],
 sp:["Il faisait beau quand nous sommes arrivés.","Pendant que je lisais, le téléphone a sonné.","Je me suis rendu compte de mon erreur."]},
 
 {id:"b1-02",lv:"B1",ar:"إبداء الرأي والحجة والاعتراض",fr:"Exprimer et défendre son opinion",min:40,
 intro:"عبارات الرأي والموافقة والاعتراض — أساسية في امتحان DELF B1.",
 voc:[["À mon avis,","في رأيي،"],["Je pense que…","أعتقد أن…"],["Je ne pense pas que + subj.","لا أعتقد أن…"],["Je suis d’accord avec…","أوافق…"],["Je ne suis pas du tout d’accord.","لا أوافق إطلاقاً."],["D’un côté… de l’autre…","من جهة… ومن جهة أخرى…"],["En revanche,","في المقابل،"],["C’est pourquoi","لهذا السبب"]],
-g:{t:"المضارع الشرطي (subjonctif) بعد الشك والضرورة",p:["Il faut que, je ne pense pas que, bien que, pour que + subjonctif.","التكوين: جذر ils في الحاضر + -e, -es, -e, -ions, -iez, -ent: qu’ils partent → que je parte.","شواذ مهمة: être → que je sois · avoir → que j’aie · faire → que je fasse · aller → que j’aille."]},
+g:{t:"صيغة الاحتمال والرغبة (subjonctif) بعد الشك والضرورة",p:["Il faut que, je ne pense pas que, bien que, pour que + subjonctif.","التكوين: جذر ils في الحاضر + -e, -es, -e, -ions, -iez, -ent: qu’ils partent → que je parte.","شواذ مهمة: être → que je sois · avoir → que j’aie · faire → que je fasse · aller → que j’aille."]},
 ex:[["À mon avis, le télétravail améliore la qualité de vie.","في رأيي، العمل عن بعد يحسّن جودة الحياة."],["Je ne pense pas que ce soit une bonne idée.","لا أعتقد أنها فكرة جيدة."],["Il faut que nous fassions des efforts.","يجب أن نبذل جهوداً."]],
-q:[["Je ne pense pas qu’il ___ raison.",["a","ait"],1,""],["Il faut que tu ___ (venir).",["viens","viennes"],1,""],["Je pense qu’il ___ raison.",["a","ait"],0,"التأكيد = indicatif."],["En revanche تعبّر عن:",["سبب","مقابلة / تعارض","نتيجة"],1,""]],
+q:[["Je ne pense pas qu’il ___ raison.",["a","ait","aura"],1,"penser المنفي يعبّر عن شك ← subjonctif: qu’il ait."],["Il faut que tu ___ (venir).",["viens","viennes","viendras"],1,"il faut que + subjonctif: que tu viennes."],["Je pense qu’il ___ raison.",["a","ait","avoir"],0,"penser المثبت يعبّر عن يقين ← indicatif."],["En revanche تعبّر عن:",["سبب","مقابلة / تعارض","نتيجة"],1,"en revanche = في المقابل، تربط فكرتين متعارضتين."]],
 sp:["À mon avis, c’est une excellente idée.","Je ne suis pas du tout d’accord.","Il faut que nous fassions des efforts."]},
 
 {id:"b1-03",lv:"B1",ar:"الأخبار والإعلام والتحقق من المعلومات",fr:"Actualité, médias et vérification",min:40,
@@ -259,7 +260,7 @@ intro:"مفردات الإعلام، والمبني للمجهول، ونقل ا
 voc:[["l’actualité","الأحداث الجارية"],["un article de presse","مقال صحفي"],["une source fiable","مصدر موثوق"],["une fausse information (infox)","خبر زائف"],["vérifier","يتحقق"],["selon","حسب"],["les réseaux sociaux","وسائل التواصل"],["un titre","عنوان"]],
 g:{t:"المبني للمجهول والكلام المنقول",p:["المجهول: être + participe passé (+ par): La loi a été votée par le Parlement.","الكلام المنقول: Il dit que… / Il a dit que + imparfait: Il a dit qu’il était malade.","Selon le journal, … لنسبة المعلومة إلى مصدر."]},
 ex:[["Selon Le Monde, le chômage a baissé.","حسب لوموند، انخفضت البطالة."],["Cette information a été vérifiée par plusieurs journalistes.","هذه المعلومة تحقق منها عدة صحفيين."],["Le ministre a déclaré qu’il allait démissionner.","صرّح الوزير بأنه سيستقيل."]],
-q:[["مجهول On construit un pont:",["Un pont est construit.","Un pont construit."],0,""],["Il dit : « Je suis fatigué. » → Il a dit qu’il ___ fatigué.",["est","était"],1,""],["une source fiable =",["مصدر موثوق","خبر زائف"],0,""],["infox هي البديل الفرنسي لـ:",["breaking news","fake news"],1,""]],
+q:[["مجهول On construit un pont:",["Un pont est construit.","Un pont construit.","Un pont a construit."],0,"المبني للمجهول: être + participe passé."],["Il dit : « Je suis fatigué. » → Il a dit qu’il ___ fatigué.",["est","était","sera"],1,"في الكلام المنقول بعد فعل ماضٍ: présent ← imparfait."],["une source fiable =",["مصدر موثوق","خبر زائف","مصدر مجهول"],0,"fiable = يمكن الوثوق به."],["infox هي البديل الفرنسي لـ:",["breaking news","fake news","podcast"],1,"infox = information + intox، أي خبر زائف."]],
 sp:["Selon le journal, le chômage a baissé.","Il faut toujours vérifier les sources.","Cette information a été vérifiée."]},
 
 {id:"b1-04",lv:"B1",ar:"العمل والدراسة والإجراءات الإدارية",fr:"Travail, études et démarches administratives",min:40,
@@ -267,7 +268,7 @@ intro:"الإجراءات الإدارية في فرنسا: الإقامة، ا�
 voc:[["un titre de séjour","تصريح الإقامة"],["la préfecture","المحافظة (دائرة الأجانب)"],["un justificatif de domicile","إثبات السكن"],["remplir un formulaire","يملأ استمارة"],["s’inscrire à l’université","يسجل في الجامعة"],["une lettre de motivation","رسالة تحفيزية"],["un contrat (CDD / CDI)","عقد (محدد / غير محدد المدة)"],["le délai","المهلة"]],
 g:{t:"المستقبل البسيط والشرط",p:["futur simple: المصدر + -ai, -as, -a, -ons, -ez, -ont: je finirai. شواذ: être → je serai, avoir → j’aurai, aller → j’irai, faire → je ferai.","Si + présent → futur: Si tu envoies le dossier, tu recevras une réponse.","Si + imparfait → conditionnel: Si j’avais le temps, je ferais un master."]},
 ex:[["Il faut fournir un justificatif de domicile.","يجب تقديم إثبات سكن."],["Si vous déposez votre dossier avant le 15, vous aurez une réponse en mars.","إن قدمتم ملفكم قبل 15، ستتلقون رداً في مارس."],["Je vous adresse ma lettre de motivation.","أرسل إليكم رسالتي التحفيزية."]],
-q:[["Si j’ai le temps, je ___ .",["viendrai","viendrais"],0,""],["Si j’avais de l’argent, j’___ un appartement.",["achèterai","achèterais"],1,""],["aller في المستقبل مع je:",["j’allerai","j’irai"],1,""],["CDI =",["عقد غير محدد المدة","عقد محدد المدة"],0,""]],
+q:[["Si j’ai le temps, je ___ .",["viendrai","viendrais","venais"],0,"si + présent ← futur simple في جواب الشرط."],["Si j’avais de l’argent, j’___ un appartement.",["achèterai","achèterais","achetais"],1,"si + imparfait ← conditionnel présent."],["aller في المستقبل مع je:",["j’allerai","j’irai","j’allais"],1,"جذر aller في المستقبل شاذ: ir- ← j’irai."],["CDI =",["عقد غير محدد المدة","عقد محدد المدة","تدريب مهني"],0,"CDI = contrat à durée indéterminée. أما CDD فمحدد المدة."]],
 sp:["Je voudrais m’inscrire à l’université.","Il faut remplir ce formulaire.","Si j’avais le temps, je ferais un master."]},
 
 {id:"b1-05",lv:"B1",ar:"البيئة والمجتمع والمشاركة المدنية",fr:"Environnement, société et citoyenneté",min:40,
@@ -275,7 +276,7 @@ intro:"مفردات البيئة والاستدامة، وأدوات الربط 
 voc:[["le réchauffement climatique","الاحترار المناخي"],["les énergies renouvelables","الطاقات المتجددة"],["réduire les émissions de CO₂","خفض انبعاثات ثاني أكسيد الكربون"],["le tri des déchets","فرز النفايات"],["le développement durable","التنمية المستدامة"],["le bénévolat","العمل التطوعي"],["voter","يصوّت"],["sensibiliser","يوعّي"]],
 g:{t:"السبب والنتيجة",p:["السبب: parce que, car, puisque, grâce à (إيجابي), à cause de (سلبي).","النتيجة: donc, alors, c’est pourquoi, par conséquent.","الهدف: pour + مصدر / pour que + subjonctif."]},
 ex:[["À cause de la pollution, l’air est irrespirable.","بسبب التلوث، الهواء لا يُتنفس."],["Grâce au tri des déchets, on recycle davantage.","بفضل فرز النفايات نعيد التدوير أكثر."],["Le stockage du CO₂ permet de réduire les émissions ; par conséquent, il intéresse les industriels.","تخزين ثاني أكسيد الكربون يسمح بخفض الانبعاثات؛ ولذلك يهتم به الصناعيون."]],
-q:[["___ au vent, on produit de l’électricité.",["À cause","Grâce"],1,"نتيجة إيجابية."],["par conséquent تعبّر عن:",["السبب","النتيجة"],1,""],["Il faut agir pour que la situation ___ .",["change","changera"],0,"pour que + subj."],["le développement durable =",["التنمية المستدامة","التطوير السريع"],0,""]],
+q:[["___ au vent, on produit de l’électricité.",["À cause","Grâce","Malgré"],1,"grâce à لسبب نتيجته إيجابية، وà cause de لنتيجة سلبية."],["par conséquent تعبّر عن:",["السبب","النتيجة","التعارض"],1,"par conséquent = لذلك / بالتالي."],["Il faut agir pour que la situation ___ .",["change","changera","changeait"],0,"pour que + subjonctif."],["le développement durable =",["التنمية المستدامة","التطوير السريع","النمو السكاني"],0,"durable = مستدام."]],
 sp:["Il faut réduire les émissions de CO₂.","Grâce aux énergies renouvelables, on pollue moins.","Le tri des déchets est essentiel."]},
 
 {id:"b2-01",lv:"B2",ar:"بناء المقال الحجاجي والحجة المضادة",fr:"Construire un texte argumentatif",min:45,
@@ -283,7 +284,7 @@ intro:"هيكل المقال الحجاجي في DELF B2: مقدمة، أطرو�
 voc:[["Tout d’abord,","بادئ ذي بدء،"],["De plus, / En outre,","علاوة على ذلك،"],["Certes… mais…","صحيح أن… لكن…"],["Néanmoins, / Toutefois,","ومع ذلك،"],["Il convient de souligner que","تجدر الإشارة إلى أن"],["En définitive,","في المحصلة،"],["un argument / un exemple","حجة / مثال"],["la problématique","الإشكالية"]],
 g:{t:"التنازل (la concession)",p:["bien que / quoique + subjonctif: Bien qu’il soit cher, ce projet est utile.","malgré + اسم: Malgré le coût, …","même si + indicatif: Même si c’est difficile, …","avoir beau + مصدر: J’ai beau expliquer, il ne comprend pas."]},
 ex:[["Certes, le nucléaire émet peu de CO₂, mais il pose la question des déchets.","صحيح أن النووي يطلق القليل من CO₂، لكنه يطرح مسألة النفايات."],["Bien que la mesure soit impopulaire, elle reste nécessaire.","رغم أن الإجراء غير شعبي، يبقى ضرورياً."],["En définitive, une solution équilibrée s’impose.","في المحصلة، يفرض حلٌّ متوازن نفسه."]],
-q:[["Bien qu’il ___ tard, nous continuons.",["est","soit"],1,""],["___ la pluie, le match a eu lieu.",["Malgré","Bien que"],0,"+ اسم."],["Même si tu ___ raison…",["as","aies"],0,"même si + indicatif."],["لإضافة حجة:",["En outre","Néanmoins"],0,""]],
+q:[["Bien qu’il ___ tard, nous continuons.",["est","soit","sera"],1,"bien que + subjonctif."],["___ la pluie, le match a eu lieu.",["Malgré","Bien que","Parce que"],0,"malgré + اسم، أما bien que فتليها جملة."],["Même si tu ___ raison…",["as","aies","auras"],0,"même si + indicatif، لا subjonctif."],["لإضافة حجة:",["En outre","Néanmoins","Pourtant"],0,"en outre = إضافة إلى ذلك. néanmoins وpourtant للتعارض."]],
 sp:["Certes, cette solution est coûteuse, mais elle est efficace.","Bien que la mesure soit impopulaire, elle est nécessaire.","En définitive, il faut trouver un équilibre."]},
 
 {id:"b2-02",lv:"B2",ar:"تحليل المقالات والتقارير والمصادر",fr:"Analyser articles, rapports et sources",min:45,
@@ -291,7 +292,7 @@ intro:"فهم البنية والنبرة والهدف في النصوص الط�
 voc:[["l’auteur soutient que","يؤكد الكاتب أن"],["le ton (ironique, critique)","النبرة (ساخرة، نقدية)"],["une étude révèle que","تكشف دراسة أن"],["une hausse / une baisse","ارتفاع / انخفاض"],["un enjeu","رهان / قضية جوهرية"],["nuancer","يُخفّف / يُدقّق"],["remettre en question","يُشكّك في"],["la fiabilité","الموثوقية"]],
 g:{t:"التعبير عن النسب والتطور",p:["augmenter de 5 % · passer de 10 à 15 % · doubler · chuter.","la majorité de · un tiers de · près de la moitié.","فعل الكاتب: affirmer, dénoncer, mettre en avant, s’interroger sur."]},
 ex:[["Selon l’étude, les émissions ont diminué de 12 % en dix ans.","حسب الدراسة، انخفضت الانبعاثات بنسبة 12% خلال عشر سنوات."],["L’auteur dénonce le manque d’investissement.","يندد الكاتب بنقص الاستثمار."],["Il convient de nuancer ces résultats.","ينبغي تدقيق هذه النتائج."]],
-q:[["dénoncer يعني أن الكاتب:",["يمدح","ينتقد بشدة"],1,""],["passer de 20 à 40 % =",["doubler","chuter"],0,""],["un enjeu =",["قضية جوهرية / رهان","لعبة"],0,""],["nuancer =",["يبالغ","يُدقّق ويخفف التعميم"],1,""]],
+q:[["dénoncer يعني أن الكاتب:",["يمدح","ينتقد بشدة","يصف بحياد"],1,"dénoncer = يفضح وينتقد علناً."],["passer de 20 à 40 % =",["doubler","chuter","stagner"],0,"من 20 إلى 40 = تضاعف (doubler)."],["un enjeu =",["قضية جوهرية / رهان","لعبة","نتيجة نهائية"],0,"un enjeu = ما هو على المحك في قضية ما."],["nuancer =",["يبالغ","يُدقّق ويخفف التعميم","يرفض كلياً"],1,"nuancer = يضيف فروقاً دقيقة بدل الحكم المطلق."]],
 sp:["L’auteur dénonce le manque d’investissement.","Les émissions ont diminué de douze pour cent.","Il convient de nuancer ces résultats."]},
 
 {id:"b2-03",lv:"B2",ar:"التعبير عن الاحتمال والفرضية والسببية",fr:"Hypothèses, concession et causalité",min:45,
@@ -299,7 +300,7 @@ intro:"الشرط في الماضي، والتعبير عن درجات الاح�
 voc:[["Il est probable que + ind.","من المحتمل أن"],["Il est possible que + subj.","من الممكن أن"],["Il se peut que + subj.","قد يكون أن"],["sans doute","على الأرجح"],["au cas où + cond.","في حال"],["à condition que + subj.","بشرط أن"],["faute de","لعدم توفر"],["étant donné que","بما أن"]],
 g:{t:"الشرط الماضي (conditionnel passé)",p:["Si + plus-que-parfait → conditionnel passé.","Si j’avais su, je serais venu. = لو كنت أعلم لأتيت.","التكوين: avoir/être في conditionnel + participe passé: j’aurais fait, elle serait partie."]},
 ex:[["Si nous avions investi plus tôt, nous aurions réduit les coûts.","لو استثمرنا مبكراً لخفضنا التكاليف."],["Il se peut que le projet soit retardé.","قد يتأخر المشروع."],["Faute de moyens, l’étude a été abandonnée.","لعدم توفر الإمكانات، تُخلّي عن الدراسة."]],
-q:[["Si j’avais su, je ___ venu.",["serais","aurais"],0,"venir مع être."],["Il est possible qu’il ___ .",["vient","vienne"],1,""],["Il est probable qu’il ___ .",["vient","vienne"],0,"probable = indicatif."],["à condition que +",["indicatif","subjonctif"],1,""]],
+q:[["Si j’avais su, je ___ venu.",["serais","aurais","suis"],0,"venir يتصرف مع être ← conditionnel passé: je serais venu."],["Il est possible qu’il ___ .",["vient","vienne","viendra"],1,"possible يعبّر عن احتمال ← subjonctif."],["Il est probable qu’il ___ .",["vient","vienne","venir"],0,"probable يقترب من اليقين ← indicatif."],["à condition que +",["indicatif","subjonctif","infinitif"],1,"à condition que + subjonctif."]],
 sp:["Si j’avais su, je serais venu.","Il se peut que le projet soit retardé.","Étant donné que le budget est limité, il faut choisir."]},
 
 {id:"b2-04",lv:"B2",ar:"الكتابة الرسمية والتقارير المهنية",fr:"Écriture formelle et rapports professionnels",min:45,
@@ -307,7 +308,7 @@ intro:"الرسالة الرسمية والتقرير المهني: الصيغ �
 voc:[["Madame, Monsieur,","السيدة، السيد، (افتتاح رسمي)"],["Suite à notre entretien,","إثر مقابلتنا،"],["Je me permets de…","أسمح لنفسي بأن…"],["Veuillez trouver ci-joint…","تجدون مرفقاً…"],["Je vous saurais gré de…","سأكون ممتناً لكم لو…"],["Dans l’attente de votre réponse,","في انتظار ردكم،"],["Veuillez agréer, Madame, Monsieur, l’expression de mes salutations distinguées.","تفضلوا بقبول فائق الاحترام."],["un compte rendu","محضر / تقرير"]],
 g:{t:"الشرطي للتهذيب",p:["Je souhaiterais, pourriez-vous, il serait souhaitable de.","الأسماء المصدرية أسلوب رسمي: la mise en place, la réalisation, l’amélioration.","تجنّب on والعامية؛ استعمل nous أو المبني للمجهول."]},
 ex:[["Veuillez trouver ci-joint mon curriculum vitae.","تجدون مرفقاً سيرتي الذاتية."],["Je vous saurais gré de bien vouloir me communiquer les résultats.","سأكون ممتناً لو تفضلتم بإبلاغي بالنتائج."],["La mise en place du projet est prévue pour janvier.","من المقرر تنفيذ المشروع في يناير."]],
-q:[["افتتاح رسالة رسمية:",["Cher ami,","Madame, Monsieur,"],1,""],["ci-joint =",["مرفقاً","لاحقاً"],0,""],["الأكثر تهذيباً:",["Je veux un rendez-vous.","Je souhaiterais obtenir un rendez-vous."],1,""],["اسم مصدري من réaliser:",["la réalisation","le réalisé"],0,""]],
+q:[["افتتاح رسالة رسمية:",["Cher ami,","Madame, Monsieur,","Salut,"],1,"Madame, Monsieur, هي الافتتاحية الرسمية عند عدم معرفة اسم المرسَل إليه."],["ci-joint =",["مرفقاً","لاحقاً","سابقاً"],0,"ci-joint = مرفق بهذه الرسالة."],["الأكثر تهذيباً:",["Je veux un rendez-vous.","Je souhaiterais obtenir un rendez-vous.","Donnez-moi un rendez-vous."],1,"conditionnel (souhaiterais) يلطّف الطلب."],["اسم مصدري من réaliser:",["la réalisation","le réalisé","la réalité"],0,"réaliser ← la réalisation (اللاحقة -ation). la réalité كلمة أخرى."]],
 sp:["Madame, Monsieur, je me permets de vous écrire…","Veuillez trouver ci-joint mon curriculum vitae.","Dans l’attente de votre réponse, veuillez agréer mes salutations distinguées."]},
 
 {id:"b2-05",lv:"B2",ar:"النقاش والمناظرة والعرض الشفهي",fr:"Débat, interaction et exposé oral",min:45,
@@ -315,7 +316,7 @@ intro:"إدارة الكلام في النقاش وتقديم عرض شفهي م
 voc:[["Si je peux me permettre,","إن سمحتم لي،"],["Vous voulez dire que… ?","هل تقصدون أن…؟"],["Je vois ce que vous voulez dire, mais…","أفهم ما تقصدون، لكن…"],["Permettez-moi de vous interrompre.","اسمحوا لي بالمقاطعة."],["Pour revenir à…","للعودة إلى…"],["Je vais vous présenter…","سأقدم لكم…"],["Mon exposé s’articule autour de deux axes.","يدور عرضي حول محورين."],["Pour conclure,","في الختام،"]],
 g:{t:"ضمائر y و en",p:["y يحل محل à + شيء/مكان: Tu penses à l’examen ? — Oui, j’y pense.","en يحل محل de + شيء/كمية: Tu parles de ce projet ? — Oui, j’en parle.","Combien d’articles ? — J’en ai lu trois."]},
 ex:[["Je vois ce que vous voulez dire, mais je ne partage pas votre point de vue.","أفهم ما تقصدون لكني لا أشاطركم الرأي."],["Mon exposé s’articule autour de deux axes : les causes, puis les solutions.","يدور عرضي حول محورين: الأسباب ثم الحلول."],["Ce problème ? On en parle depuis des années.","هذه المشكلة؟ نتحدث عنها منذ سنوات."]],
-q:[["Tu vas à Paris ? — Oui, j’___ vais.",["en","y"],1,""],["Tu as des enfants ? — Oui, j’___ ai deux.",["en","y"],0,""],["لطلب توضيح:",["Vous voulez dire que… ?","Pour conclure,"],0,""],["Tu réfléchis à la question ? — Oui, j’___ réfléchis.",["y","en"],0,""]],
+q:[["Tu vas à Paris ? — Oui, j’___ vais.",["en","y","le"],1,"y يحلّ محل مكان يُسبق بـ à."],["Tu as des enfants ? — Oui, j’___ ai deux.",["en","y","les"],0,"en يحلّ محل كمية (des enfants، deux)."],["لطلب توضيح:",["Vous voulez dire que… ?","Pour conclure,","D’ailleurs,"],0,"Vous voulez dire que… ? تطلب من المتحدث توضيح قصده."],["Tu réfléchis à la question ? — Oui, j’___ réfléchis.",["y","en","lui"],0,"réfléchir à + شيء ← y."]],
 sp:["Mon exposé s’articule autour de deux axes.","Je vois ce que vous voulez dire, mais…","Pour conclure, je dirais que…"]},
 
 {id:"c1-01",lv:"C1",ar:"الدقة اللغوية والسجل والأسلوب",fr:"Précision, registre et nuances",min:50,
@@ -323,7 +324,7 @@ intro:"التمييز بين المستويات اللغوية: العامي، �
 voc:[["bosser → travailler → œuvrer","يشتغل (عامي ← عادي ← أدبي)"],["une bagnole → une voiture → un véhicule","سيارة بثلاثة مستويات"],["piger → comprendre → appréhender","يفهم"],["Ça me saoule → Cela m’ennuie","هذا يزعجني"],["un enjeu majeur","رهان أساسي"],["prépondérant","غالب، راجح"],["indéniable","لا يُنكر"],["à l’instar de","على غرار"]],
 g:{t:"الأفعال الدقيقة بدل العامة",p:["بدل faire: effectuer, réaliser, élaborer, mener.","بدل dire: affirmer, souligner, préciser, avancer.","بدل il y a: on observe, on constate, il existe.","بدل avoir: disposer de, posséder, bénéficier de."]},
 ex:[["L’équipe a mené une étude approfondie.","أجرى الفريق دراسة معمقة."],["Il convient de souligner l’intérêt indéniable de cette approche.","تجدر الإشارة إلى الأهمية التي لا تُنكر لهذا النهج."],["À l’instar de la Norvège, le Danemark investit dans le stockage géologique.","على غرار النرويج، تستثمر الدنمارك في التخزين الجيولوجي."]],
-q:[["المرادف الرسمي لـ bosser:",["travailler","piger"],0,""],["«أجرى تجربة» بدقة:",["faire une expérience","mener une expérience"],1,""],["à l’instar de =",["على غرار","بخلاف"],0,""],["بديل أدق لـ il y a beaucoup de problèmes:",["On constate de nombreux dysfonctionnements.","Y a plein de problèmes."],0,""]],
+q:[["المرادف الرسمي لـ bosser:",["travailler","piger","glander"],0,"bosser عامية، ومقابلها الرسمي travailler."],["«أجرى تجربة» بدقة:",["faire une expérience","mener une expérience","prendre une expérience"],1,"mener une expérience تعبير أدق وأكثر رسمية."],["à l’instar de =",["على غرار","بخلاف","بسبب"],0,"à l’instar de = مثل / على غرار."],["بديل أدق لـ il y a beaucoup de problèmes:",["On constate de nombreux dysfonctionnements.","Y a plein de problèmes.","Il y a beaucoup de trucs qui vont pas."],0,"الصيغة الأولى رسمية ودقيقة، والأخريان عاميتان."]],
 sp:["Il convient de souligner l’intérêt de cette approche.","L’équipe a mené une étude approfondie.","À l’instar de la Norvège…"]},
 
 {id:"c1-02",lv:"C1",ar:"فهم المحاضرات والخطاب الطويل",fr:"Comprendre conférences et discours longs",min:50,
@@ -331,7 +332,7 @@ intro:"تتبع بنية المحاضرة ومؤشراتها الشفهية، و
 voc:[["Dans un premier temps…","في مرحلة أولى…"],["J’en viens maintenant à…","أنتقل الآن إلى…"],["Autrement dit,","بعبارة أخرى،"],["Je ferme la parenthèse.","أغلق القوس (أعود للموضوع)."],["Force est de constater que","لا بد من الإقرار بأن"],["En somme,","خلاصة القول،"],["la prise de notes","تدوين الملاحظات"],["une abréviation","اختصار"]],
 g:{t:"اختصارات تدوين الملاحظات",p:["→ (يؤدي إلى) · ≠ (عكس) · + (أكثر) · pb (problème) · qqch (quelque chose) · qqn (quelqu’un).","ds (dans) · ts (tous) · tjs (toujours) · cf. (voir).","دوّن الكلمات المفتاحية والأرقام لا الجمل الكاملة."]},
 ex:[["Dans un premier temps, je présenterai le contexte.","في مرحلة أولى، سأعرض السياق."],["Autrement dit, le stockage n’est viable que si la roche est étanche.","بعبارة أخرى، التخزين غير مجدٍ إلا إذا كانت الصخرة محكمة."],["Force est de constater que les résultats sont mitigés.","لا بد من الإقرار بأن النتائج متباينة."]],
-q:[["Autrement dit تعني المحاضر:",["سيعيد الصياغة","سيختم"],0,""],["J’en viens à… تعني:",["الانتقال إلى نقطة جديدة","الرجوع للبداية"],0,""],["اختصار qqn:",["quelque chose","quelqu’un"],1,""],["mitigé =",["متباين / غير حاسم","ممتاز"],0,""]],
+q:[["Autrement dit تعني المحاضر:",["سيعيد الصياغة","سيختم","سيطرح سؤالاً"],0,"autrement dit = بعبارة أخرى."],["J’en viens à… تعني:",["الانتقال إلى نقطة جديدة","الرجوع للبداية","إنهاء المحاضرة"],0,"J’en viens à = أصل الآن إلى…"],["اختصار qqn:",["quelque chose","quelqu’un","quelquefois"],1,"qqn = quelqu’un، وqqch = quelque chose."],["mitigé =",["متباين / غير حاسم","ممتاز","سيئ جداً"],0,"un bilan mitigé = حصيلة فيها الإيجابي والسلبي."]],
 sp:["Dans un premier temps, je présenterai le contexte.","J’en viens maintenant à la deuxième partie.","Force est de constater que les résultats sont mitigés."]},
 
 {id:"c1-03",lv:"C1",ar:"التحليل النقدي والبلاغة وبناء الخطاب",fr:"Analyse critique, rhétorique et discours",min:50,
@@ -339,7 +340,7 @@ intro:"الأساليب البلاغية وكيف يقنع الخطاب، وتح
 voc:[["une métaphore","استعارة"],["une hyperbole","مبالغة"],["une question rhétorique","سؤال بلاغي"],["une anaphore","تكرار في بداية الجمل"],["un sophisme","مغالطة"],["un procédé","أسلوب / تقنية"],["susciter l’adhésion","يستقطب التأييد"],["démontrer / démonter","يبرهن / يفكك"]],
 g:{t:"الصيغة الاسمية والتشديد",p:["C’est … qui / que للتشديد: C’est la méthode qui pose problème.","Ce qui / ce que … c’est: Ce que je regrette, c’est le manque de données.","Non seulement… mais aussi / encore…"]},
 ex:[["Le discours repose sur une anaphore : « Nous voulons… nous voulons… ».","يرتكز الخطاب على تكرار: «نريد… نريد…»."],["Ce qui frappe, c’est l’absence de chiffres.","ما يلفت الانتباه هو غياب الأرقام."],["Non seulement l’argument est fragile, mais il repose aussi sur un sophisme.","ليست الحجة هشة فحسب، بل تقوم أيضاً على مغالطة."]],
-q:[["«سؤال لا ينتظر جواباً» هو:",["une question rhétorique","une anaphore"],0,""],["C’est cette idée ___ me dérange.",["que","qui"],1,"فاعل."],["un sophisme =",["مغالطة منطقية","استعارة"],0,""],["Ce ___ je pense, c’est…",["qui","que"],1,"مفعول."]],
+q:[["«سؤال لا ينتظر جواباً» هو:",["une question rhétorique","une anaphore","une métaphore"],0,"question rhétorique = سؤال بلاغي."],["C’est cette idée ___ me dérange.",["que","qui","dont"],1,"qui يحلّ محل الفاعل (cette idée تزعجني)."],["un sophisme =",["مغالطة منطقية","استعارة","مثال"],0,"sophisme = حجة تبدو صحيحة وهي خاطئة."],["Ce ___ je pense, c’est…",["qui","que","dont"],1,"que يحلّ محل المفعول (je pense cela)."]],
 sp:["Ce qui frappe, c’est l’absence de chiffres.","Non seulement l’argument est fragile, mais il est aussi trompeur.","C’est la méthode qui pose problème."]},
 
 {id:"c1-04",lv:"C1",ar:"التلخيص والتركيب وإعادة الصياغة",fr:"Synthèse, reformulation et médiation",min:50,
@@ -347,7 +348,7 @@ intro:"مهارة التركيب (synthèse) في DELF/DALF C1: دمج عدة و
 voc:[["mettre en relation","يربط بين"],["converger / diverger","يتقاطع / يتباين"],["les deux documents s’accordent sur","تتفق الوثيقتان على"],["à l’inverse,","على العكس،"],["reformuler","يعيد الصياغة"],["une paraphrase","إعادة صياغة"],["condenser","يكثّف"],["la neutralité","الحياد"]],
 g:{t:"قواعد التركيب",p:["لا رأي شخصياً ولا معلومة خارج الوثائق.","لا تنسخ جملاً؛ أعد الصياغة بكلماتك.","نظّم حسب الأفكار لا حسب الوثائق: Les deux auteurs… / Si A affirme…, B nuance…","التزم بعدد الكلمات المطلوب (±10%)."]},
 ex:[["Les deux documents s’accordent sur la nécessité de réduire les émissions.","تتفق الوثيقتان على ضرورة خفض الانبعاثات."],["Si le premier auteur insiste sur le coût, le second met en avant les bénéfices.","إن كان الكاتب الأول يشدد على الكلفة، فإن الثاني يبرز الفوائد."],["À l’inverse, l’article de presse adopte un ton plus alarmiste.","على العكس، يتبنى المقال الصحفي نبرة أكثر تحذيراً."]],
-q:[["في التركيب يُسمح بـ:",["إبداء رأيك","إعادة صياغة أفكار الوثائق"],1,""],["التنظيم الأفضل:",["وثيقة بعد وثيقة","حسب الأفكار المشتركة والمختلفة"],1,""],["diverger =",["يتباين","يتفق"],0,""],["condenser =",["يكثّف / يختصر","يوسّع"],0,""]],
+q:[["في التركيب يُسمح بـ:",["إبداء رأيك","إعادة صياغة أفكار الوثائق","نسخ جمل الوثائق حرفياً"],1,"التركيب محايد: تعيد الصياغة دون رأي ودون نسخ."],["التنظيم الأفضل:",["وثيقة بعد وثيقة","حسب الأفكار المشتركة والمختلفة","حسب طول الوثائق"],1,"التركيب يقارن الوثائق حول أفكار، لا يلخّصها واحدة تلو الأخرى."],["diverger =",["يتباين","يتفق","يتكرر"],0,"diverger = يختلف ويتباعد، وعكسه converger."],["condenser =",["يكثّف / يختصر","يوسّع","يترجم"],0,"condenser = يقول الشيء نفسه بكلمات أقل."]],
 sp:["Les deux documents s’accordent sur ce point.","Si le premier auteur insiste sur le coût, le second met en avant les bénéfices.","À l’inverse, le second texte est plus nuancé."]},
 
 {id:"c1-05",lv:"C1",ar:"الكتابة الأكاديمية والتفاوض المهني",fr:"Écriture académique et négociation professionnelle",min:50,
@@ -355,9 +356,15 @@ intro:"لغة البحث العلمي والتفاوض: الحذر الأكاد�
 voc:[["Cette étude vise à…","تهدف هذه الدراسة إلى…"],["Les résultats suggèrent que…","تشير النتائج إلى أن…"],["dans une certaine mesure","إلى حد ما"],["sous réserve de","مع مراعاة / بشرط"],["une piste de recherche","مسار بحثي"],["un compromis","تسوية"],["faire une concession","يقدم تنازلاً"],["un terrain d’entente","أرضية مشتركة"]],
 g:{t:"الحذر الأكاديمي (la modalisation)",p:["استعمل sembler, paraître, il semblerait que, pourrait بدل التأكيد المطلق.","Les données tendent à montrer que…","في التفاوض: Seriez-vous disposé(e) à… ? Nous pourrions envisager…"]},
 ex:[["Les résultats de la simulation suggèrent que le CO₂ reste piégé à long terme.","تشير نتائج المحاكاة إلى أن CO₂ يبقى محتجزاً على المدى الطويل."],["Il semblerait que la perméabilité joue un rôle déterminant.","يبدو أن النفاذية تلعب دوراً حاسماً."],["Seriez-vous disposés à revoir le calendrier ?","هل أنتم مستعدون لمراجعة الجدول الزمني؟"]],
-q:[["العبارة الأكثر حذراً أكاديمياً:",["Cela prouve que…","Les données tendent à montrer que…"],1,""],["un terrain d’entente =",["أرضية مشتركة","ملعب"],0,""],["Il semblerait que تفيد:",["يقين","احتمال / حذر"],1,""],["صيغة تفاوض مهذبة:",["Vous devez accepter.","Nous pourrions envisager une autre solution."],1,""]],
+q:[["العبارة الأكثر حذراً أكاديمياً:",["Cela prouve que…","Les données tendent à montrer que…","Il est évident que…"],1,"tendent à montrer تعبّر عن نتيجة دون ادّعاء يقين."],["un terrain d’entente =",["أرضية مشتركة","ملعب","خلاف حاد"],0,"trouver un terrain d’entente = إيجاد أرضية مشتركة."],["Il semblerait que تفيد:",["يقين","احتمال / حذر","أمر"],1,"conditionnel مع sembler يخفف الحكم."],["صيغة تفاوض مهذبة:",["Vous devez accepter.","Nous pourrions envisager une autre solution.","C’est à prendre ou à laisser."],1,"nous pourrions envisager اقتراح مهذب يفتح باب التفاوض."]],
 sp:["Les résultats suggèrent que le CO₂ reste piégé.","Il semblerait que la perméabilité joue un rôle déterminant.","Seriez-vous disposés à revoir le calendrier ?"]}
 ];
+
+// أمثلة إضافية من حزمة المواد (8 لكل درس)، تُلحق بأمثلة الدرس الأصلية
+const EXTRA_EXAMPLES = pack.lessonExamples as Record<string, [string, string][]>;
+LESSONS_PLUS.forEach(l => {
+  l.ex = [...l.ex, ...(EXTRA_EXAMPLES[l.id] ?? [])];
+});
 
 export const LESSON_ERRORS: Record<string, [string, string, string][]> = {
 "pa1-01":[["Écoutez ! (z منطوقة)","Écoutez ! (é-cou-té)","حرف z الأخير في صيغة الأمر لا يُنطق."],["Je ne comprend pas.","Je ne comprends pas.","مع je ينتهي الفعل comprendre بـ s."]],

@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { LESSONS_PLUS, LESSON_ERRORS } from './lessonData';
 import { LESSON_GUIDE } from './lessonGuide';
+import { PRODUCTION_TASKS, type ProductionTask } from './productionTasks';
 import { normalizeFr } from './speech';
 import { recordLesson, useTracker } from './tracker';
 import { Mixed, PronounceLine, QuickQuiz, SpeakButton } from './ui';
@@ -12,7 +13,26 @@ export function findLessonPlus(fr: string) {
   return LESSONS_PLUS.find(l => normalizeFr(l.fr) === key);
 }
 
-export default function LessonPlus({ fr }: { fr: string }) {
+// أهداف الدرس «أستطيع أن…»؛ تُعرض في أعلى صفحة الدرس قبل المفردات
+export function LessonGoals({ fr }: { fr: string }) {
+  const lesson = findLessonPlus(fr);
+  const guide = lesson ? LESSON_GUIDE[lesson.id] : undefined;
+  if (!guide) return null;
+  return (
+    <section className="ur2 ur2-cando" dir="rtl" aria-label="أهداف الدرس">
+      <b>🎯 بنهاية هذا الدرس أستطيع أن:</b>
+      <ul>
+        {guide.can.map(c => (
+          <li key={c}>
+            <Mixed text={c} />
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+export default function LessonPlus({ fr, showGoals = true }: { fr: string; showGoals?: boolean }) {
   const lesson = findLessonPlus(fr);
   const [open, setOpen] = useState(true);
   const st = useTracker();
@@ -30,7 +50,7 @@ export default function LessonPlus({ fr }: { fr: string }) {
       </button>
       {open && (
         <div className="ur2-lesson-body">
-          {guide && (
+          {showGoals && guide && (
             <div className="ur2-cando">
               <b>🎯 بنهاية هذا الدرس أستطيع أن:</b>
               <ul>
@@ -148,6 +168,16 @@ export default function LessonPlus({ fr }: { fr: string }) {
             <PronounceLine key={s} text={s} />
           ))}
 
+          {(PRODUCTION_TASKS[lesson.id] || []).length > 0 && (
+            <>
+              <h3>📝 مهام إنتاج</h3>
+              <p className="ur2-muted small">اكتب إجابتك أولاً، ثم قارنها بالنموذج. توجد صياغات صحيحة أخرى.</p>
+              {PRODUCTION_TASKS[lesson.id].map((t, i) => (
+                <ProductionItem key={lesson.id + i} task={t} />
+              ))}
+            </>
+          )}
+
           <h3>✍️ تمارين إضافية</h3>
           <QuickQuiz
             key={lesson.id}
@@ -157,5 +187,25 @@ export default function LessonPlus({ fr }: { fr: string }) {
         </div>
       )}
     </section>
+  );
+}
+
+function ProductionItem({ task }: { task: ProductionTask }) {
+  const [text, setText] = useState('');
+  const [shown, setShown] = useState(false);
+  return (
+    <div className="ur2-card" style={{ marginBottom: 12 }}>
+      <b>{task.kind === 'résumé' ? 'تلخيص' : 'إعادة صياغة'}:</b> {task.prompt}
+      <p dir="ltr" lang="fr" style={{ textAlign: 'left' }}>{task.source}</p>
+      <textarea className="ur2-input" dir="ltr" lang="fr" rows={3} style={{ width: '100%' }} value={text} onChange={e => setText(e.target.value)} placeholder="Écrivez votre réponse…" />
+      <button type="button" className="ur2-btn ghost sm" onClick={() => setShown(v => !v)} disabled={!text.trim() && !shown}>
+        {shown ? 'إخفاء النموذج' : 'قارن بالنموذج'}
+      </button>
+      {shown && (
+        <p dir="ltr" lang="fr" className="ur2-okbox" style={{ textAlign: 'left' }}>
+          ✅ {task.model}
+        </p>
+      )}
+    </div>
   );
 }

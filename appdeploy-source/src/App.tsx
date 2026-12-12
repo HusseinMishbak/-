@@ -34,7 +34,8 @@ const A13Course = lazy(() => import('./ur/A13Course'));
 const A2Course = lazy(() => import('./ur/A2Course'));
 const B1Course = lazy(() => import('./ur/B1Course'));
 const DelfOfficial = lazy(() => import('./ur/DelfOfficial'));
-import LessonPlus, { findLessonPlus } from './ur/LessonPlus';
+import LessonPlus, { findLessonPlus, LessonGoals } from './ur/LessonPlus';
+import { PODCAST } from './ur/podcastData';
 const Placement = lazy(() => import('./ur/Placement'));
 const Flashcards = lazy(() => import('./ur/Flashcards'));
 const PronLab = lazy(() => import('./ur/PronLab'));
@@ -744,6 +745,21 @@ const podcasts = [
   { id: 7, title: 'Les jours et les horaires', fr: 'Aujourd’hui, nous sommes lundi. J’ai un rendez-vous à neuf heures. Le cours commence à dix heures et finit à midi. Demain, je vais à la bibliothèque.', ar: 'اليوم يوم الاثنين. لدي موعد في الساعة التاسعة. يبدأ الدرس الساعة العاشرة وينتهي عند الظهر. غداً سأذهب إلى المكتبة.' },
   { id: 8, title: 'Faire des achats', fr: 'Bonjour, je cherche une chemise bleue. Vous avez quelle taille ? Je fais du medium. Combien coûte cette chemise ? Elle coûte vingt euros. Je la prends, merci.', ar: 'مرحباً، أبحث عن قميص أزرق. ما المقاس الذي لديكم؟ مقاسي متوسط. كم سعر هذا القميص؟ سعره عشرون يورو. سأشتريه، شكراً.' }
 ];
+// حلقة واحدة مرتبطة بموضوع الدرس: نبحث بالكلمات المفتاحية في عنوان الدرس
+const PODCAST_TOPICS: [number, RegExp][] = [
+  [6, /café|restaurant|repas|aliment|partitif|manger|boire|commander/i],
+  [8, /achat|magasin|vêtement|prix|démonstratif|courses|acheter/i],
+  [4, /famille|possessi|décrire une personne/i],
+  [5, /ville|chemin|lieu|direction|prépositions|transport|voyag|déplacer/i],
+  [3, /classe|objet|article|genre|alphabet|consignes/i],
+  [7, /\bjours?\b|heure|date|calendrier|horaire|nombre|chiffre|compter/i],
+  [2, /journée|quotidien|étud|verbe|routine|habitude/i],
+  [1, /salu|présent|appel|bonjour|identité|politesse/i],
+];
+function podcastForLesson(title: string, index: number) {
+  const hit = PODCAST_TOPICS.find(([, re]) => re.test(title));
+  return hit ? hit[0] : (index % podcasts.length) + 1;
+}
 const copy = {
   ar: {
     brand: 'منصة أور لتعلم الفرنسية',
@@ -1032,7 +1048,7 @@ const initialProgress = () => {
 };
 
 const CEFR_TRACKS = [
- {id:'Pré-A1',title:'التمهيدي',fr:'Premiers pas',band:'قبل A1',tone:'foundation',summary:'الحروف والأصوات والتحيات والأرقام والتعريف بالنفس.',modules:['الأبجد والأصوات الفرنسية','التحيات والتعارف','الأرقام والوقت','الأسرة والأشياء اليومية','مراجعة وتمهيد إلى A1'],outcome:'فهم التعليمات والعبارات القصيرة وتقديم النفس بجمل بسيطة.'},
+ {id:'Pré-A1',title:'التمهيدي',fr:'Premiers pas',band:'قبل A1',tone:'foundation',summary:'الحروف والأصوات والتحيات والأرقام والتعريف بالنفس.',modules:['الأبجدية والأصوات الفرنسية','التحيات والتعارف','الأرقام والوقت','الأسرة والأشياء اليومية','مراجعة وتمهيد إلى A1'],outcome:'فهم التعليمات والعبارات القصيرة وتقديم النفس بجمل بسيطة.'},
  {id:'A1',title:'المبتدئ',fr:'Utilisateur élémentaire',band:'A1',tone:'beginner',summary:'التواصل في المواقف اليومية الأساسية وبناء الجمل الأولى.',modules:['التعارف والمعلومات الشخصية','الأسرة والسكن والمدينة','الوقت والمواعيد والحياة اليومية','الطعام والتسوق والخدمات','القواعد الأساسية والأفعال والضمائر','الاستماع والقراءة والكتابة والمحادثة','مراجعة شاملة ومحاكاة مواقف الحياة'],outcome:'التعامل مع عبارات مألوفة ومواقف بسيطة وتقديم معلومات شخصية.'},
  {id:'A2',title:'ما قبل المتوسط',fr:'Utilisateur élémentaire',band:'A2',tone:'elementary',summary:'توسيع التواصل إلى السفر والعمل والخدمات ووصف التجارب.',modules:['السفر والتنقل والإقامة','الصحة والمواعيد والخدمات العامة','العمل والدراسة والروتين','الماضي القريب والماضي المركب والمستقبل القريب','المقارنة والكمية والضمائر','رسائل قصيرة ووصف تجربة','فهم إعلانات ومحادثات يومية'],outcome:'التواصل في المهام الروتينية ووصف الخلفية والاحتياجات المباشرة.'},
  {id:'B1',title:'المتوسط',fr:'Utilisateur indépendant',band:'B1',tone:'intermediate',summary:'الاستقلال اللغوي وفهم النصوص والمواقف المعتادة وإبداء الرأي.',modules:['السرد في الماضي والحاضر والمستقبل','إبداء الرأي وتبرير الموقف','الأخبار والإعلام والمجتمع','الدراسة والعمل والإجراءات الإدارية','الروابط المنطقية والجمل المركبة','كتابة رسالة رسمية ومقال قصير','مناقشة موضوعات مألوفة وعرض تجربة'],outcome:'التعامل مع معظم المواقف أثناء السفر والدراسة والحياة اليومية.'},
@@ -1042,7 +1058,7 @@ const CEFR_TRACKS = [
 const PRE_A1_DETAILS: Record<string, { objective: string; explanation: string; phrases: { fr: string; ar: string; note: string }[]; dialogue: string; translation: string; practice: string[]; pronunciation: string }> = {
   'pre-a1-01': { objective:'فهم تعليمات الدرس والتمييز بين الاستماع والتكرار والقراءة والكتابة وطلب المساعدة.', explanation:'في الصف ستسمع أفعالاً بصيغة الأمر. Écoutez تعني استمعوا، Répétez تعني كرّروا، Regardez تعني انظروا، Lisez تعني اقرأوا، Écrivez تعني اكتبوا. تعلّم العبارة كما تسمعها. Je ne comprends pas تعني «لا أفهم»، وPouvez-vous répéter ? تعني هل يمكنكم التكرار؟', phrases:[{fr:'Écoutez, s’il vous plaît.',ar:'استمعوا من فضلكم.',note:'تعليمات للاستماع.'},{fr:'Répétez après moi.',ar:'كرّروا بعدي.',note:'après moi = بعدي.'},{fr:'Ouvrez le livre à la page deux.',ar:'افتحوا الكتاب على الصفحة الثانية.',note:'à la page = في الصفحة.'},{fr:'Je ne comprends pas.',ar:'أنا لا أفهم.',note:'اطلب التوضيح.'},{fr:'Pouvez-vous répéter ?',ar:'هل يمكنكم التكرار؟',note:'سؤال مهذب.'}], dialogue:'Professeur : Bonjour ! Ouvrez votre livre, s’il vous plaît.\nÉtudiant : Pardon, je ne comprends pas.\nProfesseur : Regardez la page deux.\nÉtudiant : Pouvez-vous répéter ?\nProfesseur : Oui. Écoutez et répétez.', translation:'المعلم: مرحباً! افتحوا كتابكم من فضلكم.\nالطالب: عذراً، أنا لا أفهم.\nالمعلم: انظروا إلى الصفحة الثانية.\nالطالب: هل يمكنكم التكرار؟\nالمعلم: نعم. استمعوا وكرّروا.', practice:['استمع إلى خمس تعليمات وحاول تنفيذها دون ترجمة.','قل بصوتك: Je ne comprends pas, pouvez-vous répéter ?','اكتب ثلاث تعليمات تستعملها في الصف.'], pronunciation:'في Écoutez قد يحدث وصل صوتي مع الكلمة التالية إذا بدأت بحرف صوتي. لا تنطق الحروف النهائية آلياً.' },
   'pre-a1-02': { objective:'اختيار التحية والتوديع بحسب الوقت والعلاقة والسياق.', explanation:'Bonjour تحية نهارية عامة وتستعمل عند دخول متجر أو مكتب. Bonsoir للمساء. Salut غير رسمية بين الأصدقاء وقد تعني أهلاً أو وداعاً. Au revoir للتوديع، وÀ bientôt تعني أراك قريباً. بدء الحديث بـ Bonjour في الأماكن العامة بفرنسا عادة اجتماعية مهمة.', phrases:[{fr:'Bonjour, Madame.',ar:'مرحباً سيدتي.',note:'مهذبة ورسمية.'},{fr:'Bonsoir, Monsieur.',ar:'مساء الخير سيدي.',note:'للمساء.'},{fr:'Salut ! Ça va ?',ar:'أهلاً! كيف الحال؟',note:'ودية.'},{fr:'Au revoir et bonne journée !',ar:'إلى اللقاء ويوماً سعيداً!',note:'توديع نهاري.'},{fr:'À demain !',ar:'أراك غداً!',note:'عند توقع اللقاء غداً.'}], dialogue:'A : Bonjour, Madame !\nB : Bonjour ! Comment allez-vous ?\nA : Très bien, merci. Et vous ?\nB : Très bien. Bonne journée !\nA : Merci, au revoir !', translation:'أ: مرحباً سيدتي!\nب: مرحباً! كيف حالك؟\nأ: بخير جداً، شكراً. وأنت؟\nب: بخير جداً. يوماً سعيداً!\nأ: شكراً، إلى اللقاء!', practice:['اختر تحية مناسبة عند دخول مخبز صباحاً.','مثّل حواراً مع صديق مستخدماً Salut وÀ bientôt.','سجّل تحية صباحية ومسائية وتوديعاً.'], pronunciation:'في Bonjour يوجد صوت أنفي في bon؛ لا تنطق n نوناً كاملة.' },
-  'pre-a1-03': { objective:'التعرّف إلى أسماء الحروف الـ26 وتهجئة الاسم والبريد الإلكتروني.', explanation:'الأبجدية الفرنسية يتكون من 26 حرفاً. اسم الحرف هو ما تقوله عند التهجئة، أما صوته داخل الكلمة فقد يتغير بحسب الحروف المجاورة. تعلّم الأبجد في مجموعات. للسؤال عن التهجئة قل Comment ça s’écrit ? وللطلب قل Épelez, s’il vous plaît.', phrases:[{fr:'Comment vous appelez-vous ?',ar:'ما اسمك؟ بصيغة رسمية.',note:'للتعارف.'},{fr:'Comment ça s’écrit ?',ar:'كيف تُكتب؟',note:'سؤال عن التهجئة.'},{fr:'Ça s’écrit K-A-R-I-M.',ar:'تُكتب: K-A-R-I-M.',note:'تهجئة حرفاً حرفاً.'},{fr:'Mon prénom est…',ar:'اسمي الأول هو…',note:'prénom = الاسم الأول.'},{fr:'Mon nom de famille est…',ar:'اسم عائلتي هو…',note:'nom de famille = اللقب.'}], dialogue:'A : Quel est votre prénom ?\nB : Karim.\nA : Comment ça s’écrit ?\nB : K – A – R – I – M.\nA : Merci. Et votre nom ?', translation:'أ: ما اسمك الأول؟\nب: كريم.\nأ: كيف يُكتب؟\nب: K – A – R – I – M.\nأ: شكراً. وما اسم عائلتك؟', practice:['هجّ اسمك الأول واسم العائلة بالفرنسية.','اكتب الأبجد من A إلى Z ثم اقرأه.','تدرّب على السؤال Comment ça s’écrit ?'], pronunciation:'انتبه خصوصاً إلى E وG وJ وU وR. استمع إلى ناطق فرنسي وكرّر أسماء الحروف.' },
+  'pre-a1-03': { objective:'التعرّف إلى أسماء الحروف الـ26 وتهجئة الاسم والبريد الإلكتروني.', explanation:'الأبجدية الفرنسية يتكون من 26 حرفاً. اسم الحرف هو ما تقوله عند التهجئة، أما صوته داخل الكلمة فقد يتغير بحسب الحروف المجاورة. تعلّم الأبجدية في مجموعات. للسؤال عن التهجئة قل Comment ça s’écrit ? وللطلب قل Épelez, s’il vous plaît.', phrases:[{fr:'Comment vous appelez-vous ?',ar:'ما اسمك؟ بصيغة رسمية.',note:'للتعارف.'},{fr:'Comment ça s’écrit ?',ar:'كيف تُكتب؟',note:'سؤال عن التهجئة.'},{fr:'Ça s’écrit K-A-R-I-M.',ar:'تُكتب: K-A-R-I-M.',note:'تهجئة حرفاً حرفاً.'},{fr:'Mon prénom est…',ar:'اسمي الأول هو…',note:'prénom = الاسم الأول.'},{fr:'Mon nom de famille est…',ar:'اسم عائلتي هو…',note:'nom de famille = اللقب.'}], dialogue:'A : Quel est votre prénom ?\nB : Karim.\nA : Comment ça s’écrit ?\nB : K – A – R – I – M.\nA : Merci. Et votre nom ?', translation:'أ: ما اسمك الأول؟\nب: كريم.\nأ: كيف يُكتب؟\nب: K – A – R – I – M.\nأ: شكراً. وما اسم عائلتك؟', practice:['هجّ اسمك الأول واسم العائلة بالفرنسية.','اكتب الأبجدية من A إلى Z ثم اقرأها.','تدرّب على السؤال Comment ça s’écrit ?'], pronunciation:'انتبه خصوصاً إلى E وG وJ وU وR. استمع إلى ناطق فرنسي وكرّر أسماء الحروف.' },
   'pre-a1-04': { objective:'تمييز حروف العلة والتدرّب على U وOU وÉ وÈ.', explanation:'حروف العلة الأساسية a, e, i, o, u، ويعمل y حرف علة في كلمات كثيرة. é غالباً صوت مغلق، وè وê أكثر انفتاحاً. الفرق بين U وOU مهم: في U قرّب الشفتين كما في «و» وحاول إبقاء اللسان في وضع «إي»، أما OU فهو صوت «و» واضح. لا تعتمد على النقل العربي وحده.', phrases:[{fr:'tu / tout',ar:'أنت / كلّ أو تماماً',note:'U يختلف عن OU.'},{fr:'rue / roue',ar:'شارع / عجلة',note:'فرق صوتي يغيّر المعنى.'},{fr:'été',ar:'الصيف.',note:'حرف é مرتان.'},{fr:'père',ar:'أب.',note:'è أكثر انفتاحاً.'},{fr:'merci',ar:'شكراً.',note:'استمع إلى i في النهاية.'}], dialogue:'A : Tu habites dans cette rue ?\nB : Oui, j’habite rue Victor-Hugo.\nA : Tout près de la gare ?\nB : Oui, tout près.', translation:'أ: هل تسكن في هذا الشارع؟\nب: نعم، أسكن في شارع فيكتور هوغو.\nأ: قريب جداً من المحطة؟\nب: نعم، قريب جداً.', practice:['كرّر tu/tout وrue/roue خمس مرات.','استمع إلى été وpère وmerci وسجّل صوتك.','حدّد العلامة الصوتية في école وmère وhôtel.'], pronunciation:'التدريب السمعي أهم من الكتابة العربية. قارن وضع الشفتين وطول الصوت، ولا تضف حركة عربية بعد كل حرف ساكن.' },
   'pre-a1-05': { objective:'فهم الأرقام 0–20 واستعمالها في العمر والعدّ.', explanation:'احفظ الأرقام في مجموعات: 0–5، 6–10، 11–16، 17–20. الأرقام 17–19 تُبنى بتركيب dix مع الرقم: dix-sept, dix-huit, dix-neuf. عند ذكر العمر نستعمل avoir: J’ai vingt ans وليس Je suis vingt ans.', phrases:[{fr:'zéro, un, deux, trois, quatre, cinq',ar:'صفر إلى خمسة.',note:'ابدأ ببطء.'},{fr:'six, sept, huit, neuf, dix',ar:'ستة إلى عشرة.',note:'تدرّب على النطق.'},{fr:'onze, douze, treize, quatorze, quinze',ar:'أحد عشر إلى خمسة عشر.',note:'أشكال خاصة.'},{fr:'seize, dix-sept, dix-huit, dix-neuf, vingt',ar:'ستة عشر إلى عشرين.',note:'تركيب dix-sept إلى dix-neuf.'},{fr:'J’ai dix-huit ans.',ar:'عمري ثماني عشرة سنة.',note:'avoir للعمر.'}], dialogue:'A : Quel âge as-tu ?\nB : J’ai dix-huit ans. Et toi ?\nA : J’ai vingt ans.\nB : Très bien !', translation:'أ: كم عمرك؟\nب: عمري ثماني عشرة سنة. وأنت؟\nأ: عمري عشرون سنة.\nب: جيد جداً!', practice:['اكتب الأرقام من zéro إلى vingt دون النظر.','قل عمرك مستخدماً J’ai … ans.','استمع إلى أرقام عشوائية واكتبها.'], pronunciation:'نطق x في six وdix يتغير بحسب موقعها. تعلّم الرقم داخل عبارة قصيرة.' },
   'pre-a1-06': { objective:'قراءة الأعداد حتى 100 وتكوين العشرات.', explanation:'العشرات: vingt 20، trente 30، quarante 40، cinquante 50، soixante 60. في فرنسا: soixante-dix = 70، quatre-vingts = 80، quatre-vingt-dix = 90. نكتب vingt et un للواحد والعشرين. quatre-vingts تأخذ s في 80 المستقلة، وتفقدها إذا تبعها رقم: quatre-vingt-deux.', phrases:[{fr:'vingt et un',ar:'واحد وعشرون.',note:'et بين العشرين والواحد.'},{fr:'trente-cinq',ar:'خمسة وثلاثون.',note:'العشرات ثم الآحاد.'},{fr:'soixante-dix',ar:'سبعون.',note:'60 + 10.'},{fr:'quatre-vingts',ar:'ثمانون.',note:'أربعة في عشرين.'},{fr:'quatre-vingt-dix',ar:'تسعون.',note:'ثمانون + عشرة.'}], dialogue:'A : Combien coûte ce livre ?\nB : Il coûte vingt-huit euros.\nA : Et ce dictionnaire ?\nB : Quarante euros.', translation:'أ: كم سعر هذا الكتاب؟\nب: سعره ثمانية وعشرون يورو.\nأ: وهذا القاموس؟\nب: أربعون يورو.', practice:['اكتب 21 و34 و57 و70 و80 و95 بالكلمات.','اقرأ 28 € و43 € و79 € بصوت مرتفع.','استمع إلى رقم هاتف وقسّمه إلى مجموعات.'], pronunciation:'حافظ على إيقاع واضح في الأعداد المركبة، ولا تتوقف بين كل مقطع.' },
@@ -1254,7 +1270,7 @@ export default function App() {
   const [playingPodcast, setPlayingPodcast] = useState('');
   const [availableVoices, setAvailableVoices] = useState<SpeechSynthesisVoice[]>([]);
   const [selectedFrenchVoice, setSelectedFrenchVoice] = useState(() => getVoicePref().fr || '');
-  const [selectedArabicVoice, setSelectedArabicVoice] = useState('');
+  const [selectedArabicVoice] = useState('');
   const [alphabetFilter, setAlphabetFilter] = useState<'all' | 'vowels' | 'other'>('all');
   const [expandedLetter, setExpandedLetter] = useState('');
   const [writing, setWriting] = useState<Record<string, string>>(() => { try { return JSON.parse(localStorage.getItem('urfre-a1-writing') || '{}'); } catch { return {}; } });
@@ -1555,6 +1571,9 @@ export default function App() {
           </button>
           <button className={section === 'resources' ? 'active' : ''} onClick={() => { setSection('resources'); setMobileMenu(false); }}>
             <Languages size={15} /> مصادر مجانية
+          </button>
+          <button onClick={() => { window.dispatchEvent(new Event('ur-open-voice-picker')); setMobileMenu(false); }}>
+            <Headphones size={15} /> إعدادات الصوت
           </button>
         </div>
         <div className="sidebar-foot">
@@ -2813,7 +2832,7 @@ export default function App() {
                               'Le cerf-volant':'🪁',"L'écureuil":'🐿️','Les feuilles mortes':'🍂','Le râteau à feuilles':'🧹','Le potiron':'🎃','La grappe de raisin':'🍇','Le maïs':'🌽','La flaque':'💧','Le hérisson':'🦔','Le parapluie':'☂️',
                               'Le bonhomme de neige':'⛄','La luge':'🛷','La stalactite de glace':'🧊','La neige':'❄️','La boule de neige':'🌨️','Le télésiège':'🚠','Le patin à glace':'⛸️','Le snowboard':'🏂',"L'ours blanc":'🐻‍❄️','Le ski':'🎿'
                             } as Record<string, string>)[word.fr] || '🖼️'}</span>
-                            <span style={{ position: 'absolute', bottom: 5, right: 7, fontSize: 12, opacity: .75 }}>🔊</span>
+                            <span style={{ position: 'absolute', bottom: 5, right: 7, fontSize: 13, opacity: .75 }}>🔊</span>
                           </button>
                           <div className="word-main" style={{ minWidth: 130, flex: '1 1 145px' }}>
                             <strong lang="fr" dir="ltr">{word.fr}</strong>
@@ -3056,6 +3075,7 @@ export default function App() {
                 {lesson.time}
               </div>
             </div>
+            <LessonGoals fr={String((lesson as { fr?: string }).fr || '')} />
             <div className="lesson-progress">
               <div>
                 <span>{t.completed}</span>
@@ -3092,130 +3112,6 @@ export default function App() {
                 </div>
               )}
             </section>)}
-            <section className="podcast-section" aria-label="Podcast français avec traduction">
-              <div className="podcast-heading">
-                <div className="podcast-heading-icon"><Headphones size={23} /></div>
-                <div>
-                  <span className="section-kicker">PETIT PODCAST · A1</span>
-                  <h2>استراحة استماع فرنسية</h2>
-                  <p>حلقات قصيرة مرتبطة بموضوعات الدروس، مع نص فرنسي وترجمة عربية.</p>
-                </div>
-                <span className="level-chip">8 حلقات</span>
-              </div>
-              <div className="original-track" style={{ display: 'grid', gap: 12, marginBottom: 16 }} aria-label="إعدادات الصوت الطبيعي">
-                <strong>اختيار الصوت الطبيعي</strong>
-                <p className="muted small" style={{ margin: 0 }}>اختر صوتاً من الأصوات المثبتة في جهازك أو متصفحك. الأصوات المتاحة وجودتها تختلف حسب الجهاز؛ اختيار الصوت هنا يغيّر نطق الدروس والبودكاست.</p>
-                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 12 }}>
-                  <label style={{ display: 'grid', gap: 6 }}>الصوت الفرنسي
-                    <select value={selectedFrenchVoice} onChange={e => { setSelectedFrenchVoice(e.target.value); setVoicePref({ ...getVoicePref(), fr: e.target.value || undefined, chosen: true }); }} style={{ width: '100%', padding: 10, borderRadius: 10, border: '1px solid var(--border, #ccd2dc)', background: 'var(--panel, white)', color: 'inherit', font: 'inherit' }}>
-                      <option value="">تلقائي — أفضل صوت فرنسي متاح</option>
-                      {availableVoices.filter(v => /^fr([_-]|$)/i.test(v.lang)).map(v => <option key={v.voiceURI || v.name} value={v.voiceURI || v.name}>{v.name} · {v.lang}{v.default ? ' · افتراضي' : ''}</option>)}
-                    </select>
-                  </label>
-                  <label style={{ display: 'grid', gap: 6 }}>الصوت العربي
-                    <select value={selectedArabicVoice} onChange={e => setSelectedArabicVoice(e.target.value)} style={{ width: '100%', padding: 10, borderRadius: 10, border: '1px solid var(--border, #ccd2dc)', background: 'var(--panel, white)', color: 'inherit', font: 'inherit' }}>
-                      <option value="">تلقائي — أفضل صوت عربي متاح</option>
-                      {availableVoices.filter(v => /^ar([_-]|$)/i.test(v.lang)).map(v => <option key={v.voiceURI || v.name} value={v.voiceURI || v.name}>{v.name} · {v.lang}{v.default ? ' · افتراضي' : ''}</option>)}
-                    </select>
-                  </label>
-                </div>
-                <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-                  <button className="sound-button" onClick={() => { const u = new SpeechSynthesisUtterance('Bonjour, je m’appelle Karim. Je voudrais apprendre le français.'); u.lang = 'fr-FR'; u.rate = 0.82; const v = availableVoices.find(v => (v.voiceURI || v.name) === selectedFrenchVoice) || availableVoices.find(v => /^fr([_-]|$)/i.test(v.lang) && /premium|enhanced|natural|amelie|audrey/i.test(v.name)) || availableVoices.find(v => /^fr([_-]|$)/i.test(v.lang)); if (v) u.voice = v; window.speechSynthesis.cancel(); window.speechSynthesis.speak(u); }}> <Play size={15} /> تجربة الصوت الفرنسي</button>
-                  <button className="sound-button" onClick={() => { const u = new SpeechSynthesisUtterance('مرحباً، أنا أتعلم اللغة الفرنسية.'); u.lang = 'ar'; u.rate = 0.86; const v = availableVoices.find(v => (v.voiceURI || v.name) === selectedArabicVoice) || availableVoices.find(v => /^ar([_-]|$)/i.test(v.lang) && /premium|enhanced|natural/i.test(v.name)) || availableVoices.find(v => /^ar([_-]|$)/i.test(v.lang)); if (v) u.voice = v; window.speechSynthesis.cancel(); window.speechSynthesis.speak(u); }}> <Play size={15} /> تجربة الصوت العربي</button>
-                </div>
-                <span className="muted small">الأصوات المكتشفة: {availableVoices.length} · الفرنسية: {availableVoices.filter(v => /^fr([_-]|$)/i.test(v.lang)).length} · العربية: {availableVoices.filter(v => /^ar([_-]|$)/i.test(v.lang)).length}</span>
-              </div>
-              <div className="podcast-grid">
-                {podcasts.map((episode) => {
-                  const frenchKey = episode.id + '-fr';
-                  const arabicKey = episode.id + '-ar';
-                  const active = playingPodcast === frenchKey || playingPodcast === arabicKey;
-                  const topicIcons = ['👋', '☀️', '📚', '👨‍👩‍👧‍👦', '🗺️', '☕', '🕒', '🛍️'];
-                  const speakEpisode = (text: string, language: string, key: string, rate: number) => {
-                    if (!('speechSynthesis' in window) || !('SpeechSynthesisUtterance' in window)) {
-                      setNotice('النطق غير مدعوم في هذا المتصفح. جرّب Chrome أو Safari محدّثاً.');
-                      return;
-                    }
-                    const engine = window.speechSynthesis;
-                    if (playingPodcast === key) {
-                      engine.cancel();
-                      setPlayingPodcast('');
-                      return;
-                    }
-                    engine.cancel();
-                    const utterance = new SpeechSynthesisUtterance(text);
-                    utterance.lang = language;
-                    utterance.rate = rate;
-                    utterance.pitch = 1;
-                    const voices = engine.getVoices();
-                    const isFrench = language.toLowerCase().startsWith('fr');
-                    const chosenName = isFrench ? selectedFrenchVoice : selectedArabicVoice;
-                    const prefix = isFrench ? 'fr' : 'ar';
-                    const voice = voices.find(item => (item.voiceURI || item.name) === chosenName)
-                      || voices.find(item => item.lang.toLowerCase().startsWith(prefix) && /premium|enhanced|natural|amelie|audrey/i.test(item.name))
-                      || voices.find(item => item.lang.toLowerCase().startsWith(prefix))
-                      || null;
-                    if (voice) utterance.voice = voice;
-                    utterance.onstart = () => setNotice(language === 'fr-FR' ? 'استمع إلى الفرنسية: ' + episode.title : 'استمع إلى الترجمة العربية: ' + episode.title);
-                    utterance.onend = () => setPlayingPodcast('');
-                    utterance.onerror = () => { setPlayingPodcast(''); setNotice('تعذر تشغيل الصوت. تحقق من إعدادات الصوت في الجهاز.'); };
-                    setPlayingPodcast(key);
-                    engine.resume();
-                    engine.speak(utterance);
-                  };
-                  return (
-                    <article className={'podcast-card podcast-theme-' + episode.id} key={episode.id}>
-                      <div className="podcast-card-top">
-                        <span className="podcast-topic-icon">{topicIcons[episode.id - 1]}</span>
-                        <span className="podcast-number">ÉPISODE {String(episode.id).padStart(2, '0')}</span>
-                        <span className="podcast-level">A1 · 2 min</span>
-                      </div>
-                      <h3>{episode.title}</h3>
-                      <div className="podcast-wave" aria-hidden="true">{Array.from({ length: 23 }, (_, i) => <i key={i} style={{ height: (8 + ((i * 7 + episode.id * 11) % 24)) + 'px' }} />)}</div>
-                      <p className="podcast-french" lang="fr">{episode.fr}</p>
-                      <details className="podcast-translation">
-                        <summary>عرض الترجمة العربية</summary>
-                        <p lang="ar" dir="rtl">{episode.ar}</p>
-                      </details>
-                      <div className="podcast-actions">
-                        <button className={'podcast-play ' + (playingPodcast === frenchKey ? 'is-playing' : '')} onClick={() => speakEpisode(episode.fr, 'fr-FR', frenchKey, 0.78)}>
-                          {playingPodcast === frenchKey ? <Pause size={17} fill="currentColor" /> : <Play size={17} fill="currentColor" />} {playingPodcast === frenchKey ? 'إيقاف الفرنسية' : 'استمع بالفرنسية'}
-                        </button>
-                        <button className="podcast-translate-play" onClick={() => speakEpisode(episode.ar, 'ar', arabicKey, 0.86)}>
-                          {playingPodcast === arabicKey ? <Pause size={16} /> : <Languages size={16} />} الترجمة الصوتية
-                        </button>
-                      </div>
-                    </article>
-                  );
-                })}
-              </div>
-            </section>
-            <section className="panel workshop-panel" aria-label="Writing and speaking workshop">
-              <div className="section-heading workshop-heading"><div><span className="section-kicker">ATELIER A1 · Écrire et parler</span><h2>ورشة الكتابة وتكوين الجمل والتحدث</h2><p className="muted small">تدرّب خطوة بخطوة: رتّب الكلمات، اكتب إجابتك، ثم استمع إلى نطقك.</p></div><span className="level-chip">A1</span></div>
-              <article className="workshop-card">
-                <div className="workshop-card-heading"><span className="workshop-step">1</span><div><strong>تكوين جملة بالترتيب الصحيح</strong><p>{writingTask.prompt}</p></div></div>
-                <p className="workshop-hint">تلميح: {writingTask.hint}</p>
-                <div className="workshop-word-pool">{[...writingTask.parts].sort((a,b)=>a.localeCompare(b)).map((part,i)=><button type="button" key={part+i} className="workshop-word-chip" onClick={()=>{setSentenceParts(p=>[...p,part]);setSentenceFeedback('');}}>{part}</button>)}</div>
-                <div className="workshop-answer-label">جملتك</div>
-                <div className="workshop-answer" aria-live="polite">{sentenceParts.length ? sentenceParts.map((part,i)=><button type="button" className="workshop-selected-word" key={part+i} onClick={()=>{setSentenceParts(p=>p.filter((_,index)=>index!==i));setSentenceFeedback('');}} title="إزالة الكلمة">{part}<span aria-hidden="true">×</span></button>) : <span className="muted">اضغط الكلمات بالترتيب لتكوين جملة…</span>}</div>
-                <div className="workshop-actions"><button type="button" className="workshop-action primary" onClick={checkSentence}>تحقق من الجملة</button><button type="button" className="workshop-action" onClick={()=>{setSentenceParts([]);setSentenceFeedback('');}}>إعادة المحاولة</button><button type="button" className="workshop-action" onClick={()=>{const u=new SpeechSynthesisUtterance(writingTask.model);u.lang='fr-FR';u.rate=.78;window.speechSynthesis.cancel();window.speechSynthesis.speak(u);}}>استمع إلى النموذج</button></div>
-                {sentenceFeedback && <p role="status" className="workshop-feedback">{sentenceFeedback}</p>}
-                <details className="workshop-model"><summary>عرض الجملة النموذجية والترجمة</summary><p lang="fr">{writingTask.model}</p><p dir="rtl">{lesson.id==='a1-01'?'اسمي كريم. أسكن في نانسي.':lesson.id==='a1-02'?'أتحدث العربية وأدرس الفرنسية.':lesson.id==='a1-03'?'الكتاب ممتع. المنزل كبير.':lesson.id==='a1-04'?'في أسرتي أربعة أشخاص. اسم أبي علي. لدي أخت.':lesson.id==='a1-05'?'اذهب مباشرة ثم انعطف يساراً. المحطة على اليمين.':lesson.id==='a1-06'?'مرحباً، أريد قهوة من فضلك. شكراً.':lesson.id==='a1-07'?'اليوم الاثنين. لدي موعد في التاسعة.':'أبحث عن قميص أزرق. كم ثمنه؟ سأشتريه.'}</p></details>
-              </article>
-              <article className="workshop-card">
-                <div className="workshop-card-heading"><span className="workshop-step">2</span><div><strong>كتابة جمل قصيرة بالفرنسية</strong><p>اكتب إجابتك عن الموضوع أعلاه، وابدأ بجملة واحدة ثم وسّعها تدريجياً.</p></div></div>
-                <label htmlFor="a1-writing" className="workshop-label">مساحة الكتابة</label>
-                <textarea id="a1-writing" className="workshop-textarea" rows={6} value={writing[lesson.id] || ''} onChange={e=>setWriting(p=>({...p,[lesson.id]:e.target.value}))} placeholder="Je m’appelle… J’habite à… J’aime…" />
-                <div className="workshop-actions"><button type="button" className="workshop-action primary" onClick={()=>{if(!writing[lesson.id]?.trim()){setNotice('اكتب جملة أولاً ثم استمع إليها.');return;}const u=new SpeechSynthesisUtterance(writing[lesson.id]);u.lang='fr-FR';u.rate=.78;window.speechSynthesis.cancel();window.speechSynthesis.speak(u);}}>استمع إلى كتابتي</button><button type="button" className="workshop-action" onClick={()=>setWriting(p=>({...p,[lesson.id]:''}))}>مسح الكتابة</button></div>
-                <p className="workshop-note">{learningSyncStatus === 'synced' ? 'تمت مزامنة تقدمك ومسودات الكتابة مع حسابك، ويمكنك استعادتها عند تسجيل الدخول من جهاز آخر.' : learningSyncStatus === 'saving' ? 'يجري حفظ تقدمك ومسوداتك في حسابك…' : learningSyncStatus === 'loading' ? 'يجري تحميل تقدمك ومسوداتك من حسابك…' : 'المزامنة السحابية غير متاحة حالياً؛ تبقى كتابتك محفوظة محلياً على هذا الجهاز حتى عودة الاتصال.'}</p>
-              </article>
-              <article className="workshop-card">
-                <div className="workshop-card-heading"><span className="workshop-step">3</span><div><strong>التسجيل والتدرّب على النطق</strong><p>اقرأ الجملة النموذجية أو ما كتبته، ثم سجّل صوتك واستمع إليه.</p></div></div>
-                <div className="workshop-record-controls">{!recording ? <button type="button" className="workshop-record-button" onClick={startRecording}><Mic size={19}/> ابدأ التسجيل</button> : <button type="button" className="workshop-record-button recording" onClick={stopRecording}>إيقاف التسجيل</button>}{recordedAudio && <audio className="workshop-audio" controls src={recordedAudio} />}</div>
-                {recordingMessage && <p role="status" className="workshop-note">{recordingMessage}</p>}
-                <p className="workshop-note">التسجيل متاح للاستماع في هذه الجلسة فقط؛ لا يُحفظ في حسابك أو يُرسل إلى المدرّس.</p>
-              </article>
-            </section>
             <div className="lesson-tabs">
               {(['vocab', 'grammar', 'quiz'] as const).map(k => (
                 <button
@@ -3413,7 +3309,7 @@ export default function App() {
                 <span className="section-kicker">{t.grammar}</span>
                 <h2>{lesson.title}</h2>
                 <p className="grammar-summary"><b>الخلاصة: </b><Mixed text={lesson.grammar} /></p>
-                <LessonPlus fr={String((lesson as { fr?: string }).fr || '')} />
+                <LessonPlus fr={String((lesson as { fr?: string }).fr || '')} showGoals={false} />
                 {lesson.id === 'a1-03' && (
                   <div className="panel foundation-detail-panel gender-number-lesson" style={{ marginTop: 18, padding: 20, display: 'grid', gap: 18 }}>
                     <div><span className="section-kicker">GRAMMAIRE · A1–A2</span><h3>1. كيف نعرف جنس الاسم الفرنسي؟</h3><p>كل اسم فرنسي له جنس نحوي: مذكر (masculin) أو مؤنث (féminin). احفظ الاسم دائماً مع أداته، لا منفرداً: <b dir="ltr">le livre</b> و<b dir="ltr">la table</b>. الأداة قرينة مفيدة، لكن لا توجد قاعدة شكلية مضمونة لكل الأسماء.</p>
@@ -3513,6 +3409,122 @@ export default function App() {
                   </div>
                   <span>لاحظ تركيب الجملة ثم حاول تكوين مثال من حياتك.</span>
                 </div>
+            <section className="panel workshop-panel" aria-label="Writing and speaking workshop">
+                <div className="section-heading workshop-heading"><div><span className="section-kicker">ATELIER A1 · Écrire et parler</span><h2>ورشة الكتابة وتكوين الجمل والتحدث</h2><p className="muted small">تدرّب خطوة بخطوة: رتّب الكلمات، اكتب إجابتك، ثم استمع إلى نطقك.</p></div><span className="level-chip">A1</span></div>
+                <article className="workshop-card">
+                  <div className="workshop-card-heading"><span className="workshop-step">1</span><div><strong>تكوين جملة بالترتيب الصحيح</strong><p>{writingTask.prompt}</p></div></div>
+                  <p className="workshop-hint">تلميح: {writingTask.hint}</p>
+                  <div className="workshop-word-pool">{[...writingTask.parts].sort((a,b)=>a.localeCompare(b)).map((part,i)=><button type="button" key={part+i} className="workshop-word-chip" onClick={()=>{setSentenceParts(p=>[...p,part]);setSentenceFeedback('');}}>{part}</button>)}</div>
+                  <div className="workshop-answer-label">جملتك</div>
+                  <div className="workshop-answer" aria-live="polite">{sentenceParts.length ? sentenceParts.map((part,i)=><button type="button" className="workshop-selected-word" key={part+i} onClick={()=>{setSentenceParts(p=>p.filter((_,index)=>index!==i));setSentenceFeedback('');}} title="إزالة الكلمة">{part}<span aria-hidden="true">×</span></button>) : <span className="muted">اضغط الكلمات بالترتيب لتكوين جملة…</span>}</div>
+                  <div className="workshop-actions"><button type="button" className="workshop-action primary" onClick={checkSentence}>تحقق من الجملة</button><button type="button" className="workshop-action" onClick={()=>{setSentenceParts([]);setSentenceFeedback('');}}>إعادة المحاولة</button><button type="button" className="workshop-action" onClick={()=>{const u=new SpeechSynthesisUtterance(writingTask.model);u.lang='fr-FR';u.rate=.78;window.speechSynthesis.cancel();window.speechSynthesis.speak(u);}}>استمع إلى النموذج</button></div>
+                  {sentenceFeedback && <p role="status" className="workshop-feedback">{sentenceFeedback}</p>}
+                  <details className="workshop-model"><summary>عرض الجملة النموذجية والترجمة</summary><p lang="fr">{writingTask.model}</p><p dir="rtl">{lesson.id==='a1-01'?'اسمي كريم. أسكن في نانسي.':lesson.id==='a1-02'?'أتحدث العربية وأدرس الفرنسية.':lesson.id==='a1-03'?'الكتاب ممتع. المنزل كبير.':lesson.id==='a1-04'?'في أسرتي أربعة أشخاص. اسم أبي علي. لدي أخت.':lesson.id==='a1-05'?'اذهب مباشرة ثم انعطف يساراً. المحطة على اليمين.':lesson.id==='a1-06'?'مرحباً، أريد قهوة من فضلك. شكراً.':lesson.id==='a1-07'?'اليوم الاثنين. لدي موعد في التاسعة.':'أبحث عن قميص أزرق. كم ثمنه؟ سأشتريه.'}</p></details>
+                </article>
+                <article className="workshop-card">
+                  <div className="workshop-card-heading"><span className="workshop-step">2</span><div><strong>كتابة جمل قصيرة بالفرنسية</strong><p>اكتب إجابتك عن الموضوع أعلاه، وابدأ بجملة واحدة ثم وسّعها تدريجياً.</p></div></div>
+                  <label htmlFor="a1-writing" className="workshop-label">مساحة الكتابة</label>
+                  <textarea id="a1-writing" className="workshop-textarea" rows={6} value={writing[lesson.id] || ''} onChange={e=>setWriting(p=>({...p,[lesson.id]:e.target.value}))} placeholder="Je m’appelle… J’habite à… J’aime…" />
+                  <div className="workshop-actions"><button type="button" className="workshop-action primary" onClick={()=>{if(!writing[lesson.id]?.trim()){setNotice('اكتب جملة أولاً ثم استمع إليها.');return;}const u=new SpeechSynthesisUtterance(writing[lesson.id]);u.lang='fr-FR';u.rate=.78;window.speechSynthesis.cancel();window.speechSynthesis.speak(u);}}>استمع إلى كتابتي</button><button type="button" className="workshop-action" onClick={()=>setWriting(p=>({...p,[lesson.id]:''}))}>مسح الكتابة</button></div>
+                  <p className="workshop-note">{learningSyncStatus === 'synced' ? 'تمت مزامنة تقدمك ومسودات الكتابة مع حسابك، ويمكنك استعادتها عند تسجيل الدخول من جهاز آخر.' : learningSyncStatus === 'saving' ? 'يجري حفظ تقدمك ومسوداتك في حسابك…' : learningSyncStatus === 'loading' ? 'يجري تحميل تقدمك ومسوداتك من حسابك…' : 'المزامنة السحابية غير متاحة حالياً؛ تبقى كتابتك محفوظة محلياً على هذا الجهاز حتى عودة الاتصال.'}</p>
+                </article>
+                <article className="workshop-card">
+                  <div className="workshop-card-heading"><span className="workshop-step">3</span><div><strong>التسجيل والتدرّب على النطق</strong><p>اقرأ الجملة النموذجية أو ما كتبته، ثم سجّل صوتك واستمع إليه.</p></div></div>
+                  <div className="workshop-record-controls">{!recording ? <button type="button" className="workshop-record-button" onClick={startRecording}><Mic size={19}/> ابدأ التسجيل</button> : <button type="button" className="workshop-record-button recording" onClick={stopRecording}>إيقاف التسجيل</button>}{recordedAudio && <audio className="workshop-audio" controls src={recordedAudio} />}</div>
+                  {recordingMessage && <p role="status" className="workshop-note">{recordingMessage}</p>}
+                  <p className="workshop-note">التسجيل متاح للاستماع في هذه الجلسة فقط؛ لا يُحفظ في حسابك أو يُرسل إلى المدرّس.</p>
+                </article>
+              </section>
+                {['Pré-A1', 'A1'].includes(lesson.level) ? (
+            <section className="podcast-section" aria-label="Podcast français avec traduction">
+                <div className="podcast-heading">
+                  <div className="podcast-heading-icon"><Headphones size={23} /></div>
+                  <div>
+                    <span className="section-kicker">PETIT PODCAST · A1</span>
+                    <h2>حلقة استماع مرتبطة بالدرس</h2>
+                    <p>استمع إلى الحلقة بعد التدريب، ثم انتقل إلى الاختبار.</p>
+                  </div>
+                  <span className="level-chip">حلقة الدرس</span>
+                </div>
+                <div className="podcast-grid">
+                  {podcasts.filter(item => item.id === podcastForLesson(String((lesson as { fr?: string }).fr || '') + ' ' + lesson.title, Math.max(0, lessons.findIndex(other => other.id === lesson.id)))).map((episode) => {
+                    const frenchKey = episode.id + '-fr';
+                    const arabicKey = episode.id + '-ar';
+                    const active = playingPodcast === frenchKey || playingPodcast === arabicKey;
+                    const topicIcons = ['👋', '☀️', '📚', '👨‍👩‍👧‍👦', '🗺️', '☕', '🕒', '🛍️'];
+                    const speakEpisode = (text: string, language: string, key: string, rate: number) => {
+                      if (!('speechSynthesis' in window) || !('SpeechSynthesisUtterance' in window)) {
+                        setNotice('النطق غير مدعوم في هذا المتصفح. جرّب Chrome أو Safari محدّثاً.');
+                        return;
+                      }
+                      const engine = window.speechSynthesis;
+                      if (playingPodcast === key) {
+                        engine.cancel();
+                        setPlayingPodcast('');
+                        return;
+                      }
+                      engine.cancel();
+                      const utterance = new SpeechSynthesisUtterance(text);
+                      utterance.lang = language;
+                      utterance.rate = rate;
+                      utterance.pitch = 1;
+                      const voices = engine.getVoices();
+                      const isFrench = language.toLowerCase().startsWith('fr');
+                      const chosenName = isFrench ? selectedFrenchVoice : selectedArabicVoice;
+                      const prefix = isFrench ? 'fr' : 'ar';
+                      const voice = voices.find(item => (item.voiceURI || item.name) === chosenName)
+                        || voices.find(item => item.lang.toLowerCase().startsWith(prefix) && /premium|enhanced|natural|amelie|audrey/i.test(item.name))
+                        || voices.find(item => item.lang.toLowerCase().startsWith(prefix))
+                        || null;
+                      if (voice) utterance.voice = voice;
+                      utterance.onstart = () => setNotice(language === 'fr-FR' ? 'استمع إلى الفرنسية: ' + episode.title : 'استمع إلى الترجمة العربية: ' + episode.title);
+                      utterance.onend = () => setPlayingPodcast('');
+                      utterance.onerror = () => { setPlayingPodcast(''); setNotice('تعذر تشغيل الصوت. تحقق من إعدادات الصوت في الجهاز.'); };
+                      setPlayingPodcast(key);
+                      engine.resume();
+                      engine.speak(utterance);
+                    };
+                    return (
+                      <article className={'podcast-card podcast-theme-' + episode.id} key={episode.id}>
+                        <div className="podcast-card-top">
+                          <span className="podcast-topic-icon">{topicIcons[episode.id - 1]}</span>
+                          <span className="podcast-number">ÉPISODE {String(episode.id).padStart(2, '0')}</span>
+                          <span className="podcast-level">A1 · 2 min</span>
+                        </div>
+                        <h3>{episode.title}</h3>
+                        <div className="podcast-wave" aria-hidden="true">{Array.from({ length: 23 }, (_, i) => <i key={i} style={{ height: (8 + ((i * 7 + episode.id * 11) % 24)) + 'px' }} />)}</div>
+                        <p className="podcast-french" lang="fr">{episode.fr}</p>
+                        <details className="podcast-translation">
+                          <summary>عرض الترجمة العربية</summary>
+                          <p lang="ar" dir="rtl">{episode.ar}</p>
+                        </details>
+                        <div className="podcast-actions">
+                          <button className={'podcast-play ' + (playingPodcast === frenchKey ? 'is-playing' : '')} onClick={() => speakEpisode(episode.fr, 'fr-FR', frenchKey, 0.78)}>
+                            {playingPodcast === frenchKey ? <Pause size={17} fill="currentColor" /> : <Play size={17} fill="currentColor" />} {playingPodcast === frenchKey ? 'إيقاف الفرنسية' : 'استمع بالفرنسية'}
+                          </button>
+                          <button className="podcast-translate-play" onClick={() => speakEpisode(episode.ar, 'ar', arabicKey, 0.86)}>
+                            {playingPodcast === arabicKey ? <Pause size={16} /> : <Languages size={16} />} الترجمة الصوتية
+                          </button>
+                        </div>
+                      </article>
+                    );
+                  })}
+                </div>
+              </section>
+                ) : (() => {
+                  const sameLevel = PODCAST.filter(item => item.lv === lesson.level);
+                  const levelLessons = lessons.filter(item => item.level === lesson.level);
+                  const episode = sameLevel.length ? sameLevel[Math.max(0, levelLessons.findIndex(item => item.id === lesson.id)) % sameLevel.length] : undefined;
+                  if (!episode) return null;
+                  return (
+                    <div className="lesson-footer">
+                      <span className="muted small">حلقة استماع من مستواك ({lesson.level}) مرتبطة بالدرس.</span>
+                      <button className="button button-outline" onClick={() => { sessionStorage.setItem('ur-open-ep', String(episode.n)); setSection('podcast100'); }}>
+                        استمع إلى الحلقة {episode.n} · <bdi lang="fr" dir="ltr">{episode.fr}</bdi>
+                      </button>
+                    </div>
+                  );
+                })()}
                 <div className="lesson-footer">
                   <span className="muted small">
                     انتقل إلى الاختبار للتأكد من الفهم.
