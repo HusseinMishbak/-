@@ -1,0 +1,34 @@
+/* ألوان المنصة: كل لون متكرر له متغير واحد هنا. غيّر اللون من هذا الملف فقط. */
+:root {
+  --ur-white: #fff;
+  --ur-navy: #1e3a8a;
+  --ur-border: #e5e9f2;
+  --ur-ink: #0f172a;
+  --ur-muted: #64748b;
+  --ur-primary: #4057c8;
+  --ur-primary-50: #eef2ff;
+  --ur-surface-blue: #f8faff;
+  --ur-violet: #6558d9;
+  --ur-navy-700: #173b78;
+  --ur-success: #16a34a;
+  --ur-navy-800: #1b2f6e;
+  --ur-violet-50: #f0edff;
+  --ur-border-soft: #ececf4;
+  --ur-red: #d62839;
+  --ur-muted-strong: #5d6678;
+  --ur-amber-100: #fde3b5;
+  --ur-danger: #dc2626;
+  --ur-red-600: #d2384a;
+  --ur-primary-200: #c7d2fe;
+  --ur-success-700: #15803d;
+  --ur-amber: #f59e0b;
+  --ur-primary-soft: #edf0ff;
+  --ur-sand: #e7e4dc;
+  --ur-gray-400: #999bad;
+  --ur-blue-700: #244b86;
+  --ur-cream: #fffaf0;
+  --ur-bg-soft: #f5f7fb;
+  --ur-blue-50: #eef4ff;
+  --ur-slate-600: #475569;
+  --ur-slate-700: #334155;
+}
