@@ -1,0 +1,23 @@
+# Secrets and local environment
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+
+# Student and production data exports
+*.sqlite
+*.sqlite3
+*.db
+*.dump
+*.sql.gz
+student-data/
+production-data/
+exports/
+
+# Local build artifacts
+node_modules/
+dist/
+.wrangler/
