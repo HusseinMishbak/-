@@ -34,7 +34,7 @@ const A13Course = lazy(() => import('./ur/A13Course'));
 const A2Course = lazy(() => import('./ur/A2Course'));
 const B1Course = lazy(() => import('./ur/B1Course'));
 const DelfOfficial = lazy(() => import('./ur/DelfOfficial'));
-import LessonPlus, { findLessonPlus } from './ur/LessonPlus';
+import LessonPlus, { findLessonPlus, LessonGoals } from './ur/LessonPlus';
 const Placement = lazy(() => import('./ur/Placement'));
 const Flashcards = lazy(() => import('./ur/Flashcards'));
 const PronLab = lazy(() => import('./ur/PronLab'));
@@ -3059,6 +3059,7 @@ export default function App() {
                 {lesson.time}
               </div>
             </div>
+            <LessonGoals fr={String((lesson as { fr?: string }).fr || '')} />
             <div className="lesson-progress">
               <div>
                 <span>{t.completed}</span>
@@ -3292,7 +3293,7 @@ export default function App() {
                 <span className="section-kicker">{t.grammar}</span>
                 <h2>{lesson.title}</h2>
                 <p className="grammar-summary"><b>الخلاصة: </b><Mixed text={lesson.grammar} /></p>
-                <LessonPlus fr={String((lesson as { fr?: string }).fr || '')} />
+                <LessonPlus fr={String((lesson as { fr?: string }).fr || '')} showGoals={false} />
                 {lesson.id === 'a1-03' && (
                   <div className="panel foundation-detail-panel gender-number-lesson" style={{ marginTop: 18, padding: 20, display: 'grid', gap: 18 }}>
                     <div><span className="section-kicker">GRAMMAIRE · A1–A2</span><h3>1. كيف نعرف جنس الاسم الفرنسي؟</h3><p>كل اسم فرنسي له جنس نحوي: مذكر (masculin) أو مؤنث (féminin). احفظ الاسم دائماً مع أداته، لا منفرداً: <b dir="ltr">le livre</b> و<b dir="ltr">la table</b>. الأداة قرينة مفيدة، لكن لا توجد قاعدة شكلية مضمونة لكل الأسماء.</p>

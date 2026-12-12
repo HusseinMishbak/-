@@ -13,7 +13,26 @@ export function findLessonPlus(fr: string) {
   return LESSONS_PLUS.find(l => normalizeFr(l.fr) === key);
 }
 
-export default function LessonPlus({ fr }: { fr: string }) {
+// أهداف الدرس «أستطيع أن…»؛ تُعرض في أعلى صفحة الدرس قبل المفردات
+export function LessonGoals({ fr }: { fr: string }) {
+  const lesson = findLessonPlus(fr);
+  const guide = lesson ? LESSON_GUIDE[lesson.id] : undefined;
+  if (!guide) return null;
+  return (
+    <section className="ur2 ur2-cando" dir="rtl" aria-label="أهداف الدرس">
+      <b>🎯 بنهاية هذا الدرس أستطيع أن:</b>
+      <ul>
+        {guide.can.map(c => (
+          <li key={c}>
+            <Mixed text={c} />
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+export default function LessonPlus({ fr, showGoals = true }: { fr: string; showGoals?: boolean }) {
   const lesson = findLessonPlus(fr);
   const [open, setOpen] = useState(true);
   const st = useTracker();
@@ -31,7 +50,7 @@ export default function LessonPlus({ fr }: { fr: string }) {
       </button>
       {open && (
         <div className="ur2-lesson-body">
-          {guide && (
+          {showGoals && guide && (
             <div className="ur2-cando">
               <b>🎯 بنهاية هذا الدرس أستطيع أن:</b>
               <ul>
