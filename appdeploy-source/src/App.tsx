@@ -35,6 +35,7 @@ const A2Course = lazy(() => import('./ur/A2Course'));
 const B1Course = lazy(() => import('./ur/B1Course'));
 const DelfOfficial = lazy(() => import('./ur/DelfOfficial'));
 import LessonPlus, { findLessonPlus, LessonGoals } from './ur/LessonPlus';
+import { PODCAST } from './ur/podcastData';
 const Placement = lazy(() => import('./ur/Placement'));
 const Flashcards = lazy(() => import('./ur/Flashcards'));
 const PronLab = lazy(() => import('./ur/PronLab'));
@@ -744,6 +745,21 @@ const podcasts = [
   { id: 7, title: 'Les jours et les horaires', fr: 'Aujourd’hui, nous sommes lundi. J’ai un rendez-vous à neuf heures. Le cours commence à dix heures et finit à midi. Demain, je vais à la bibliothèque.', ar: 'اليوم يوم الاثنين. لدي موعد في الساعة التاسعة. يبدأ الدرس الساعة العاشرة وينتهي عند الظهر. غداً سأذهب إلى المكتبة.' },
   { id: 8, title: 'Faire des achats', fr: 'Bonjour, je cherche une chemise bleue. Vous avez quelle taille ? Je fais du medium. Combien coûte cette chemise ? Elle coûte vingt euros. Je la prends, merci.', ar: 'مرحباً، أبحث عن قميص أزرق. ما المقاس الذي لديكم؟ مقاسي متوسط. كم سعر هذا القميص؟ سعره عشرون يورو. سأشتريه، شكراً.' }
 ];
+// حلقة واحدة مرتبطة بموضوع الدرس: نبحث بالكلمات المفتاحية في عنوان الدرس
+const PODCAST_TOPICS: [number, RegExp][] = [
+  [6, /café|restaurant|repas|aliment|partitif|manger|boire|commander/i],
+  [8, /achat|magasin|vêtement|prix|démonstratif|courses|acheter/i],
+  [4, /famille|possessi|décrire une personne/i],
+  [5, /ville|chemin|lieu|direction|prépositions|transport|voyag|déplacer/i],
+  [3, /classe|objet|article|genre|alphabet|consignes/i],
+  [7, /\bjours?\b|heure|date|calendrier|horaire|nombre|chiffre|compter/i],
+  [2, /journée|quotidien|étud|verbe|routine|habitude/i],
+  [1, /salu|présent|appel|bonjour|identité|politesse/i],
+];
+function podcastForLesson(title: string, index: number) {
+  const hit = PODCAST_TOPICS.find(([, re]) => re.test(title));
+  return hit ? hit[0] : (index % podcasts.length) + 1;
+}
 const copy = {
   ar: {
     brand: 'منصة أور لتعلم الفرنسية',
@@ -3419,6 +3435,7 @@ export default function App() {
                   <p className="workshop-note">التسجيل متاح للاستماع في هذه الجلسة فقط؛ لا يُحفظ في حسابك أو يُرسل إلى المدرّس.</p>
                 </article>
               </section>
+                {['Pré-A1', 'A1'].includes(lesson.level) ? (
             <section className="podcast-section" aria-label="Podcast français avec traduction">
                 <div className="podcast-heading">
                   <div className="podcast-heading-icon"><Headphones size={23} /></div>
@@ -3430,7 +3447,7 @@ export default function App() {
                   <span className="level-chip">حلقة الدرس</span>
                 </div>
                 <div className="podcast-grid">
-                  {podcasts.filter((_, index) => index === Math.max(0, lessons.findIndex(item => item.id === lesson.id)) % podcasts.length).map((episode) => {
+                  {podcasts.filter(item => item.id === podcastForLesson(String((lesson as { fr?: string }).fr || '') + ' ' + lesson.title, Math.max(0, lessons.findIndex(other => other.id === lesson.id)))).map((episode) => {
                     const frenchKey = episode.id + '-fr';
                     const arabicKey = episode.id + '-ar';
                     const active = playingPodcast === frenchKey || playingPodcast === arabicKey;
@@ -3494,6 +3511,20 @@ export default function App() {
                   })}
                 </div>
               </section>
+                ) : (() => {
+                  const sameLevel = PODCAST.filter(item => item.lv === lesson.level);
+                  const levelLessons = lessons.filter(item => item.level === lesson.level);
+                  const episode = sameLevel.length ? sameLevel[Math.max(0, levelLessons.findIndex(item => item.id === lesson.id)) % sameLevel.length] : undefined;
+                  if (!episode) return null;
+                  return (
+                    <div className="lesson-footer">
+                      <span className="muted small">حلقة استماع من مستواك ({lesson.level}) مرتبطة بالدرس.</span>
+                      <button className="button button-outline" onClick={() => { sessionStorage.setItem('ur-open-ep', String(episode.n)); setSection('podcast100'); }}>
+                        استمع إلى الحلقة {episode.n} · <bdi lang="fr" dir="ltr">{episode.fr}</bdi>
+                      </button>
+                    </div>
+                  );
+                })()}
                 <div className="lesson-footer">
                   <span className="muted small">
                     انتقل إلى الاختبار للتأكد من الفهم.
