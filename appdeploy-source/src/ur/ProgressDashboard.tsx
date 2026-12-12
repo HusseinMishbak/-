@@ -4,6 +4,7 @@ import { DELF_EXTRA } from './delfExtra';
 import { DELF_MORE } from './delfMore';
 import { DELF_A1_MOCKS } from './delfA1Mocks';
 import { LESSONS_PLUS } from './lessonData';
+import { PODCAST } from './podcastData';
 import LearnerOverview from './LearnerOverview';
 import {
   exportCode,
@@ -104,7 +105,7 @@ export default function ProgressDashboard({ courseDone, courseTotal, onGo }: { c
         <Stat label="أيام متتالية" value={String(streak())} icon="🔥" />
         <Stat label="دقائق هذا الأسبوع" value={String(wm)} sub={'الهدف ' + WEEK_GOAL + ' دقيقة'} icon="⏱️" />
         <Stat label="كلمات محفوظة" value={String(knownWords())} icon="🃏" />
-        <Stat label="حلقات بودكاست" value={pods + ' / 100'} icon="🎧" />
+        <Stat label="حلقات بودكاست" value={pods + ' / ' + PODCAST.length} icon="🎧" />
         <Stat label="محاولات النطق" value={String(st.pron.n)} sub={'الأفضل ' + st.pron.best + '%'} icon="🎙️" />
         <Stat label="المستوى المقترح" value={st.level || '—'} sub={st.level ? 'من اختبار تحديد المستوى' : 'أجرِ اختبار تحديد المستوى'} icon="🎯" />
       </div>

@@ -89,8 +89,8 @@ export default function VoicePicker() {
   }, [open]);
 
   const rate = pref.rate || 0.9;
-  const main = voices.find(v => voiceId(v) === pref.fr && /\\b(thomas|henri|paul|nicolas|pierre|antoine)\\b/i.test(v.name)) || preferredFrench('main');
-  const second = voices.find(v => voiceId(v) === pref.fr2 && /\\b(audrey|am[ée]lie|denise|marie|julie|claire|hortense|eloise|éloise|vivienne)\\b/i.test(v.name)) || preferredFrench('second');
+  const main = voices.find(v => voiceId(v) === pref.fr && /\b(thomas|henri|paul|nicolas|pierre|antoine)\b/i.test(v.name)) || preferredFrench('main');
+  const second = voices.find(v => voiceId(v) === pref.fr2 && /\b(audrey|am[ée]lie|denise|marie|julie|claire|hortense|eloise|éloise|vivienne)\b/i.test(v.name)) || preferredFrench('second');
   const save = () => {
     const p = { ...pref, fr: main ? voiceId(main) : undefined, fr2: second ? voiceId(second) : undefined, rate, chosen: true };
     setVoicePref(p);

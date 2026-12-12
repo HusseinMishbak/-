@@ -21,9 +21,9 @@
 .subl-exam.ok { border-style: solid; border-color: rgba(22, 163, 74, 0.5); color: #15803d; }
 
 /* حد أدنى لحجم الخط: 12px لكل النصوص الصغيرة */
-.app-shell .section-kicker { font-size: 12px; }
+.app-shell .section-kicker { font-size: 13px; }
 .app-shell small, .app-shell .stat-card small { font-size: max(12px, 0.85em); }
-.app-shell .account-ribbon span, .app-shell .account-ribbon button { font-size: 12px; }
+.app-shell .account-ribbon span, .app-shell .account-ribbon button { font-size: 13px; }
 
 /* صفحة الدروس على الهاتف: بطاقات المستويات في شريط أفقي بدل عمود طويل */
 @media (max-width: 700px) {

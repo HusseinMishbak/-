@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { LESSONS_PLUS, LESSON_ERRORS } from './lessonData';
 import { LESSON_GUIDE } from './lessonGuide';
+import { PRODUCTION_TASKS, type ProductionTask } from './productionTasks';
 import { normalizeFr } from './speech';
 import { recordLesson, useTracker } from './tracker';
 import { Mixed, PronounceLine, QuickQuiz, SpeakButton } from './ui';
@@ -148,6 +149,16 @@ export default function LessonPlus({ fr }: { fr: string }) {
             <PronounceLine key={s} text={s} />
           ))}
 
+          {(PRODUCTION_TASKS[lesson.id] || []).length > 0 && (
+            <>
+              <h3>📝 مهام إنتاج</h3>
+              <p className="ur2-muted small">اكتب إجابتك أولاً، ثم قارنها بالنموذج. توجد صياغات صحيحة أخرى.</p>
+              {PRODUCTION_TASKS[lesson.id].map((t, i) => (
+                <ProductionItem key={lesson.id + i} task={t} />
+              ))}
+            </>
+          )}
+
           <h3>✍️ تمارين إضافية</h3>
           <QuickQuiz
             key={lesson.id}
@@ -157,5 +168,25 @@ export default function LessonPlus({ fr }: { fr: string }) {
         </div>
       )}
     </section>
+  );
+}
+
+function ProductionItem({ task }: { task: ProductionTask }) {
+  const [text, setText] = useState('');
+  const [shown, setShown] = useState(false);
+  return (
+    <div className="ur2-card" style={{ marginBottom: 12 }}>
+      <b>{task.kind === 'résumé' ? 'تلخيص' : 'إعادة صياغة'}:</b> {task.prompt}
+      <p dir="ltr" lang="fr" style={{ textAlign: 'left' }}>{task.source}</p>
+      <textarea className="ur2-input" dir="ltr" lang="fr" rows={3} style={{ width: '100%' }} value={text} onChange={e => setText(e.target.value)} placeholder="Écrivez votre réponse…" />
+      <button type="button" className="ur2-btn ghost sm" onClick={() => setShown(v => !v)} disabled={!text.trim() && !shown}>
+        {shown ? 'إخفاء النموذج' : 'قارن بالنموذج'}
+      </button>
+      {shown && (
+        <p dir="ltr" lang="fr" className="ur2-okbox" style={{ textAlign: 'left' }}>
+          ✅ {task.model}
+        </p>
+      )}
+    </div>
   );
 }
