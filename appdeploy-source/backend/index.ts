@@ -1,6 +1,6 @@
 import { router, json, error, db, ai, increment, requireAuth, requireAdminEmailAllowlist, secrets } from '@appdeploy/sdk';
 
-const ADMIN_EMAILS = ['h.mishbak1@gmail.com'];
+const ADMIN_EMAILS = ['CONFIGURE_ADMIN_EMAIL_IN_SECRET_STORE']; // Public snapshot: real admin email intentionally redacted.
 const adminOnly = requireAdminEmailAllowlist(ADMIN_EMAILS);
 type Profile = { displayName: string; email: string; role: 'student' | 'teacher' | 'admin'; requestedRole?: 'teacher'; teacherStatus?: 'pending' | 'approved' | 'rejected'; teacherCode?: string; createdAt: string; updatedAt: string };
 type LearningState = { progress: Record<string, number>; writing: Record<string, string>; updatedAt: string };
