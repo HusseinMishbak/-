@@ -4,6 +4,7 @@ import { DELF_EXTRA } from './delfExtra';
 import { DELF_MORE } from './delfMore';
 import { DELF_A1_MOCKS } from './delfA1Mocks';
 import { GAME_INFO, LEVELS, packsOf, type Pack } from './gamePacks';
+import AdaptiveLearning from './AdaptiveLearning';
 import { GamePlayer } from './Games';
 import { LESSONS_PLUS, type LessonPlus } from './lessonData';
 import { PODCAST } from './podcastData';
@@ -188,54 +189,7 @@ export default function MyPath({ onGo, onLesson }: { onGo: (section: string) => 
         </div>
       </div>
 
-      <div className="ur2-grid two">
-        <div className="ur2-card">
-          <h3 style={{ marginTop: 0 }}>📊 مكوّنات الإتقان</h3>
-          {a.parts.map(p => (
-            <div key={p.key} className="p-part">
-              <div className="ur2-row between" style={{ margin: 0 }}>
-                <b>{p.label}</b>
-                <small className="ur2-muted">
-                  {p.detail} · الوزن {Math.round((100 * p.w) / a.parts.reduce((s, x) => s + x.w, 0))}%
-                </small>
-              </div>
-              <div className="ur2-bar">
-                <i style={{ width: Math.round(p.v * 100) + '%' }} />
-              </div>
-            </div>
-          ))}
-        </div>
-        <div className="ur2-card">
-          <h3 style={{ marginTop: 0 }}>💡 توصيات لك</h3>
-          {a.recs.map((r, k) => (
-            <div className="p-rec" key={k}>
-              <span>{r.icon}</span>
-              <span>
-                {r.text}{' '}
-                {r.step && (
-                  <button type="button" className="ur2-btn sm" onClick={() => run(r.step!)}>
-                    ابدأ
-                  </button>
-                )}
-              </span>
-            </div>
-          ))}
-          <button
-            type="button"
-            className="ur2-btn ghost sm"
-            onClick={() => {
-              try {
-                sessionStorage.setItem('ur-ai-mode', 'plan');
-              } catch {
-                // ignore
-              }
-              onGo('ai-teacher');
-            }}
-          >
-            🤖 اطلب خطة أسبوعية من المدرّس الذكي
-          </button>
-        </div>
-      </div>
+      <AdaptiveLearning onGo={onGo} onLesson={onLesson} />
 
       <div className="ur2-card">
         <div className="ur2-row between">
