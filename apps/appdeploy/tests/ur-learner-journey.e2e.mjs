@@ -7,7 +7,7 @@ import { dirname, resolve } from 'node:path';
 
 const appRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const origin = 'http://127.0.0.1:4173';
-const server = spawn('npm', ['run', 'preview', '--', '--host', '127.0.0.1', '--port', '4173', '--strictPort'], {
+const server = spawn(process.execPath, ['node_modules/vite/bin/vite.js', 'preview', '--host', '127.0.0.1', '--port', '4173', '--strictPort'], {
   cwd: appRoot,
   stdio: ['ignore', 'pipe', 'pipe'],
   env: { ...process.env, CI: 'true' },
@@ -108,6 +108,7 @@ const browser = await chromium.launch({ headless: true, args: ['--no-sandbox'] }
 const browserErrors = [];
 try {
   await waitForServer();
+  console.log('E2E 1/5: preview server is ready.');
 
   const desktop = await browser.newContext({ viewport: { width: 1280, height: 800 } });
   await desktop.addInitScript(({ state }) => {
@@ -122,7 +123,10 @@ try {
 
   // My Path → adaptive recommendations based on the seeded learner record.
   await page.locator('.nav-item').filter({ hasText: 'مساري وتقدّمي' }).click();
+  page.setDefaultTimeout(12000);
+  page.setDefaultNavigationTimeout(15000);
   await page.locator('#adaptive-title').waitFor();
+  console.log('E2E 2/5: adaptive recommendations rendered.');
   const firstAction = page.locator('.adaptive-action-card').first();
   await firstAction.waitFor();
   assert.match(await firstAction.innerText(), /استرجاع المفردات المستحقة/);
@@ -142,6 +146,7 @@ try {
     return state.memory && state.memory[key] ? state.memory[key].seen : null;
   }, testMemoryId);
   assert.equal(memoryAfterGrade, 2, 'Memory review must persist the completed recall attempt');
+  console.log('E2E 3/5: due memory card graded and persisted.');
 
   // Run a real branching conversation: weak opening answer → repair route → shared close.
   await page.locator('.nav-item').filter({ hasText: 'محاكاة الحياة' }).click();
@@ -161,6 +166,7 @@ try {
   const stateAfterLife = await page.evaluate(() => JSON.parse(localStorage.getItem('ur-tracker-v1') || '{}'));
   assert.equal(stateAfterLife.lifeSim?.['doctor-visit']?.attempts, 1, 'Completed conversation must persist a scenario attempt');
   assert.equal(stateAfterLife.lifeSim?.['doctor-visit']?.turns, 3, 'Branch traversal must still count three actual dialogue turns');
+  console.log('E2E 4/5: weak answer → repair route → closing dialogue persisted.');
 
   // Returning to My Path must show the new life-simulation result in adaptive evidence.
   await page.locator('.life-complete-actions .life-secondary').click();
@@ -179,7 +185,10 @@ try {
   await mobilePage.goto(origin, { waitUntil: 'domcontentloaded' });
   await mobilePage.locator('.app-shell').waitFor({ timeout: 20000 });
   await mobilePage.locator('.ur2-tabbar button[aria-label="مساري"]').click();
+  mobilePage.setDefaultTimeout(12000);
+  mobilePage.setDefaultNavigationTimeout(15000);
   await mobilePage.locator('.adaptive-panel').waitFor();
+  console.log('E2E 5/5: mobile adaptive coach rendered.');
   const overflow = await mobilePage.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
   assert.ok(overflow <= 2, 'Adaptive coach must not create horizontal overflow on a 375px mobile viewport');
   await mobile.close();
