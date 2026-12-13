@@ -19,6 +19,7 @@ export default function MobileTabs({ section, onGo }: { section: string; onGo: (
     ['home', '🏠', 'الرئيسية', ['home']],
     [currentCourse(st.lessons), '📘', 'منهجي', COURSES],
     ['review', '🔁', 'المراجعة', ['review']],
+    ['life-simulation', '🗣️', 'المحاكاة', ['life-simulation']],
     ['ai-teacher', '🤖', 'الأستاذ', ['ai-teacher']],
     ['my-path', '🧭', 'مساري', ['my-path', 'progress']],
   ];

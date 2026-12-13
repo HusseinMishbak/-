@@ -1,0 +1,41 @@
+name: UR Life Simulation Branch Graph Validation
+
+on:
+  pull_request:
+    branches:
+      - feat/ur-life-simulation-mvp
+    paths:
+      - 'apps/appdeploy/src/ur/LifeSimulation.tsx'
+      - 'apps/appdeploy/src/ur/life-simulation.css'
+      - 'apps/appdeploy/src/ur/tracker.ts'
+      - 'apps/appdeploy/src/ur/MobileTabs.tsx'
+      - 'apps/appdeploy/src/App.tsx'
+      - 'apps/appdeploy/src/index.css'
+      - 'apps/appdeploy/backend/index.ts'
+      - 'apps/appdeploy/docs/LIFE_SIMULATION_MVP_AR.md'
+      - 'apps/appdeploy/tests/validate-life-simulation.mjs'
+      - 'apps/appdeploy/tests/LIFE_SIMULATION_QA_AR.md'
+
+permissions:
+  contents: read
+
+jobs:
+  validate-life-simulation-graph:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout pull request
+        uses: actions/checkout@v4
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Install isolated TypeScript parser
+        run: npm install --prefix "$RUNNER_TEMP/ur-typescript" --no-save typescript@5.8.3
+      - name: Validate interactive memory scenes
+        env:
+          NODE_PATH: ${{ runner.temp }}/ur-typescript/node_modules
+        run: node apps/appdeploy/tests/validate-memory-scenes.mjs
+      - name: Validate branched French life simulations
+        env:
+          NODE_PATH: ${{ runner.temp }}/ur-typescript/node_modules
+        run: node apps/appdeploy/tests/validate-life-simulation.mjs

@@ -8,6 +8,7 @@ export type LessonRec = { score: number; date: string };
 export type LessonAttempt = { score: number; date: string; at: number };
 export type DelfRec = { total: number; pass: boolean; parts: number[]; date: string; at?: number };
 export type DraftRec = { text: string; at: number };
+export type LifeSimulationRec = { attempts: number; completed: number; bestScore: number; lastScore: number; turns: number; lastAt: number };
 export type ExtraVocabRec = { ar: string; level: string; sources: string[] };
 export type TrackerState = {
   v: 1;
@@ -29,6 +30,7 @@ export type TrackerState = {
   review?: Record<string, ReviewRec>; // أسئلة أخطأ فيها الطالب: مراجعة متباعدة
   srsMeta?: Record<string, WordMeta>; // سجلّ كل كلمة: موعد المراجعة والنسيان
   memory?: Record<string, MemoryReviewRec>; // سجل مختبر الذاكرة المستقل
+  lifeSim?: Record<string, LifeSimulationRec>; // سجل المواقف العملية ومحاكاة الحياة
   lessonHistory?: Record<string, LessonAttempt[]>;
   delfHistory?: Record<string, DelfRec[]>;
   drafts?: Record<string, DraftRec>; // مسودات كتابة متزامنة للحساب عند تسجيل الدخول
@@ -40,7 +42,7 @@ export type WordMeta = { due: string; seen: number; ko: number; lapses: number; 
 export const SRS_DAYS = [0, 1, 3, 7, 14, 30];
 
 const KEY = 'ur-tracker-v1';
-const blank = (): TrackerState => ({ v: 1, lessons: {}, delf: {}, podcast: {}, srs: {}, pron: { n: 0, best: 0, sum: 0 }, minutes: {}, days: [], level: null, placement: null, games: {}, courseDone: {}, extraVocab: {}, memory: {}, xp: 0, xpDays: {}, lessonHistory: {}, delfHistory: {}, drafts: {} });
+const blank = (): TrackerState => ({ v: 1, lessons: {}, delf: {}, podcast: {}, srs: {}, pron: { n: 0, best: 0, sum: 0 }, minutes: {}, days: [], level: null, placement: null, games: {}, courseDone: {}, extraVocab: {}, memory: {}, lifeSim: {}, xp: 0, xpDays: {}, lessonHistory: {}, delfHistory: {}, drafts: {} });
 
 function load(): TrackerState {
   try {
@@ -116,7 +118,7 @@ export function markDay() {
 
 // دمج حالتين بالاحتفاظ بالأفضل من كل منهما
 export function merge(a: TrackerState, b: Partial<TrackerState>): TrackerState {
-  const m: TrackerState = { ...blank(), ...a, lessons: { ...a.lessons }, delf: { ...a.delf }, podcast: { ...a.podcast }, srs: { ...a.srs }, minutes: { ...a.minutes }, games: { ...(a.games || {}) }, courseDone: { ...(a.courseDone || {}) }, extraVocab: { ...(a.extraVocab || {}) }, memory: { ...(a.memory || {}) }, xpDays: { ...(a.xpDays || {}) }, lessonHistory: { ...(a.lessonHistory || {}) }, delfHistory: { ...(a.delfHistory || {}) }, drafts: { ...(a.drafts || {}) } };
+  const m: TrackerState = { ...blank(), ...a, lessons: { ...a.lessons }, delf: { ...a.delf }, podcast: { ...a.podcast }, srs: { ...a.srs }, minutes: { ...a.minutes }, games: { ...(a.games || {}) }, courseDone: { ...(a.courseDone || {}) }, extraVocab: { ...(a.extraVocab || {}) }, memory: { ...(a.memory || {}) }, lifeSim: { ...(a.lifeSim || {}) }, xpDays: { ...(a.xpDays || {}) }, lessonHistory: { ...(a.lessonHistory || {}) }, delfHistory: { ...(a.delfHistory || {}) }, drafts: { ...(a.drafts || {}) } };
   for (const [k, v] of Object.entries(b.lessons || {})) if (!m.lessons[k] || v.score > m.lessons[k].score) m.lessons[k] = v;
   for (const [k, v] of Object.entries(b.delf || {})) {
     const old = m.delf[k];
@@ -172,6 +174,19 @@ export function merge(a: TrackerState, b: Partial<TrackerState>): TrackerState {
   for (const [id, record] of Object.entries(b.memory || {})) {
     const old = m.memory[id];
     if (record && (!old || record.lastAt > old.lastAt || (record.lastAt === old.lastAt && record.seen > old.seen))) m.memory[id] = record;
+  }
+  m.lifeSim = { ...(a.lifeSim || {}) };
+  for (const [id, record] of Object.entries(b.lifeSim || {})) {
+    if (!record) continue;
+    const old = m.lifeSim[id];
+    m.lifeSim[id] = {
+      attempts: Math.max(old?.attempts || 0, record.attempts || 0),
+      completed: Math.max(old?.completed || 0, record.completed || 0),
+      bestScore: Math.max(old?.bestScore || 0, record.bestScore || 0),
+      lastScore: !old || record.lastAt >= old.lastAt ? record.lastScore : old.lastScore,
+      turns: !old || record.lastAt >= old.lastAt ? record.turns : old.turns,
+      lastAt: Math.max(old?.lastAt || 0, record.lastAt || 0),
+    };
   }
   m.lessonHistory = { ...(a.lessonHistory || {}) };
   for (const [k, rows] of Object.entries(b.lessonHistory || {})) {
@@ -324,6 +339,25 @@ export function recordCard(word: string, known: boolean) {
   const m = meta[word] || { due: today(), seen: 0, ko: 0, lapses: 0 };
   meta[word] = { due: addDays(known ? SRS_DAYS[box] : 0), seen: m.seen + 1, ko: m.ko + (known ? 0 : 1), lapses: m.lapses + (!known && prev >= 3 ? 1 : 0), lastAt: Date.now() };
   S.srsMeta = meta;
+  markDay();
+  persist();
+}
+
+export function recordLifeSimulation(id: string, score: number, turns: number): void {
+  const key = id.trim().slice(0, 60);
+  if (!/^[a-z0-9-]+$/.test(key)) return;
+  const normalizedScore = Math.max(0, Math.min(100, Math.round(Number(score) || 0)));
+  const normalizedTurns = Math.max(0, Math.min(20, Math.round(Number(turns) || 0)));
+  const previous = S.lifeSim?.[key];
+  const next = {
+    attempts: (previous?.attempts || 0) + 1,
+    completed: (previous?.completed || 0) + 1,
+    bestScore: Math.max(previous?.bestScore || 0, normalizedScore),
+    lastScore: normalizedScore,
+    turns: normalizedTurns,
+    lastAt: Date.now(),
+  };
+  S.lifeSim = { ...(S.lifeSim || {}), [key]: next };
   markDay();
   persist();
 }
