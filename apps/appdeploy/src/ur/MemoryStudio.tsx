@@ -68,7 +68,7 @@ function buildMemoryCards(extraVocab: Record<string, { ar: string; level: string
     fr: item.fr, ar: item.ar, level: item.level, emoji: item.emoji,
     categoryEmoji: '📍', category: item.category, context: item.context,
     exampleFr: item.exampleFr, exampleAr: item.exampleAr, source: 'مشاهد الحياة اليومية',
-  }))));
+  })));
 
   Object.entries(extraVocab).forEach(([fr, entry]) => add({
     fr, ar: entry.ar, level: entry.level || 'A1', emoji: '✍️', categoryEmoji: '⭐',
