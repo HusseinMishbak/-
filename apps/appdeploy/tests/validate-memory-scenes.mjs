@@ -28,7 +28,11 @@ for (const relative of files) {
     },
   });
   const errors = (result.diagnostics || []).filter(d => d.category === ts.DiagnosticCategory.Error);
-  assert.equal(errors.length, 0, relative + ': ' + errors.map(d => ts.flattenDiagnosticMessageText(d.messageText, '\n')).join('\n'));
+  const diagnosticText = errors.map(d => {
+    const position = d.file && Number.isInteger(d.start) ? d.file.getLineAndCharacterOfPosition(d.start) : { line: 0, character: 0 };
+    return relative + ':' + (position.line + 1) + ':' + (position.character + 1) + ' ' + ts.flattenDiagnosticMessageText(d.messageText, '\n');
+  }).join('\n');
+  assert.equal(errors.length, 0, diagnosticText);
 }
 
 const sceneText = read('src/ur/MemoryScenes.tsx');
