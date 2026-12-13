@@ -1,4 +1,6 @@
 import { useState } from 'react';
+import { WeekBars } from './WeekBars';
+export { WeekBars } from './WeekBars';
 import { DELF_OFFICIAL } from './delfData';
 import { DELF_EXTRA } from './delfExtra';
 import { DELF_MORE } from './delfMore';
@@ -23,23 +25,6 @@ import {
 const LEVELS = ['Pré-A1', 'A1', 'A2', 'B1', 'B2', 'C1'];
 const EXAMS = [...DELF_A1_MOCKS, ...DELF_OFFICIAL, ...DELF_EXTRA, ...DELF_MORE];
 const WEEK_GOAL = 240;
-
-export function WeekBars({ days = 7 }: { days?: number }) {
-  useTracker();
-  const d = lastDays(days);
-  const max = Math.max(20, ...d.map(x => x.min));
-  return (
-    <div className="ur2-chart">
-      {d.map(x => (
-        <div key={x.day} title={x.day + ' · ' + x.min + ' د'}>
-          <span className="ur2-chart-v">{x.min || ''}</span>
-          <i style={{ height: Math.round((70 * x.min) / max) + 4 + 'px' }} />
-          <small>{x.label}</small>
-        </div>
-      ))}
-    </div>
-  );
-}
 
 export function LevelBars() {
   const st = useTracker();
