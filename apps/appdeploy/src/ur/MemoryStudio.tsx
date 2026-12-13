@@ -221,6 +221,7 @@ export default function MemoryStudio() {
           </button>
           <button type="button" className={mode === 'scenes' ? 'active' : ''} onClick={() => setMode('scenes')}>
             <span aria-hidden="true">🏠</span> مشاهد الحياة
+          </button>
         </div>
       </section>
 
