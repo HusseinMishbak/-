@@ -529,6 +529,15 @@ export default function LifeSimulation() {
 
   const activeScenario = SCENARIOS.find(scenario => scenario.id === activeId) || null;
   const activeTurn = activeScenario?.turns.find(turn => turn.id === activeTurnId) || null;
+  const routeLabel = activeTurnId?.endsWith('-clarify')
+    ? 'مسار التوضيح'
+    : activeTurnId?.endsWith('-repair')
+      ? 'مسار إعادة الصياغة'
+      : activeTurnId?.endsWith('-path')
+        ? 'المسار الأساسي'
+        : activeTurnId?.endsWith('-start')
+          ? 'بداية الموقف'
+          : 'المحطة الختامية';
   const completedScenarios = Object.values(tracker.lifeSim || {}).filter(item => item.completed > 0).length;
   const totalRuns = Object.values(tracker.lifeSim || {}).reduce((sum, item) => sum + item.completed, 0);
   const vocabularyCount = useMemo(() => SCENARIOS.reduce((sum, scenario) => sum + scenario.vocabulary.length, 0), []);
@@ -843,7 +852,7 @@ export default function LifeSimulation() {
           </div>
           <div className="life-progress-track"><i style={{ width: (Math.min(100, ((turnIndex + (selected ? 1 : 0)) / activeScenario.maxTurns) * 100)) + '%' }} /></div>
 
-          <div className="life-setting-strip"><span>المكان: {activeScenario.setting}</span><span>الهدف: {activeScenario.objective}</span></div>
+          <div className="life-setting-strip"><span>المكان: {activeScenario.setting}</span><span>الهدف: {activeScenario.objective}</span><span className="life-route-label">{routeLabel}</span></div>
 
           <article className="life-dialogue-card">
             <div className="life-dialogue-heading"><span className="life-speaker-avatar">{activeTurn.speaker === 'N' ? '👩‍💼' : '👨‍💼'}</span><div><strong>{activeTurn.speakerName}</strong><small>الطرف الآخر في الحوار</small></div><button type="button" className="life-speak-button" onClick={() => speak(activeTurn.incomingFr, 0.84, activeTurn.speaker)}><Volume2 size={17} /> استمع</button></div>
