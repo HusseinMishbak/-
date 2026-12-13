@@ -442,7 +442,7 @@ export default function LifeSimulation() {
       'كلام الطرف الآخر: ' + activeTurn.incomingFr + ' (' + activeTurn.incomingAr + ').',
       'المهمة: ' + activeTurn.taskAr + '. المعنى المستهدف: ' + activeTurn.modelMeaning + '.',
       'لا تستخدم أي معلومات خارج هذه المهمة لتقييم الطالب.',
-    ].join('\\n');
+    ].join('\n');
     setAiBusy(true);
     setAiReview('');
     setAiError('');
