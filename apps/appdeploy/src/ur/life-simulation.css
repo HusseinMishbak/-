@@ -165,3 +165,6 @@
 .life-ai-grade-options button:focus-visible{outline:3px solid rgba(86,107,197,.2);outline-offset:2px}
 .life-ai-grade-options>small{font-size:10px;color:var(--muted,#667085)}
 @media(max-width:640px){.life-ai-grade-options>div{grid-template-columns:1fr}}
+
+
+.life-route-label{border-color:#d6def4!important;background:#f3f6ff!important;color:#4057a6!important;font-weight:900!important}
