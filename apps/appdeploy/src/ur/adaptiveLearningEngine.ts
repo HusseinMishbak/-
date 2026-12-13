@@ -49,7 +49,6 @@ export type AdaptivePlan = {
   explanation: string;
 };
 
-const DAY_MS = 24 * 60 * 60 * 1000;
 const LEVELS = ['Pré-A1', 'A1', 'A2', 'B1', 'B2', 'C1'];
 
 function localDateKey(date: Date): string {
@@ -132,7 +131,7 @@ function getWeeklyMinutes(minutes: Record<string, number> | undefined, now: Date
   return Math.round(total);
 }
 
-function nextActions(state: AdaptiveState, signals: Omit<AdaptivePlan, 'recommendations' | 'sessionMinutes' | 'explanation' | 'evidenceLabel' | 'evidenceSources'>): AdaptiveAction[] {
+function nextActions(signals: Omit<AdaptivePlan, 'recommendations' | 'sessionMinutes' | 'explanation' | 'evidenceLabel' | 'evidenceSources'>): AdaptiveAction[] {
   const actions: AdaptiveAction[] = [];
   const add = (action: AdaptiveAction) => {
     if (actions.length < 3 && !actions.some(existing => existing.type === action.type)) actions.push(action);
@@ -262,7 +261,6 @@ export function buildAdaptivePlan(state: AdaptiveState, now = new Date()): Adapt
   const pronAttempts = Math.max(0, safeNumber(state.pron?.n));
   const pronunciationAverage = pronAttempts ? Math.round(safeNumber(state.pron?.sum) / pronAttempts) : null;
   const weeklyMinutes = getWeeklyMinutes(state.minutes, now);
-  const lessonCount = Object.keys(state.lessons || {}).length;
   const levelSource = state.placement ? 'placement' : state.level ? 'selected' : 'default';
   const level = state.level || state.placement || 'Pré-A1';
 
@@ -295,7 +293,7 @@ export function buildAdaptivePlan(state: AdaptiveState, now = new Date()): Adapt
     pronunciationAttempts: pronAttempts,
     levelSource,
   };
-  const recommendations = nextActions(state, signalBase);
+  const recommendations = nextActions(signalBase);
   const dueLoad = memoryDue + reviewDue;
   const sessionMinutes = dueLoad >= 20 ? 18
     : dueLoad >= 8 ? 15
