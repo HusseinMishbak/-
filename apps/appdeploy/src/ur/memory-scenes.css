@@ -17,7 +17,8 @@
 .scene-market{background:linear-gradient(180deg,#f4e3c9 0%,#f3e5d1 77%,#bd9b73 77%,#a78059 100%)}
 .scene-backdrop{position:absolute;inset:0;pointer-events:none}
 .memory-scene-overlay{position:absolute;inset:0}
-.memory-scene-instruction{position:absolute;top:13px;right:13px;left:13px;max-width:620px;margin-inline:auto;border:1px solid rgba(255,255,255,.7);border-radius:12px;background:rgba(255,255,255,.9);padding:9px 13px;text-align:center;font-size:13px;color:#344054;backdrop-filter:blur(8px)}
+.memory-scene-instruction{position:absolute;top:13px;right:13px;left:13px;max-width:620px;margin-inline:auto;border:1px solid rgba(255,255,255,.7);border-radius:12px;background:rgba(255,255,255,.9);padding:9px 13px;text-align:center;font-size:13px;color:#344054;backdrop-filter:blur(8px);display:grid;gap:3px}
+.memory-scene-instruction span{font-size:11px;font-weight:800;color:#465fcb}
 .memory-scene-hotspot{position:absolute;z-index:4;transform:translate(-50%,-50%);width:62px;height:62px;border:2px solid rgba(255,255,255,.95);border-radius:19px;background:rgba(255,255,255,.92);box-shadow:0 5px 15px rgba(20,35,55,.16);display:grid;place-items:center;cursor:pointer;transition:transform .15s ease,box-shadow .15s ease,border-color .15s ease}
 .memory-scene-hotspot span{font-size:29px;line-height:1}
 .memory-scene-hotspot i{position:absolute;right:-3px;top:-3px;width:11px;height:11px;border:2px solid #fff;border-radius:50%;background:#20a37a}
