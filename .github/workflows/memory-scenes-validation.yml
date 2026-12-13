@@ -1,0 +1,31 @@
+name: UR Memory Scenes Validation
+
+on:
+  pull_request:
+    branches:
+      - feat/ur-memory-studio-mvp
+    paths:
+      - 'apps/appdeploy/src/ur/**'
+      - 'apps/appdeploy/src/App.tsx'
+      - 'apps/appdeploy/backend/index.ts'
+      - 'apps/appdeploy/tests/validate-memory-scenes.mjs'
+
+permissions:
+  contents: read
+
+jobs:
+  validate-memory-scenes:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout pull request
+        uses: actions/checkout@v4
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Install isolated TypeScript parser
+        run: npm install --prefix "$RUNNER_TEMP/ur-typescript" --no-save typescript@5.8.3
+      - name: Validate scenes, JSX/TS syntax, memory scheduling and integration
+        env:
+          NODE_PATH: ${{ runner.temp }}/ur-typescript/node_modules
+        run: node apps/appdeploy/tests/validate-memory-scenes.mjs
