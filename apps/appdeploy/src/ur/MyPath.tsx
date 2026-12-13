@@ -173,7 +173,7 @@ export default function MyPath({ onGo, onLesson }: { onGo: (section: string) => 
       )}
 
       <div className="ur2-card p-session">
-        <h3 style={{ marginTop: 0 }}>☀️ جلسة اليوم · نحو 15 دقيقة</h3>
+        <h3 style={{ marginTop: 0 }}>📘 مسار متابعة المنهج · نحو 15 دقيقة</h3>
         <div className="p-steps">
           {a.session.map((s, k) => (
             <button type="button" key={s.id} className="p-step" onClick={() => run(s)}>
