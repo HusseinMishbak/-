@@ -123,6 +123,7 @@ try {
   const courseScreenRequests = [];
   const lessonScreenRequests = [];
   const questionsScreenRequests = [];
+  const cestScreenRequests = [];
   page.on('request', request => {
     if (/vocabularyLibrary/i.test(request.url())) lazyVocabularyRequests.push(request.url());
     if (/ProgressDashboard/i.test(request.url())) progressDashboardRequests.push(request.url());
@@ -130,6 +131,7 @@ try {
     if (/CourseScreen/i.test(request.url())) courseScreenRequests.push(request.url());
     if (/LessonScreen/i.test(request.url())) lessonScreenRequests.push(request.url());
     if (/QuestionsScreen/i.test(request.url())) questionsScreenRequests.push(request.url());
+    if (/CestIlEstScreen/i.test(request.url())) cestScreenRequests.push(request.url());
   });
 
   await page.goto(origin, { waitUntil: 'domcontentloaded' });
@@ -152,6 +154,15 @@ try {
   await page.getByRole('heading', { name: 'كيفية السؤال باللغة الفرنسية' }).waitFor();
   assert.ok(questionsScreenRequests.length > 0, 'Opening the question-building lesson from Grammar Hub must fetch its extracted screen chunk');
   console.log('E2E: questions screen loaded through the visible Grammar Hub route.');
+
+  // Grammar Hub → C'est / Il est lesson is another visible legacy route.
+  await page.locator('.nav-item').filter({ hasText: 'القواعد' }).click();
+  const cestGrammarCard = page.locator('.grammar-card').filter({ hasText: 'الفرق بين C’est و Il/Elle est' });
+  await cestGrammarCard.locator('.grammar-card-toggle').click();
+  await cestGrammarCard.locator('.grammar-original-link').click();
+  await page.getByRole('heading', { name: 'الفرق بين C’est و Il est / Elle est' }).waitFor();
+  assert.ok(cestScreenRequests.length > 0, 'Opening the C’est / Il est lesson from Grammar Hub must fetch its extracted screen chunk');
+  console.log('E2E: CestIlEst screen loaded through the visible Grammar Hub route.');
 
   await page.locator('.nav-item').filter({ hasText: 'الرئيسية' }).click();
   await page.locator('.content-grid').waitFor();
