@@ -17,7 +17,7 @@ export default defineConfig({
     sourcemap:
       process.env.APPDEPLOY_VITE_SOURCEMAP === 'hidden' ? 'hidden' : false,
     rollupOptions: {
-      maxParallelFileOps: 128,
+      maxParallelFileOps: 16,
       output: {
         // فصل مكتبات React في ملف مستقل يُخزَّن مؤقتاً ولا يُعاد تحميله مع كل تحديث للمحتوى
         manualChunks(id: string) {
