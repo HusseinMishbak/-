@@ -11,6 +11,7 @@ on:
       - 'apps/appdeploy/index.html'
       - 'apps/appdeploy/src/**'
       - 'apps/appdeploy/tests/**'
+      - 'apps/appdeploy/docs/**'
 
 permissions:
   contents: read
