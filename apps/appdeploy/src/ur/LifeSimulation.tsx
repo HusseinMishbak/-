@@ -489,6 +489,8 @@ export default function LifeSimulation() {
     setSelected(null);
     setTypedAnswer('');
     setTypedNotice('');
+    setAiReview('');
+    setAiError('');
   };
 
   const retry = () => {
