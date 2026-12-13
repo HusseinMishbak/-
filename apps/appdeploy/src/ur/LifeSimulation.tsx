@@ -89,9 +89,9 @@ const SCENARIOS: LifeScenario[] = [
         incomingFr: "Pouvez-vous préciser où se situe la douleur ?", incomingAr: "هل يمكنك تحديد مكان الألم؟",
         taskAr: "وضح أن الألم في الجهة اليمنى من الرأس.", modelMeaning: "الألم في الجهة اليمنى من الرأس.",
         choices: [
-          { id: "best", fr: "La douleur est du côté droit de la tête.", ar: "الألم في الجهة اليمنى من الرأس.", quality: "great", feedback: "great", replyFr: "إجابة واضحة وتحدد موضع الألم.", replyAr: "Merci, je note cette précision.", nextTurnId: "doctor-close" },
-          { id: "okay", fr: "C’est à droite, ici.", ar: "إنه في الجهة اليمنى هنا.", quality: "okay", feedback: "okay", replyFr: "رد مفهوم، ويمكن إضافة كلمة tête لتوضيح موضع الألم.", replyAr: "D’accord, du côté droit.", nextTurnId: "doctor-close" },
-          { id: "weak", fr: "Ma tête droite mal.", ar: "تركيب غير سليم.", quality: "weak", feedback: "weak", replyFr: "استخدم «La douleur est…» أو «J’ai mal…» لتكوين جملة سليمة.", replyAr: "Pouvez-vous préciser votre réponse ?", nextTurnId: "doctor-close" }
+          { id: "best", fr: "La douleur est du côté droit de la tête.", ar: "الألم في الجهة اليمنى من الرأس.", quality: "great", feedback: "إجابة واضحة وتحدد موضع الألم.", replyFr: "Merci, je note cette précision.", replyAr: "شكراً، سأدوّن هذه المعلومة.", nextTurnId: "doctor-close" },
+          { id: "okay", fr: "C’est à droite, ici.", ar: "إنه في الجهة اليمنى هنا.", quality: "okay", feedback: "رد مفهوم، ويمكن إضافة كلمة tête لتوضيح موضع الألم.", replyFr: "Merci, je note cette précision.", replyAr: "شكراً، سأدوّن هذه المعلومة.", nextTurnId: "doctor-close" },
+          { id: "weak", fr: "Ma tête droite mal.", ar: "تركيب غير سليم.", quality: "weak", feedback: "استخدم «La douleur est…» أو «J’ai mal…» لتكوين جملة سليمة.", replyFr: "Merci, je note cette précision.", replyAr: "شكراً، سأدوّن هذه المعلومة.", nextTurnId: "doctor-close" }
         ],
       },
       {
@@ -99,9 +99,9 @@ const SCENARIOS: LifeScenario[] = [
         incomingFr: "Je n’ai pas bien compris. Depuis quand avez-vous mal ?", incomingAr: "لم أفهم جيداً. منذ متى تشعر بالألم؟",
         taskAr: "أعد توضيح أن الألم بدأ أمس.", modelMeaning: "بدأ الألم أمس.",
         choices: [
-          { id: "best", fr: "La douleur a commencé hier.", ar: "بدأ الألم أمس.", quality: "great", feedback: "great", replyFr: "استخدم passé composé لتوضيح بداية الألم.", replyAr: "Très bien. Avez-vous d’autres symptômes ?", nextTurnId: "doctor-close" },
-          { id: "okay", fr: "Depuis hier.", ar: "منذ أمس.", quality: "okay", feedback: "okay", replyFr: "إجابة مختصرة مناسبة للسؤال.", replyAr: "D’accord, depuis hier.", nextTurnId: "doctor-close" },
-          { id: "weak", fr: "Hier je douleur.", ar: "تركيب غير صحيح.", quality: "weak", feedback: "weak", replyFr: "استخدم «depuis hier» أو «la douleur a commencé hier».", replyAr: "Je vous écoute, prenez votre temps.", nextTurnId: "doctor-close" }
+          { id: "best", fr: "La douleur a commencé hier.", ar: "بدأ الألم أمس.", quality: "great", feedback: "استخدم passé composé لتوضيح بداية الألم.", replyFr: "Je vous écoute, prenez votre temps.", replyAr: "أنا أستمع إليك، خذ وقتك.", nextTurnId: "doctor-close" },
+          { id: "okay", fr: "Depuis hier.", ar: "منذ أمس.", quality: "okay", feedback: "إجابة مختصرة مناسبة للسؤال.", replyFr: "Je vous écoute, prenez votre temps.", replyAr: "أنا أستمع إليك، خذ وقتك.", nextTurnId: "doctor-close" },
+          { id: "weak", fr: "Hier je douleur.", ar: "تركيب غير صحيح.", quality: "weak", feedback: "استخدم «depuis hier» أو «la douleur a commencé hier».", replyFr: "Je vous écoute, prenez votre temps.", replyAr: "أنا أستمع إليك، خذ وقتك.", nextTurnId: "doctor-close" }
         ],
       },
 {
@@ -162,9 +162,9 @@ const SCENARIOS: LifeScenario[] = [
         incomingFr: "Vous avez dit Nancy, c’est bien cela ?", incomingAr: "قلت نانسي، أهذا صحيح؟",
         taskAr: "أكد أن وجهتك هي نانسي.", modelMeaning: "نعم، نانسي من فضلك.",
         choices: [
-          { id: "best", fr: "Oui, Nancy, s’il vous plaît.", ar: "نعم، نانسي من فضلك.", quality: "great", feedback: "great", replyFr: "تأكيد واضح ومهذب للوجهة.", replyAr: "Parfait. Voici les possibilités de train.", nextTurnId: "train-close" },
-          { id: "okay", fr: "Oui, c’est Nancy.", ar: "نعم، إنها نانسي.", quality: "okay", feedback: "okay", replyFr: "المعنى صحيح، وإضافة s’il vous plaît أكثر تهذيباً.", replyAr: "Très bien, Nancy.", nextTurnId: "train-close" },
-          { id: "weak", fr: "Non, train Nancy.", ar: "لا، قطار نانسي.", quality: "weak", feedback: "weak", replyFr: "أجب بنعم أو لا ثم أعد ذكر اسم الوجهة بوضوح.", replyAr: "Vous confirmez la destination ?", nextTurnId: "train-close" }
+          { id: "best", fr: "Oui, Nancy, s’il vous plaît.", ar: "نعم، نانسي من فضلك.", quality: "great", feedback: "تأكيد واضح ومهذب للوجهة.", replyFr: "Parfait. Voici les possibilités de train.", replyAr: "ممتاز. إليك خيارات القطارات.", nextTurnId: "train-close" },
+          { id: "okay", fr: "Oui, c’est Nancy.", ar: "نعم، إنها نانسي.", quality: "okay", feedback: "المعنى صحيح، وإضافة s’il vous plaît أكثر تهذيباً.", replyFr: "Parfait. Voici les possibilités de train.", replyAr: "ممتاز. إليك خيارات القطارات.", nextTurnId: "train-close" },
+          { id: "weak", fr: "Non, train Nancy.", ar: "لا، قطار نانسي.", quality: "weak", feedback: "أجب بنعم أو لا ثم أعد ذكر اسم الوجهة بوضوح.", replyFr: "Parfait. Voici les possibilités de train.", replyAr: "ممتاز. إليك خيارات القطارات.", nextTurnId: "train-close" }
         ],
       },
       {
@@ -172,9 +172,9 @@ const SCENARIOS: LifeScenario[] = [
         incomingFr: "Pardon, quelle destination avez-vous indiquée ?", incomingAr: "عذراً، ما الوجهة التي ذكرتها؟",
         taskAr: "أعد ذكر الوجهة بعبارة بسيطة.", modelMeaning: "أريد الذهاب إلى نانسي.",
         choices: [
-          { id: "best", fr: "Je vais à Nancy.", ar: "أنا ذاهب إلى نانسي.", quality: "great", feedback: "great", replyFr: "جملة بسيطة وصحيحة لتحديد الوجهة.", replyAr: "Merci. Je vais vérifier les horaires.", nextTurnId: "train-close" },
-          { id: "okay", fr: "Nancy, s’il vous plaît.", ar: "نانسي من فضلك.", quality: "okay", feedback: "okay", replyFr: "اسم الوجهة مفهوم في سياق شراء التذكرة.", replyAr: "D’accord, Nancy.", nextTurnId: "train-close" },
-          { id: "weak", fr: "Je veux aller Nancy.", ar: "أريد الذهاب نانسي.", quality: "weak", feedback: "weak", replyFr: "يجب استعمال حرف الجر «à»: aller à Nancy.", replyAr: "Vous souhaitez aller à Nancy ?", nextTurnId: "train-close" }
+          { id: "best", fr: "Je vais à Nancy.", ar: "أنا ذاهب إلى نانسي.", quality: "great", feedback: "جملة بسيطة وصحيحة لتحديد الوجهة.", replyFr: "Merci. Je vais vérifier les horaires.", replyAr: "شكراً. سأتحقق من مواعيد القطارات.", nextTurnId: "train-close" },
+          { id: "okay", fr: "Nancy, s’il vous plaît.", ar: "نانسي من فضلك.", quality: "okay", feedback: "اسم الوجهة مفهوم في سياق شراء التذكرة.", replyFr: "Merci. Je vais vérifier les horaires.", replyAr: "شكراً. سأتحقق من مواعيد القطارات.", nextTurnId: "train-close" },
+          { id: "weak", fr: "Je veux aller Nancy.", ar: "أريد الذهاب نانسي.", quality: "weak", feedback: "يجب استعمال حرف الجر «à»: aller à Nancy.", replyFr: "Merci. Je vais vérifier les horaires.", replyAr: "شكراً. سأتحقق من مواعيد القطارات.", nextTurnId: "train-close" }
         ],
       },
 {
@@ -235,9 +235,9 @@ const SCENARIOS: LifeScenario[] = [
         incomingFr: "Vous souhaitez rencontrer l’enseignante principale ?", incomingAr: "هل ترغب في مقابلة المعلمة الرئيسية؟",
         taskAr: "أكد أنك تريد مقابلة معلمة ابنتك.", modelMeaning: "نعم، أود مقابلة معلمتها.",
         choices: [
-          { id: "best", fr: "Oui, je voudrais rencontrer son enseignante.", ar: "نعم، أود مقابلة معلمتها.", quality: "great", feedback: "great", replyFr: "إجابة واضحة وتستخدم son للإشارة إلى معلمتها.", replyAr: "Très bien. Je vais regarder son emploi du temps.", nextTurnId: "school-close" },
-          { id: "okay", fr: "Oui, son professeur, s’il vous plaît.", ar: "نعم، معلمتها من فضلك.", quality: "okay", feedback: "okay", replyFr: "مفهوم، ويمكن استعمال enseignante لمطابقة جنس المعلمة.", replyAr: "D’accord, je comprends.", nextTurnId: "school-close" },
-          { id: "weak", fr: "Oui, parler école elle.", ar: "نعم، أتحدث مدرسة هي.", quality: "weak", feedback: "weak", replyFr: "استخدم «rencontrer son enseignante» بدلاً من تجميع الكلمات.", replyAr: "Vous voulez rencontrer son enseignante ?", nextTurnId: "school-close" }
+          { id: "best", fr: "Oui, je voudrais rencontrer son enseignante.", ar: "نعم، أود مقابلة معلمتها.", quality: "great", feedback: "إجابة واضحة وتستخدم son للإشارة إلى معلمتها.", replyFr: "Très bien. Je vais regarder son emploi du temps.", replyAr: "جيد. سأراجع جدولها.", nextTurnId: "school-close" },
+          { id: "okay", fr: "Oui, son professeur, s’il vous plaît.", ar: "نعم، معلمتها من فضلك.", quality: "okay", feedback: "مفهوم، ويمكن استعمال enseignante لمطابقة جنس المعلمة.", replyFr: "Très bien. Je vais regarder son emploi du temps.", replyAr: "جيد. سأراجع جدولها.", nextTurnId: "school-close" },
+          { id: "weak", fr: "Oui, parler école elle.", ar: "نعم، أتحدث مدرسة هي.", quality: "weak", feedback: "استخدم «rencontrer son enseignante» بدلاً من تجميع الكلمات.", replyFr: "Très bien. Je vais regarder son emploi du temps.", replyAr: "جيد. سأراجع جدولها.", nextTurnId: "school-close" }
         ],
       },
       {
@@ -245,9 +245,9 @@ const SCENARIOS: LifeScenario[] = [
         incomingFr: "Avec quelle personne souhaitez-vous prendre rendez-vous ?", incomingAr: "مع أي شخص ترغب في حجز موعد؟",
         taskAr: "وضح أنك تريد مقابلة معلمة ابنتك.", modelMeaning: "أريد موعداً مع معلمة ابنتي.",
         choices: [
-          { id: "best", fr: "Avec l’enseignante de ma fille, s’il vous plaît.", ar: "معلمة ابنتي من فضلك.", quality: "great", feedback: "great", replyFr: "استخدمت avec لتحديد الشخص المطلوب.", replyAr: "Très bien. Quel est le motif du rendez-vous ?", nextTurnId: "school-close" },
-          { id: "okay", fr: "La professeure de ma fille.", ar: "معلمة ابنتي.", quality: "okay", feedback: "okay", replyFr: "عبارة اسمية مفهومة في هذا السياق.", replyAr: "D’accord, je vais vérifier.", nextTurnId: "school-close" },
-          { id: "weak", fr: "Je veux rendez-vous fille école.", ar: "أريد موعد ابنتي مدرسة.", quality: "weak", feedback: "weak", replyFr: "قل «un rendez-vous avec l’enseignante de ma fille».", replyAr: "Pouvez-vous reformuler ?", nextTurnId: "school-close" }
+          { id: "best", fr: "Avec l’enseignante de ma fille, s’il vous plaît.", ar: "معلمة ابنتي من فضلك.", quality: "great", feedback: "استخدمت avec لتحديد الشخص المطلوب.", replyFr: "Très bien. Quel est le motif du rendez-vous ?", replyAr: "جيد. ما سبب الموعد؟", nextTurnId: "school-close" },
+          { id: "okay", fr: "La professeure de ma fille.", ar: "معلمة ابنتي.", quality: "okay", feedback: "عبارة اسمية مفهومة في هذا السياق.", replyFr: "Très bien. Quel est le motif du rendez-vous ?", replyAr: "جيد. ما سبب الموعد؟", nextTurnId: "school-close" },
+          { id: "weak", fr: "Je veux rendez-vous fille école.", ar: "أريد موعد ابنتي مدرسة.", quality: "weak", feedback: "قل «un rendez-vous avec l’enseignante de ma fille».", replyFr: "Très bien. Quel est le motif du rendez-vous ?", replyAr: "جيد. ما سبب الموعد؟", nextTurnId: "school-close" }
         ],
       },
 {
@@ -308,9 +308,9 @@ const SCENARIOS: LifeScenario[] = [
         incomingFr: "Quel type de démarche souhaitez-vous effectuer ?", incomingAr: "ما نوع الإجراء الذي ترغب في القيام به؟",
         taskAr: "قل إنك تريد معلومات عن ملفك الإداري.", modelMeaning: "أريد معلومات عن ملفي الإداري.",
         choices: [
-          { id: "best", fr: "Je souhaite obtenir des informations sur mon dossier administratif.", ar: "أرغب في الحصول على معلومات حول ملفي الإداري.", quality: "great", feedback: "great", replyFr: "صيغة مهذبة ومحددة لموضوع الاستفسار.", replyAr: "Très bien. Je vais vous indiquer le service concerné.", nextTurnId: "admin-close" },
-          { id: "okay", fr: "C’est pour mon dossier.", ar: "هذا بخصوص ملفي.", quality: "okay", feedback: "okay", replyFr: "المعنى مفهوم، لكن ذكر نوع المعلومة أدق.", replyAr: "D’accord, votre dossier.", nextTurnId: "admin-close" },
-          { id: "weak", fr: "Je veux savoir mon dossier.", ar: "أريد أن أعرف ملفي.", quality: "weak", feedback: "weak", replyFr: "استخدم «des informations sur mon dossier».", replyAr: "Vous avez besoin d’un renseignement précis ?", nextTurnId: "admin-close" }
+          { id: "best", fr: "Je souhaite obtenir des informations sur mon dossier administratif.", ar: "أرغب في الحصول على معلومات حول ملفي الإداري.", quality: "great", feedback: "صيغة مهذبة ومحددة لموضوع الاستفسار.", replyFr: "Très bien. Je vais vous indiquer le service concerné.", replyAr: "جيد. سأحدد لك المصلحة المعنية.", nextTurnId: "admin-close" },
+          { id: "okay", fr: "C’est pour mon dossier.", ar: "هذا بخصوص ملفي.", quality: "okay", feedback: "المعنى مفهوم، لكن ذكر نوع المعلومة أدق.", replyFr: "Très bien. Je vais vous indiquer le service concerné.", replyAr: "جيد. سأحدد لك المصلحة المعنية.", nextTurnId: "admin-close" },
+          { id: "weak", fr: "Je veux savoir mon dossier.", ar: "أريد أن أعرف ملفي.", quality: "weak", feedback: "استخدم «des informations sur mon dossier».", replyFr: "Très bien. Je vais vous indiquer le service concerné.", replyAr: "جيد. سأحدد لك المصلحة المعنية.", nextTurnId: "admin-close" }
         ],
       },
       {
@@ -318,9 +318,9 @@ const SCENARIOS: LifeScenario[] = [
         incomingFr: "Vous avez besoin d’un renseignement ou d’un document ?", incomingAr: "هل تحتاج إلى معلومة أم إلى وثيقة؟",
         taskAr: "وضح أنك تحتاج إلى معلومات أولاً.", modelMeaning: "أحتاج إلى معلومات من فضلك.",
         choices: [
-          { id: "best", fr: "J’ai besoin d’un renseignement, s’il vous plaît.", ar: "أحتاج إلى معلومة من فضلك.", quality: "great", feedback: "great", replyFr: "رد مباشر ومهذب يناسب سؤال الموظف.", replyAr: "Bien sûr. Je vais vous renseigner.", nextTurnId: "admin-close" },
-          { id: "okay", fr: "Des informations, s’il vous plaît.", ar: "معلومات من فضلك.", quality: "okay", feedback: "okay", replyFr: "رد مختصر ومفهوم.", replyAr: "Très bien, je vous écoute.", nextTurnId: "admin-close" },
-          { id: "weak", fr: "Je besoin information.", ar: "أنا أحتاج معلومة.", quality: "weak", feedback: "weak", replyFr: "الفعل الصحيح «avoir besoin de»: j’ai besoin de…", replyAr: "Pouvez-vous faire une phrase complète ?", nextTurnId: "admin-close" }
+          { id: "best", fr: "J’ai besoin d’un renseignement, s’il vous plaît.", ar: "أحتاج إلى معلومة من فضلك.", quality: "great", feedback: "رد مباشر ومهذب يناسب سؤال الموظف.", replyFr: "Bien sûr. Je vais vous renseigner.", replyAr: "بالطبع، سأقدم لك المعلومة.", nextTurnId: "admin-close" },
+          { id: "okay", fr: "Des informations, s’il vous plaît.", ar: "معلومات من فضلك.", quality: "okay", feedback: "رد مختصر ومفهوم.", replyFr: "Bien sûr. Je vais vous renseigner.", replyAr: "بالطبع، سأقدم لك المعلومة.", nextTurnId: "admin-close" },
+          { id: "weak", fr: "Je besoin information.", ar: "أنا أحتاج معلومة.", quality: "weak", feedback: "الفعل الصحيح «avoir besoin de»: j’ai besoin de…", replyFr: "Bien sûr. Je vais vous renseigner.", replyAr: "بالطبع، سأقدم لك المعلومة.", nextTurnId: "admin-close" }
         ],
       },
 {
@@ -381,9 +381,9 @@ const SCENARIOS: LifeScenario[] = [
         incomingFr: "Quel poste vous intéresse exactement ?", incomingAr: "ما الوظيفة التي تهمك تحديداً؟",
         taskAr: "حدد أنك مهتم بوظيفة موظف استقبال.", modelMeaning: "أنا مهتم بوظيفة موظف استقبال.",
         choices: [
-          { id: "best", fr: "Je suis intéressé par le poste d’agent d’accueil.", ar: "أنا مهتم بوظيفة موظف استقبال.", quality: "great", feedback: "great", replyFr: "تحديد واضح للوظيفة باستخدام être intéressé par.", replyAr: "Très bien. Quelles compétences pouvez-vous apporter ?", nextTurnId: "job-close" },
-          { id: "okay", fr: "Le poste à l’accueil m’intéresse.", ar: "وظيفة الاستقبال تهمني.", quality: "okay", feedback: "okay", replyFr: "صياغة سليمة وطبيعية.", replyAr: "D’accord, le poste à l’accueil.", nextTurnId: "job-close" },
-          { id: "weak", fr: "Je veux travail accueil.", ar: "أريد عمل استقبال.", quality: "weak", feedback: "weak", replyFr: "استخدم «le poste d’agent d’accueil» بدلاً من الترجمة الحرفية.", replyAr: "Vous recherchez un poste dans l’accueil ?", nextTurnId: "job-close" }
+          { id: "best", fr: "Je suis intéressé par le poste d’agent d’accueil.", ar: "أنا مهتم بوظيفة موظف استقبال.", quality: "great", feedback: "تحديد واضح للوظيفة باستخدام être intéressé par.", replyFr: "Très bien. Quelles compétences pouvez-vous apporter ?", replyAr: "جيد. ما المهارات التي يمكنك تقديمها؟", nextTurnId: "job-close" },
+          { id: "okay", fr: "Le poste à l’accueil m’intéresse.", ar: "وظيفة الاستقبال تهمني.", quality: "okay", feedback: "صياغة سليمة وطبيعية.", replyFr: "Très bien. Quelles compétences pouvez-vous apporter ?", replyAr: "جيد. ما المهارات التي يمكنك تقديمها؟", nextTurnId: "job-close" },
+          { id: "weak", fr: "Je veux travail accueil.", ar: "أريد عمل استقبال.", quality: "weak", feedback: "استخدم «le poste d’agent d’accueil» بدلاً من الترجمة الحرفية.", replyFr: "Très bien. Quelles compétences pouvez-vous apporter ?", replyAr: "جيد. ما المهارات التي يمكنك تقديمها؟", nextTurnId: "job-close" }
         ],
       },
       {
@@ -391,9 +391,9 @@ const SCENARIOS: LifeScenario[] = [
         incomingFr: "Pouvez-vous préciser le type de poste que vous recherchez ?", incomingAr: "هل يمكنك توضيح نوع الوظيفة التي تبحث عنها؟",
         taskAr: "أعد توضيح الوظيفة التي تبحث عنها.", modelMeaning: "أبحث عن وظيفة في مجال الاستقبال.",
         choices: [
-          { id: "best", fr: "Je recherche un poste dans le domaine de l’accueil.", ar: "أبحث عن وظيفة في مجال الاستقبال.", quality: "great", feedback: "great", replyFr: "تعبير مهني مناسب لتحديد مجال البحث.", replyAr: "Merci pour cette précision.", nextTurnId: "job-close" },
-          { id: "okay", fr: "Je cherche un travail à l’accueil.", ar: "أبحث عن عمل في الاستقبال.", quality: "okay", feedback: "okay", replyFr: "جملة صحيحة وبسيطة.", replyAr: "Très bien, je comprends.", nextTurnId: "job-close" },
-          { id: "weak", fr: "Je recherche accueil travail.", ar: "أبحث استقبال عمل.", quality: "weak", feedback: "weak", replyFr: "استخدم «je recherche un poste dans…».", replyAr: "Dans quel domaine souhaitez-vous travailler ?", nextTurnId: "job-close" }
+          { id: "best", fr: "Je recherche un poste dans le domaine de l’accueil.", ar: "أبحث عن وظيفة في مجال الاستقبال.", quality: "great", feedback: "تعبير مهني مناسب لتحديد مجال البحث.", replyFr: "Merci pour cette précision.", replyAr: "شكراً على هذا التوضيح.", nextTurnId: "job-close" },
+          { id: "okay", fr: "Je cherche un travail à l’accueil.", ar: "أبحث عن عمل في الاستقبال.", quality: "okay", feedback: "جملة صحيحة وبسيطة.", replyFr: "Merci pour cette précision.", replyAr: "شكراً على هذا التوضيح.", nextTurnId: "job-close" },
+          { id: "weak", fr: "Je recherche accueil travail.", ar: "أبحث استقبال عمل.", quality: "weak", feedback: "استخدم «je recherche un poste dans…».", replyFr: "Merci pour cette précision.", replyAr: "شكراً على هذا التوضيح.", nextTurnId: "job-close" }
         ],
       },
 {
@@ -454,9 +454,9 @@ const SCENARIOS: LifeScenario[] = [
         incomingFr: "Vous préférez des pommes rouges ou vertes ?", incomingAr: "هل تفضل التفاح الأحمر أم الأخضر؟",
         taskAr: "اختر التفاح الأحمر.", modelMeaning: "أفضل التفاح الأحمر من فضلك.",
         choices: [
-          { id: "best", fr: "Je préfère les pommes rouges, s’il vous plaît.", ar: "أفضل التفاح الأحمر من فضلك.", quality: "great", feedback: "great", replyFr: "استخدمت préférer مع المفعول بصورة صحيحة.", replyAr: "Très bien. Je vous en mets un kilo.", nextTurnId: "market-close" },
-          { id: "okay", fr: "Les rouges, s’il vous plaît.", ar: "الأحمر من فضلك.", quality: "okay", feedback: "okay", replyFr: "إجابة مختصرة وطبيعية بعد عرض الخيارين.", replyAr: "D’accord, les pommes rouges.", nextTurnId: "market-close" },
-          { id: "weak", fr: "Rouge pomme, oui.", ar: "تفاح أحمر، نعم.", quality: "weak", feedback: "weak", replyFr: "كوّن جملة باستخدام «je préfère».", replyAr: "Vous préférez les rouges ?", nextTurnId: "market-close" }
+          { id: "best", fr: "Je préfère les pommes rouges, s’il vous plaît.", ar: "أفضل التفاح الأحمر من فضلك.", quality: "great", feedback: "استخدمت préférer مع المفعول بصورة صحيحة.", replyFr: "Très bien. Je vous en mets un kilo.", replyAr: "جيد. سأضع لك كيلوغراماً.", nextTurnId: "market-close" },
+          { id: "okay", fr: "Les rouges, s’il vous plaît.", ar: "الأحمر من فضلك.", quality: "okay", feedback: "إجابة مختصرة وطبيعية بعد عرض الخيارين.", replyFr: "Très bien. Je vous en mets un kilo.", replyAr: "جيد. سأضع لك كيلوغراماً.", nextTurnId: "market-close" },
+          { id: "weak", fr: "Rouge pomme, oui.", ar: "تفاح أحمر، نعم.", quality: "weak", feedback: "كوّن جملة باستخدام «je préfère».", replyFr: "Très bien. Je vous en mets un kilo.", replyAr: "جيد. سأضع لك كيلوغراماً.", nextTurnId: "market-close" }
         ],
       },
       {
@@ -464,9 +464,9 @@ const SCENARIOS: LifeScenario[] = [
         incomingFr: "Quelle quantité de pommes souhaitez-vous ?", incomingAr: "ما كمية التفاح التي ترغب فيها؟",
         taskAr: "حدد أنك تريد كيلوغراماً واحداً.", modelMeaning: "أريد كيلوغراماً واحداً من التفاح.",
         choices: [
-          { id: "best", fr: "Je voudrais un kilo de pommes.", ar: "أود كيلوغراماً من التفاح.", quality: "great", feedback: "great", replyFr: "تركيب سليم للكمية والاسم.", replyAr: "Très bien, un kilo.", nextTurnId: "market-close" },
-          { id: "okay", fr: "Un kilo, s’il vous plaît.", ar: "كيلوغرام واحد من فضلك.", quality: "okay", feedback: "okay", replyFr: "رد مختصر مناسب للسوق.", replyAr: "Parfait, un kilo.", nextTurnId: "market-close" },
-          { id: "weak", fr: "Je veux une kilo pommes.", ar: "أريد كيلوغرام تفاح.", quality: "weak", feedback: "weak", replyFr: "نقول un kilo de pommes لأن kilo مذكر ونستعمل de.", replyAr: "Un kilo de pommes ?", nextTurnId: "market-close" }
+          { id: "best", fr: "Je voudrais un kilo de pommes.", ar: "أود كيلوغراماً من التفاح.", quality: "great", feedback: "تركيب سليم للكمية والاسم.", replyFr: "Très bien, un kilo.", replyAr: "جيد، كيلوغرام واحد.", nextTurnId: "market-close" },
+          { id: "okay", fr: "Un kilo, s’il vous plaît.", ar: "كيلوغرام واحد من فضلك.", quality: "okay", feedback: "رد مختصر مناسب للسوق.", replyFr: "Très bien, un kilo.", replyAr: "جيد، كيلوغرام واحد.", nextTurnId: "market-close" },
+          { id: "weak", fr: "Je veux une kilo pommes.", ar: "أريد كيلوغرام تفاح.", quality: "weak", feedback: "نقول un kilo de pommes لأن kilo مذكر ونستعمل de.", replyFr: "Très bien, un kilo.", replyAr: "جيد، كيلوغرام واحد.", nextTurnId: "market-close" }
         ],
       },
 {
