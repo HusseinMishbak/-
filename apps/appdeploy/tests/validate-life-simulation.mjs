@@ -180,6 +180,7 @@ assert.ok(mobile.includes("['life-simulation', '🗣️', 'المحاكاة'"), 
 assert.ok(appCss.includes('grid-template-columns: repeat(6, minmax(0, 1fr));'), 'Mobile tab bar must account for six tabs');
 assert.ok(lifeText.includes('completionSaved.current') && lifeText.includes('processedTurns.current.has(turnIndex)'), 'Completion and turn scoring must be protected from duplicate clicks');
 assert.ok(lifeText.includes('turns.find(turn => turn.id === activeTurnId)'), 'The active conversation must be selected by graph node ID');
+assert.ok(lifeText.includes("'مسار التوضيح'") && lifeText.includes("'مسار إعادة الصياغة'") && lifeText.includes("'المسار الأساسي'"), 'The active branch must be identified in the learner UI');
 assert.ok(lifeText.includes('activeScenario.turns.find(turn => turn.id === selected.nextTurnId)'), 'The chosen response must determine the next dialogue node');
 assert.ok(lifeText.includes('turnId: activeTurn.id'), 'The dialogue recap must store the actual node traversed');
 assert.ok(lifeText.includes('nextTurnId: template.nextTurnId'), 'AI-reviewed free-form replies must preserve the branch selected by the learner');
