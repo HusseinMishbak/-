@@ -31,7 +31,7 @@ assert.ok(allJavaScript.includes('مسار إعادة الصياغة'), 'Branche
 assert.ok(!/from\s*['"]@appdeploy\/client['"]/.test(allJavaScript), 'Build must resolve the injected AppDeploy client import through the CI-only adapter');
 
 
-const entryMatch = html.match(/<script[^>]+src="\\.\\/(assets\\/[^"]+\\.js)"/);
+const entryMatch = html.match(/<script[^>]+src="([^"]+js)"/);
 assert.ok(entryMatch, 'Built HTML must expose the application entry script');
 const entryBytes = statSync(join(dist, entryMatch[1])).size;
 // Previous CI build shipped a 1,166 kB entry bundle. This budget checks that
