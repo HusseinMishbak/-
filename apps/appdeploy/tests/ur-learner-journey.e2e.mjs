@@ -183,13 +183,17 @@ try {
   assert.equal(await page.locator('.adaptive-evidence-card').nth(2).locator('strong').innerText(), '67%');
 
   // The progress dashboard is a separate route chunk and is fetched on demand.
-  await page.getByRole('tab', { name: /تقدّمي: نتائجي وإحصائياتي/ }).click();
+  const pathTabs = page.locator('.subtabs button');
+  await pathTabs.first().waitFor();
+  const progressTab = pathTabs.nth(1);
+  assert.match(await progressTab.innerText(), /تقدّمي/);
+  await progressTab.click();
   await page.locator('.progress-page .ur2-stats').waitFor();
   assert.ok(progressDashboardRequests.length > 0, 'Opening the progress tab must request the lazy dashboard chunk');
   console.log('E2E 5/7: progress dashboard loaded on tab entry.');
 
   // Return to My Path before checking the separate vocabulary route chunk.
-  await page.getByRole('tab', { name: /مساري: خطواتي التالية/ }).click();
+  await page.locator('.subtabs button').first().click();
   await page.locator('#adaptive-title').waitFor();
 
   // Section-only vocabulary data must be fetched only after its section is opened.
