@@ -188,7 +188,7 @@ try {
   const progressTab = pathTabs.nth(1);
   assert.match(await progressTab.innerText(), /تقدّمي/);
   await progressTab.click();
-  await page.locator('.progress-page .ur2-stats').waitFor();
+  await page.locator('.ur2-stats').waitFor();
   assert.ok(progressDashboardRequests.length > 0, 'Opening the progress tab must request the lazy dashboard chunk');
   console.log('E2E 5/7: progress dashboard loaded on tab entry.');
 
