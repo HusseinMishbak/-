@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ArrowRight, Check, Headphones, MapPin, RotateCcw, Volume2 } from 'lucide-react';
+import { ArrowRight, Headphones, MapPin, RotateCcw, Volume2 } from 'lucide-react';
 
 export type MemorySceneKey = 'room' | 'kitchen' | 'market';
 
