@@ -1997,4 +1997,1913 @@ export default function App() {
                 {([['arfr','١. عربي ← فرنسي'],['frar','٢. فرنسي ← عربي'],['write','٣. اكتب الاسم الفرنسي']] as const).map(([mode,label])=><button key={mode} className={fruitMode===mode?'button button-primary':'sound-button'} onClick={()=>{setFruitMode(mode);setFruitIndex(0);setFruitChoice(null);setFruitText('');setFruitChecked(false);setFruitScore(0);setFruitDone(false);}}>{label}</button>)}
               </div>
               {fruitDone ? <div className="feedback feedback-detail"><strong>نتيجتك: {fruitScore} / 10</strong><p>{fruitScore>=8?'ممتاز! حفظك لأسماء الفواكه جيد جداً.':'راجع البطاقات الصوتية ثم أعد التمرين لتحسين نتيجتك.'}</p><button className="button button-primary" onClick={()=>{setFruitIndex(0);setFruitChoice(null);setFruitText('');setFruitChecked(false);setFruitScore(0);setFruitDone(false);}}>إعادة الاختبار</button></div> : (() => {
-                const question=Array.from({length:10},(_,i)=>FRUITS[(fruitIndex*3+i*7)%FRUITS.length])[0];
+                const question=Array.from({length:10},(_,i)=>FRUITS[(fruitIndex*3+i*7)%FRUITS.length])[0];                const distractors=[FRUITS[(FRUITS.indexOf(question)+9)%40],FRUITS[(FRUITS.indexOf(question)+17)%40]];
+                const options=[question,...distractors].sort((a,b)=>((FRUITS.indexOf(a)+fruitIndex)%3)-((FRUITS.indexOf(b)+fruitIndex)%3));
+                const answerIndex=options.findIndex(x=>x.fr===question.fr);
+                const correct=fruitMode==='write' ? fruitText.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim().replace(/[’']/g,"'")===question.fr.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim().replace(/[’']/g,"'") : fruitChoice===answerIndex;
+                return <div className="question-card" style={{padding:18}}>
+                  <span className="section-kicker">السؤال {fruitIndex+1} / 10</span>
+                  <h3 dir={fruitMode==='frar'?'ltr':'rtl'} lang={fruitMode==='frar'?'fr':'ar'} style={{fontSize:22,margin:'12px 0 18px'}}>{fruitMode==='arfr'||fruitMode==='write'?question.ar:question.fr}</h3>
+                  {fruitMode==='write'?<input value={fruitText} onChange={e=>setFruitText(e.target.value)} disabled={fruitChecked} placeholder="Écrivez le nom en français…" dir="ltr" style={{padding:12,width:'100%',maxWidth:420,borderRadius:10,border:'1px solid var(--border,#ddd)'}}/>:
+                  <div style={{display:'grid',gap:8}}>{options.map(option=><button key={option.fr} className={'answer-option'+(fruitChoice===options.indexOf(option)?' chosen':'')} disabled={fruitChecked} onClick={()=>setFruitChoice(options.indexOf(option))} style={{padding:12,textAlign:fruitMode==='arfr'?'right':'left',direction:fruitMode==='arfr'?'rtl':'ltr'}}>{fruitMode==='arfr'?option.ar:option.fr}</button>)}</div>}
+                  {fruitChecked&&<div className="feedback feedback-detail" style={{marginTop:14}}><strong>{correct?'إجابة صحيحة ✓':'الإجابة الصحيحة: '+(fruitMode==='frar'?question.ar:question.fr)}</strong><p>{question.fr} = {question.ar} · النطق: {question.pronunciation}</p></div>}
+                  <div style={{marginTop:16}}>{!fruitChecked?<button className="button button-primary" disabled={fruitMode==='write'?!fruitText.trim():fruitChoice===null} onClick={()=>{setFruitChecked(true);if(correct)setFruitScore(s=>s+1);}}>تصحيح الإجابة</button>:<button className="button button-primary" onClick={()=>{if(fruitIndex===9)setFruitDone(true);else{setFruitIndex(i=>i+1);setFruitChoice(null);setFruitText('');setFruitChecked(false);}}}>{fruitIndex===9?'عرض النتيجة':'السؤال التالي'}</button>}</div>
+                </div>;
+              })()}
+            </section>
+          </div>
+        )}
+        {section === 'pronouns' && (() => {
+          const quiz=PRONOUN_QUIZ[pronounQuizIndex];
+          const speakPronoun=(phrase:string)=>{if(!('speechSynthesis' in window)){setNotice('النطق الصوتي غير مدعوم في هذا المتصفح.');return;}const engine=window.speechSynthesis;engine.cancel();const u=new SpeechSynthesisUtterance(phrase);u.lang='fr-FR';u.rate=0.58;const v=availableVoices.find(x=>(x.voiceURI||x.name)===selectedFrenchVoice)||availableVoices.find(x=>/^fr([_-]|$)/i.test(x.lang));if(v)u.voice=v;engine.resume();engine.speak(u);};
+          const restart=()=>{setPronounQuizIndex(0);setPronounChoice(null);setPronounChecked(false);setPronounScore(0);setPronounDone(false);};
+          const groups=PRONOUN_GROUPS.map(g=>({...g,rows:g.rows.filter(row=>row.join(' ').toLowerCase().includes(pronounSearch.toLowerCase()))})).filter(g=>!pronounSearch||g.rows.length);
+          return <div className="page seasonal-page">
+            <div className="page-title"><div><span className="section-kicker">LES PRONOMS ET LES ADJECTIFS DÉMONSTRATIFS · A1–B2</span><h1>الضمائر الفرنسية وصفات الإشارة</h1><p>شرح موسّع لأنواع الضمائر وصفات الإشارة، مع أمثلة مترجمة وقواعد المقارنة ونطق فرنسي بطيء.</p></div><span className="level-chip">درس تفاعلي</span></div>
+            <section className="panel" style={{padding:18,marginBottom:16}}><h2>ما الضمير؟ ولماذا نستخدمه؟</h2><p>الضمير كلمة تحل محل الاسم أو تشير إليه حتى لا نكرر الاسم. مثال: Marie connaît Paul. Marie parle à Paul. ثم: Elle le connaît. Elle lui parle.</p><div className="feedback feedback-detail"><strong>الفكرة الأساسية</strong><p>ضمير الفاعل يقوم بالفعل، وضمير المفعول يتلقى الفعل، وضمير الملكية يدل على صاحب الشيء، والضمير الموصول يربط جملتين.</p></div></section>
+            <section className="panel" style={{padding:18,marginBottom:16}}><h2>الضمائر وصفات الإشارة في اللغة الفرنسية</h2><p>يتضمن هذا المرجع {PRONOUN_GROUPS.length} مجموعات، مع أمثلة إضافية لكل نوع وقسم خاص بصفات الإشارة.</p><div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(min(100%,190px),1fr))',gap:9}}>{PRONOUN_GROUPS.map(g=><div className="question-card" style={{padding:12}} key={g.title}><strong>{g.title}</strong><p className="muted small">{g.intro}</p><span className="level-chip">{g.rows.length} أمثلة</span></div>)}</div></section>
+            <section className="panel" style={{padding:18,marginBottom:16}}><h2>الشرح والأمثلة مع النطق</h2><p>انقر على المثال الفرنسي لسماع نطقه ببطء.</p><div className="searchbox" style={{maxWidth:480,margin:'12px 0'}}><Languages size={17}/><input value={pronounSearch} onChange={e=>setPronounSearch(e.target.value)} placeholder="ابحث عن ضمير أو نوع أو مثال…"/></div>
+            {groups.map(g=><div key={g.title} className="question-card" style={{padding:14,marginBottom:12}}><h3>{g.title}</h3><p>{g.intro}</p><div style={{overflowX:'auto'}}><table className="vocab-table"><thead><tr><th>الضمير / الصيغة</th><th>المعنى والاستعمال</th><th>مثال (اضغط للاستماع)</th><th>الترجمة</th></tr></thead><tbody>{g.rows.map((row,i)=><tr key={i}><td dir="ltr"><strong>{row[0]}</strong></td><td>{row[1]}</td><td><button className="sound-button" dir="ltr" onClick={()=>speakPronoun(row[2])}>{row[2]} 🔊</button></td><td>{row[3]}</td></tr>)}</tbody></table></div></div>)}
+            </section>
+            <section className="panel" style={{padding:18,marginBottom:16}}><h2>قواعد مهمة ومقارنات</h2>
+              <div className="question-card" style={{padding:14,marginBottom:10}}><h3>1. مكان ضمائر المفعول</h3><p>في الأزمنة البسيطة تأتي غالباً قبل الفعل: Je le vois. وفي النفي: Je ne le vois pas. ومع المصدر: Je veux le voir.</p><p dir="ltr">Je ne peux pas lui parler.</p><p>لا أستطيع التحدث إليه.</p></div>
+              <div className="question-card" style={{padding:14,marginBottom:10}}><h3>2. ترتيب ضميرين معاً</h3><p dir="ltr">Je le lui donne.</p><p>أعطيه إياه: le للمفعول المباشر وlui لغير المباشر.</p><p dir="ltr">Je lui en parle.</p><p>أتحدث إليه عن ذلك.</p></div>
+              <div className="question-card" style={{padding:14,marginBottom:10}}><h3>3. الفرق بين COD وCOI</h3><p>Je regarde Paul → Je le regarde. المفعول مباشر. أما Je téléphone à Paul → Je lui téléphone، لأن الفعل يتطلب à.</p></div>
+              <div className="question-card" style={{padding:14}}><h3>4. صفة الملكية وضمير الملكية</h3><p dir="ltr">Mon livre est ici. / Le mien est ici.</p><p>الأولى صفة ملكية تسبق الاسم، والثانية ضمير ملكية يحل محل الاسم.</p></div>
+              <div className="question-card" style={{padding:14,marginTop:10}}><h3>5. ملاحظة حول y وen</h3><p>y يحل غالباً محل à + مكان أو شيء، وen يحل محل de + شيء أو كمية. مثال: J’y vais (أذهب إلى هناك)، J’en veux (أريد بعضاً منه).</p></div><div className="question-card" style={{padding:14,marginTop:10}}><h3>6. الفرق بين صفة الإشارة وضمير الإشارة</h3><p dir="ltr">Ce livre est intéressant. / Celui-ci est intéressant.</p><p>في الجملة الأولى ce صفة إشارة لأنها تسبق الاسم livre. في الثانية celui-ci ضمير إشارة لأنه حلّ محل الاسم، فلا نكرر كلمة livre.</p><p dir="ltr">Cette voiture est rapide. / Celle de Sara est rapide.</p><p>هذه السيارة سريعة. / سيارة سارة سريعة. تذكّر الصيغ: ce (مذكر)، cet (مذكر قبل صوت متحرك أو h صامت)، cette (مؤنث)، ces (جمع).</p></div>
+            </section>
+            <section className="panel" style={{padding:18}}><h2>اختبار شامل للضمائر وصفات الإشارة</h2><p className="muted small">18 سؤالاً متدرجاً مع تصحيح فوري وشرح سبب الإجابة.</p>
+              {pronounDone?<div className="feedback feedback-detail"><h3>النتيجة: {pronounScore} / {PRONOUN_QUIZ.length}</h3><p>{pronounScore>=Math.ceil(PRONOUN_QUIZ.length*0.8)?'ممتاز! لديك فهم قوي للضمائر وصفات الإشارة.':'راجع الأمثلة التي أخطأت فيها ثم أعد الاختبار. احرص على تحقيق 80% على الأقل.'}</p><button className="button button-primary" onClick={restart}>إعادة الاختبار</button></div>:<div className="question-card" style={{padding:16}}><span className="section-kicker">السؤال {pronounQuizIndex+1} من {PRONOUN_QUIZ.length}</span><h3>{quiz.q}</h3><div style={{display:'grid',gap:8}}>{quiz.o.map((o,i)=><button key={o} disabled={pronounChecked} className={'answer-option'+(pronounChoice===i?' chosen':'')} onClick={()=>setPronounChoice(i)} style={{padding:12,textAlign:'left',direction:'ltr'}}>{o}</button>)}</div>{pronounChecked&&<div className="feedback feedback-detail" style={{marginTop:12}}><strong>{pronounChoice===quiz.a?'إجابة صحيحة ✓':'الإجابة الصحيحة: '+quiz.o[quiz.a]}</strong><p>{quiz.e}</p></div>}<div style={{marginTop:14}}>{!pronounChecked?<button className="button button-primary" disabled={pronounChoice===null} onClick={()=>{setPronounChecked(true);if(pronounChoice===quiz.a)setPronounScore(s=>s+1);}}>تصحيح الإجابة</button>:<button className="button button-primary" onClick={()=>{if(pronounQuizIndex===PRONOUN_QUIZ.length-1)setPronounDone(true);else{setPronounQuizIndex(i=>i+1);setPronounChoice(null);setPronounChecked(false);}}}>{pronounQuizIndex===PRONOUN_QUIZ.length-1?'عرض النتيجة':'السؤال التالي'}</button>}</div></div>}
+            </section>
+          </div>;
+        })()}
+        {section === 'cest-il-est' && (() => {
+          const question = CEST_IL_EST_QUIZ[cestQuizIndex];
+          const speakCest = (phrase: string) => {
+            if (!('speechSynthesis' in window) || !('SpeechSynthesisUtterance' in window)) {
+              setNotice('النطق الصوتي غير مدعوم في هذا المتصفح. جرّب Chrome أو Safari محدّثاً.');
+              return;
+            }
+            window.speechSynthesis.cancel();
+            const utterance = new SpeechSynthesisUtterance(phrase);
+            utterance.lang = 'fr-FR';
+            utterance.rate = 0.62;
+            const voice = availableVoices.find(item => (item.voiceURI || item.name) === selectedFrenchVoice)
+              || availableVoices.find(item => /^fr([_-]|$)/i.test(item.lang));
+            if (voice) utterance.voice = voice;
+            window.speechSynthesis.speak(utterance);
+          };
+          const restartCest = () => {
+            setCestQuizIndex(0);
+            setCestChoice(null);
+            setCestChecked(false);
+            setCestScore(0);
+            setCestDone(false);
+          };
+          return <div className="page seasonal-page">
+            <div className="page-title">
+              <div>
+                <span className="section-kicker">C’EST OU IL / ELLE EST ? · A1</span>
+                <h1>الفرق بين C’est و Il est / Elle est</h1>
+                <p>درس مبسّط لتعرف متى تقدّم شخصاً أو شيئاً، ومتى تصفه بصفة أو تذكر مهنته، مع أمثلة عربية ونطق بطيء وتمرين شامل.</p>
+              </div>
+              <span className="level-chip">قواعد A1</span>
+            </div>
+
+            <section className="panel" style={{padding:18,marginBottom:16}}>
+              <h2>الفكرة الأساسية في دقيقة واحدة</h2>
+              <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(min(100%,260px),1fr))',gap:12}}>
+                <article className="question-card" style={{padding:16}}>
+                  <span className="section-kicker">C’EST</span>
+                  <h3>للتعريف والتقديم</h3>
+                  <p>نستخدمها عندما نجيب عن: من هذا؟ ما هذا؟ أو عندما نقدّم شخصاً أو شيئاً.</p>
+                  <button className="sound-button" dir="ltr" onClick={()=>speakCest('C’est Julie.')}>C’est Julie. 🔊</button>
+                  <p>هذه جولي.</p>
+                  <button className="sound-button" dir="ltr" onClick={()=>speakCest('C’est une ville agréable.')}>C’est une ville agréable. 🔊</button>
+                  <p>إنها مدينة لطيفة.</p>
+                </article>
+                <article className="question-card" style={{padding:16}}>
+                  <span className="section-kicker">IL EST / ELLE EST</span>
+                  <h3>للوصف وذكر المهنة</h3>
+                  <p>نستخدمها عندما نصف شخصاً أو شيئاً معروفاً، أو نذكر المهنة مباشرة من دون un أو une.</p>
+                  <button className="sound-button" dir="ltr" onClick={()=>speakCest('Elle est sympathique.')}>Elle est sympathique. 🔊</button>
+                  <p>هي لطيفة.</p>
+                  <button className="sound-button" dir="ltr" onClick={()=>speakCest('Il est professeur.')}>Il est professeur. 🔊</button>
+                  <p>هو أستاذ.</p>
+                </article>
+              </div>
+              <div className="feedback feedback-detail" style={{marginTop:12}}>
+                <strong>احفظ هذه القاعدة السريعة</strong>
+                <p>اسم أو أداة + اسم أو ضمير منفصل؟ غالباً <b>C’est</b>.</p>
+                <p>صفة أو مهنة بعد ضمير il/elle؟ غالباً <b>Il est / Elle est</b>.</p>
+              </div>
+            </section>
+
+            {CEST_IL_EST_RULES.map(group=><section className="panel" key={group.id} style={{padding:18,marginBottom:16}}>
+              <h2>{group.title}</h2>
+              <p>{group.summary}</p>
+              {group.patterns.map((item,index)=><article className="question-card" key={index} style={{padding:14,marginTop:10}}>
+                <h3>{item.pattern}</h3>
+                <button className="sound-button" dir="ltr" onClick={()=>speakCest(item.example)}>{item.example} 🔊</button>
+                <p>{item.translation}</p>
+                {item.note && <p className="muted small">{item.note}</p>}
+              </article>)}
+              <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(min(100%,240px),1fr))',gap:8,marginTop:10}}>
+                {group.examples.map((example,index)=><div className="feedback feedback-detail" key={index}>
+                  <button className="sound-button" dir="ltr" onClick={()=>speakCest(example[0])}>{example[0]} 🔊</button>
+                  <p>{example[1]}</p>
+                </div>)}
+              </div>
+            </section>)}
+
+            <section className="panel" style={{padding:18,marginBottom:16}}>
+              <h2>ضمائر التوكيد بعد C’est</h2>
+              <p>بعد C’est نستخدم الضمير المنفصل، وليس ضمير الفاعل المعتاد.</p>
+              <div style={{overflowX:'auto'}}>
+                <table className="vocab-table">
+                  <thead><tr><th>الضمير</th><th>المعنى</th><th>مثال</th></tr></thead>
+                  <tbody>{CEST_IL_EST_TONIC_PRONOUNS.map((row,index)=><tr key={index}>
+                    <td dir="ltr">{row[0]}</td><td>{row[1]}</td>
+                    <td dir="ltr"><button className="sound-button" onClick={()=>speakCest(row[2])}>{row[2]} 🔊</button></td>
+                  </tr>)}</tbody>
+                </table>
+              </div>
+            </section>
+
+            <section className="panel" style={{padding:18,marginBottom:16}}>
+              <h2>قارن بين الجملتين</h2>
+              {CEST_IL_EST_COMPARISONS.map((item,index)=><article className="question-card" key={index} style={{padding:14,marginTop:10}}>
+                <h3>{item.title}</h3>
+                <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(min(100%,230px),1fr))',gap:8}}>
+                  <div className="feedback feedback-detail">
+                    <strong>التعريف</strong>
+                    <button className="sound-button" dir="ltr" onClick={()=>speakCest(item.identification[0])}>{item.identification[0]} 🔊</button>
+                    <p>{item.identification[1]}</p>
+                  </div>
+                  <div className="feedback feedback-detail">
+                    <strong>الوصف</strong>
+                    <button className="sound-button" dir="ltr" onClick={()=>speakCest(item.description[0])}>{item.description[0]} 🔊</button>
+                    <p>{item.description[1]}</p>
+                  </div>
+                </div>
+                <p className="muted small">{item.explanation}</p>
+              </article>)}
+            </section>
+
+            <section className="panel" style={{padding:18,marginBottom:16}}>
+              <h2>أسئلة تساعدك على الاختيار</h2>
+              <div className="question-card" style={{padding:14}}>
+                <p><b>Qui est-ce ?</b> — من هذا؟</p>
+                <p dir="ltr">C’est Nadia. — هذه ناديا.</p>
+                <p><b>Qu’est-ce que c’est ?</b> — ما هذا؟</p>
+                <p dir="ltr">C’est un stylo. — هذا قلم.</p>
+                <p><b>Il est comment ? / Elle est comment ?</b> — كيف هو؟ / كيف هي؟</p>
+                <p dir="ltr">Elle est gentille. — هي لطيفة.</p>
+                <p><b>Quelle est sa profession ?</b> — ما مهنته؟</p>
+                <p dir="ltr">Il est médecin. — هو طبيب.</p>
+              </div>
+            </section>
+
+            <section className="panel" style={{padding:18}}>
+              <h2>اختبار تطبيقي · 18 سؤالاً</h2>
+              <p className="muted small">اختر الإجابة، ثم اضغط «تصحيح الإجابة» لتظهر الإجابة الصحيحة وسببها. النطق الفرنسي بطيء لتسهيل المتابعة.</p>
+              {cestDone
+                ? <div className="feedback feedback-detail">
+                    <h3>نتيجتك: {cestScore} / {CEST_IL_EST_QUIZ.length}</h3>
+                    <p>{cestScore >= Math.ceil(CEST_IL_EST_QUIZ.length * 0.8) ? 'ممتاز! أصبحت تميز بين التعريف والوصف.' : 'راجع الفرق بين C’est و Il/Elle est، ثم أعد الاختبار حتى تتقن القاعدة.'}</p>
+                    <button className="button button-primary" onClick={restartCest}>إعادة الاختبار</button>
+                  </div>
+                : <div className="question-card" style={{padding:16}}>
+                    <span className="section-kicker">السؤال {cestQuizIndex+1} من {CEST_IL_EST_QUIZ.length}</span>
+                    <h3>{question.q}</h3>
+                    <div style={{display:'grid',gap:8}}>
+                      {question.o.map((option,index)=><button key={index} disabled={cestChecked} className={'answer-option'+(cestChoice===index?' chosen':'')} onClick={()=>setCestChoice(index)} style={{padding:12,textAlign:'left',direction:'ltr'}}>{option}</button>)}
+                    </div>
+                    {cestChecked && <div className="feedback feedback-detail" style={{marginTop:12}}>
+                      <strong>{cestChoice===question.a?'إجابة صحيحة ✓':'الإجابة الصحيحة: '+question.o[question.a]}</strong>
+                      <p>{question.e}</p>
+                    </div>}
+                    <div style={{marginTop:14}}>
+                      {!cestChecked
+                        ? <button className="button button-primary" disabled={cestChoice===null} onClick={()=>{setCestChecked(true);if(cestChoice===question.a)setCestScore(score=>score+1);}}>تصحيح الإجابة</button>
+                        : <button className="button button-primary" onClick={()=>{if(cestQuizIndex===CEST_IL_EST_QUIZ.length-1)setCestDone(true);else{setCestQuizIndex(index=>index+1);setCestChoice(null);setCestChecked(false);}}}>{cestQuizIndex===CEST_IL_EST_QUIZ.length-1?'عرض النتيجة':'السؤال التالي'}</button>}
+                    </div>
+                  </div>}
+            </section>
+          </div>;
+        })()}
+        {section === 'places' && (() => {
+          const question = PLACE_QUIZ[placeQuizIndex];
+          const speakPlace = (phrase: string) => {
+            if (!('speechSynthesis' in window) || !('SpeechSynthesisUtterance' in window)) {
+              setNotice('النطق الصوتي غير مدعوم في هذا المتصفح. جرّب Chrome أو Safari محدّثاً.');
+              return;
+            }
+            window.speechSynthesis.cancel();
+            const utterance = new SpeechSynthesisUtterance(phrase);
+            utterance.lang = 'fr-FR';
+            utterance.rate = 0.62;
+            const voice = availableVoices.find(item => (item.voiceURI || item.name) === selectedFrenchVoice)
+              || availableVoices.find(item => /^fr([_-]|$)/i.test(item.lang));
+            if (voice) utterance.voice = voice;
+            window.speechSynthesis.speak(utterance);
+          };
+          const restartPlace = () => {
+            setPlaceQuizIndex(0);
+            setPlaceChoice(null);
+            setPlaceChecked(false);
+            setPlaceScore(0);
+            setPlaceDone(false);
+          };
+          return <div className="page seasonal-page">
+            <div className="page-title">
+              <div>
+                <span className="section-kicker">LES PRÉPOSITIONS DE LIEU · A1</span>
+                <h1>حروف الجر المكانية وأدوات التعريف المركّبة</h1>
+                <p>تعلم وصف مكان الأشخاص والأشياء، والسؤال عن المواقع، واستعمال au وaux وà la وà l’، مع أمثلة مترجمة ونطق واختبار تفاعلي.</p>
+              </div>
+              <span className="level-chip">درس قواعد A1</span>
+            </div>
+
+            <section className="panel" style={{padding:18,marginBottom:16}}>
+              <h2>أولاً: السؤال عن المكان</h2>
+              <p>نستعمل <strong dir="ltr">Où ?</strong> بمعنى «أين؟» للسؤال عن موقع شخص أو شيء. ويمكن أن نستخدم <strong dir="ltr">être</strong> أو <strong dir="ltr">se trouver</strong> في الإجابة.</p>
+              <div className="feedback feedback-detail">
+                <button className="sound-button" dir="ltr" onClick={()=>speakPlace('Où se trouve le personnage ?')}>Où se trouve le personnage ? 🔊</button>
+                <p>أين توجد الشخصية؟</p>
+                <button className="sound-button" dir="ltr" onClick={()=>speakPlace('Il est dans le carton.')}>Il est dans le carton. 🔊</button>
+                <p>إنه داخل الصندوق.</p>
+              </div>
+              <p className="muted small">النمط الأساسي: الشخص أو الشيء + être + حرف الجر + المكان.</p>
+            </section>
+
+            <section className="panel" style={{padding:18,marginBottom:16}}>
+              <h2>ثانياً: أهم حروف الجر المكانية</h2>
+              <p>استمع إلى كل تعبير، اقرأ المثال، ثم حاول تكوين جملة عن الأشياء الموجودة حولك.</p>              <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(min(100%,270px),1fr))',gap:10}}>
+                {PLACE_PREPOSITIONS.map(item=><article className="question-card" key={item.word} style={{padding:14}}>
+                  <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',gap:8}}>
+                    <h3 dir="ltr" style={{margin:0}}>{item.word}</h3>
+                    <button className="sound-button" onClick={()=>speakPlace(item.word)} aria-label={'استمع إلى '+item.word}>🔊</button>
+                  </div>
+                  <strong>{item.meaning}</strong>
+                  <p className="muted small">{item.rule}</p>
+                  {item.examples.map((example,index)=><div key={index} style={{borderTop:'1px solid var(--border,#e5e7eb)',paddingTop:8,marginTop:8}}>
+                    <button className="sound-button" dir="ltr" onClick={()=>speakPlace(example.fr)}>{example.fr} 🔊</button>
+                    <p>{example.ar}</p>
+                  </div>)}
+                </article>)}
+              </div>
+            </section>
+
+            <section className="panel" style={{padding:18,marginBottom:16}}>
+              <h2>ثالثاً: أدوات التعريف المركّبة · Les articles contractés</h2>
+              {PLACE_CONTRACTED_ARTICLES.map(group=><article className="question-card" key={group.title} style={{padding:14,marginTop:12}}>
+                <h3>{group.title}</h3>
+                <p>{group.explanation}</p>
+                <div style={{overflowX:'auto'}}>
+                  <table className="vocab-table">
+                    <thead><tr><th>التركيب</th><th>الصيغة الناتجة</th><th>المثال الفرنسي</th><th>المعنى</th></tr></thead>
+                    <tbody>{group.rows.map((row,index)=><tr key={index}>
+                      <td dir="ltr">{row[0]}</td><td dir="ltr"><strong>{row[1]}</strong></td>
+                      <td dir="ltr"><button className="sound-button" onClick={()=>speakPlace(row[2])}>{row[2]} 🔊</button></td><td>{row[3]}</td>
+                    </tr>)}</tbody>
+                  </table>
+                </div>
+              </article>)}
+              <div className="feedback feedback-detail" style={{marginTop:12}}>
+                <strong>تذكّر الفرق بين القاعدتين</strong>
+                <p dir="ltr">Je mange du pain. = آكل بعض الخبز. (أداة تجزئة)</p>
+                <p dir="ltr">Le livre du professeur. = كتاب الأستاذ. (de + le)</p>
+                <p>شكل du متشابه، لكن وظيفته تتحدد من معنى الجملة.</p>
+              </div>
+            </section>
+
+            <section className="panel" style={{padding:18,marginBottom:16}}>
+              <h2>رابعاً: استعمال à مع المدن والدول</h2>
+              {PLACE_USAGE_NOTES.map(note=><article className="question-card" key={note.title} style={{padding:14,marginTop:10}}>
+                <h3>{note.title}</h3><p>{note.explanation}</p>
+                {note.examples.map((example,index)=><div key={index} style={{marginTop:8}}>
+                  <button className="sound-button" dir="ltr" onClick={()=>speakPlace(example[0])}>{example[0]} 🔊</button><p>{example[1]}</p>
+                </div>)}
+              </article>)}
+            </section>
+
+            <section className="panel" style={{padding:18,marginBottom:16}}>
+              <h2>خامساً: حل تمرين الكتاب</h2>
+              <p className="muted small">أكمل الفراغ أولاً، ثم افتح الحل لتعرف القاعدة.</p>
+              {PLACE_TEXTBOOK_EXERCISE.map((item,index)=><details key={index} className="question-card" style={{padding:14,marginTop:10}}>
+                <summary><strong>تمرين {index+1}</strong> <span dir="ltr">{item.prompt}</span></summary>
+                <div className="feedback feedback-detail" style={{marginTop:10}}>
+                  <strong>الإجابة: {item.answer}</strong><p>{item.explanation}</p>
+                </div>
+              </details>)}
+            </section>
+
+            <section className="panel" style={{padding:18}}>
+              <h2>سادساً: اختبار تفاعلي شامل</h2>
+              <p className="muted small">{PLACE_QUIZ.length} سؤالاً عن حروف المكان والأدوات المركّبة وأسماء المدن والدول. اختر إجابتك ثم صحّحها لتظهر لك الإجابة والسبب.</p>
+              {placeDone
+                ? <div className="feedback feedback-detail">
+                    <h3>نتيجتك: {placeScore} / {PLACE_QUIZ.length}</h3>
+                    <p>{placeScore >= Math.ceil(PLACE_QUIZ.length * 0.8) ? 'ممتاز! أتقنت معظم قواعد الدرس.' : 'راجع الأمثلة والجدول، وخصوصاً الفرق بين au وaux وà la وà l’، ثم أعد الاختبار.'}</p>
+                    <button className="button button-primary" onClick={restartPlace}>إعادة الاختبار</button>
+                  </div>
+                : <div className="question-card" style={{padding:16}}>
+                    <span className="section-kicker">السؤال {placeQuizIndex+1} من {PLACE_QUIZ.length}</span>
+                    <h3>{question.q}</h3>
+                    <div style={{display:'grid',gap:8}}>
+                      {question.o.map((option,index)=><button key={index} disabled={placeChecked} className={'answer-option'+(placeChoice===index?' chosen':'')} onClick={()=>setPlaceChoice(index)} style={{padding:12,textAlign:'right'}}>{option}</button>)}
+                    </div>
+                    {placeChecked && <div className="feedback feedback-detail" style={{marginTop:12}}>
+                      <strong>{placeChoice===question.a?'إجابة صحيحة ✓':'الإجابة الصحيحة: '+question.o[question.a]}</strong>
+                      <p>{question.e}</p>
+                    </div>}
+                    <div style={{marginTop:14}}>
+                      {!placeChecked
+                        ? <button className="button button-primary" disabled={placeChoice===null} onClick={()=>{setPlaceChecked(true);if(placeChoice===question.a)setPlaceScore(score=>score+1);}}>تصحيح الإجابة</button>
+                        : <button className="button button-primary" onClick={()=>{if(placeQuizIndex===PLACE_QUIZ.length-1)setPlaceDone(true);else{setPlaceQuizIndex(index=>index+1);setPlaceChoice(null);setPlaceChecked(false);}}}>{placeQuizIndex===PLACE_QUIZ.length-1?'عرض النتيجة':'السؤال التالي'}</button>}
+                    </div>
+                  </div>}
+            </section>
+          </div>;
+        })()}
+        {section === 'partitives' && (() => {
+          const question = PARTITIVE_QUIZ[partitiveIndex];
+          const speakPartitive = (phrase: string) => {
+            if (!('speechSynthesis' in window)) { setNotice('النطق الصوتي غير مدعوم في هذا المتصفح.'); return; }
+            window.speechSynthesis.cancel();
+            const utterance = new SpeechSynthesisUtterance(phrase); utterance.lang = 'fr-FR'; utterance.rate = 0.62;
+            const voice = availableVoices.find(item => (item.voiceURI || item.name) === selectedFrenchVoice) || availableVoices.find(item => /^fr([_-]|$)/i.test(item.lang));
+            if (voice) utterance.voice = voice;
+            window.speechSynthesis.speak(utterance);
+          };
+          const restart = () => { setPartitiveIndex(0); setPartitiveChoice(null); setPartitiveChecked(false); setPartitiveScore(0); setPartitiveDone(false); };
+          return <div className="page seasonal-page">
+            <div className="page-title"><div><span className="section-kicker">LES ARTICLES PARTITIFS · A1</span><h1>أدوات التجزئة في اللغة الفرنسية</h1><p>شرح عربي مفصل لاستعمال du وde la وde l’ وdes، مع النفي والكمية والتفضيل، وأمثلة يومية وتمرين تفاعلي.</p></div><span className="level-chip">درس قواعد A1</span></div>
+            <section className="panel" style={{padding:18,marginBottom:16}}><h2>ما أدوات التجزئة؟</h2><p>نستعمل أداة التجزئة عندما نتحدث عن كمية غير محددة من طعام أو شراب أو مادة. في العربية قد نقول «بعض» أو لا نترجم الأداة حرفياً.</p><div className="feedback feedback-detail"><strong>مثال أساسي</strong><p dir="ltr">Je mange du pain. = آكل بعض الخبز.</p><p>لا نتحدث عن رغيف محدد أو عدد محدد؛ بل عن كمية من الخبز.</p></div></section>
+            <section className="panel" style={{padding:18,marginBottom:16}}><h2>الصيغ الأربع الأساسية</h2>{PARTITIVE_FORMS.map(form=><article className="question-card" key={form.form} style={{padding:14,marginTop:12}}><h3 dir="ltr">{form.form}</h3><p>{form.meaning}</p><p>{form.rule}</p><div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(min(100%,220px),1fr))',gap:8}}>{form.examples.map((example,index)=><div className="feedback feedback-detail" key={index}><button className="sound-button" dir="ltr" onClick={()=>speakPartitive(example[0])}>{example[0]} 🔊</button><p>{example[1]}</p></div>)}</div></article>)}</section>
+            <section className="panel" style={{padding:18,marginBottom:16}}><h2>قواعد الاستعمال والحالات الخاصة</h2>{PARTITIVE_RULES.map(rule=><article className="question-card" key={rule.title} style={{padding:14,marginTop:10}}><h3>{rule.title}</h3><p>{rule.rule}</p>{rule.examples.map((example,index)=><div key={index} style={{marginTop:7}}><button className="sound-button" dir="ltr" onClick={()=>speakPartitive(example[0])}>{example[0]} 🔊</button><p>{example[1]}</p></div>)}</article>)}</section>
+            <section className="panel" style={{padding:18,marginBottom:16}}><h2>جدول سريع للمراجعة</h2><div style={{overflowX:'auto'}}><table className="vocab-table"><thead><tr><th>الصيغة</th><th>متى نستخدمها؟</th><th>المثال</th></tr></thead><tbody><tr><td dir="ltr">du</td><td>مذكر مفرد</td><td dir="ltr">du pain</td></tr><tr><td dir="ltr">de la</td><td>مؤنث مفرد</td><td dir="ltr">de la soupe</td></tr><tr><td dir="ltr">de l’</td><td>قبل صوت متحرك أو h صامت</td><td dir="ltr">de l’eau</td></tr><tr><td dir="ltr">des</td><td>جمع</td><td dir="ltr">des pommes</td></tr><tr><td dir="ltr">de / d’</td><td>في النفي وبعد تعبير كمية</td><td dir="ltr">pas de lait / beaucoup d’eau</td></tr></tbody></table></div></section>
+            <section className="panel" style={{padding:18}}><h2>اختبار أدوات التجزئة</h2><p className="muted small">20 سؤالاً مع التصحيح الفوري وشرح سبب الإجابة.</p>{partitiveDone?<div className="feedback feedback-detail"><h3>نتيجتك: {partitiveScore} / {PARTITIVE_QUIZ.length}</h3><p>{partitiveScore>=16?'أحسنت! فهمت القواعد الأساسية لأدوات التجزئة.':'راجع جدول du / de la / de l’ / des وقواعد النفي والكمية ثم أعد الاختبار.'}</p><button className="button button-primary" onClick={restart}>إعادة الاختبار</button></div>:<div className="question-card" style={{padding:16}}><span className="section-kicker">السؤال {partitiveIndex+1} من {PARTITIVE_QUIZ.length}</span><h3>{question.q}</h3><div style={{display:'grid',gap:8}}>{question.o.map((option,index)=><button key={index} disabled={partitiveChecked} className={'answer-option'+(partitiveChoice===index?' chosen':'')} onClick={()=>setPartitiveChoice(index)} style={{padding:12,textAlign:'right'}}>{option}</button>)}</div>{partitiveChecked&&<div className="feedback feedback-detail" style={{marginTop:12}}><strong>{partitiveChoice===question.a?'إجابة صحيحة ✓':'الإجابة الصحيحة: '+question.o[question.a]}</strong><p>{question.e}</p></div>}<div style={{marginTop:14}}>{!partitiveChecked?<button className="button button-primary" disabled={partitiveChoice===null} onClick={()=>{setPartitiveChecked(true);if(partitiveChoice===question.a)setPartitiveScore(s=>s+1);}}>تصحيح الإجابة</button>:<button className="button button-primary" onClick={()=>{if(partitiveIndex===PARTITIVE_QUIZ.length-1)setPartitiveDone(true);else{setPartitiveIndex(i=>i+1);setPartitiveChoice(null);setPartitiveChecked(false);}}}>{partitiveIndex===PARTITIVE_QUIZ.length-1?'عرض النتيجة':'السؤال التالي'}</button>}</div></div>}</section>
+          </div>;
+        })()}
+        {section === 'verbs' && (() => {
+          const question = VERB_QUIZ[verbQuizIndex];
+          const speakVerb = (phrase: string) => {
+            if (!('speechSynthesis' in window)) { setNotice('النطق الصوتي غير مدعوم في هذا المتصفح.'); return; }
+            window.speechSynthesis.cancel();
+            const utterance = new SpeechSynthesisUtterance(phrase); utterance.lang = 'fr-FR'; utterance.rate = 0.62;
+            const voice = availableVoices.find(item => (item.voiceURI || item.name) === selectedFrenchVoice) || availableVoices.find(item => /^fr([_-]|$)/i.test(item.lang));
+            if (voice) utterance.voice = voice;
+            window.speechSynthesis.speak(utterance);
+          };
+          const restartVerb = () => { setVerbQuizIndex(0); setVerbQuizChoice(null); setVerbQuizChecked(false); setVerbQuizScore(0); setVerbQuizDone(false); };
+          return <div className="page seasonal-page">
+            <div className="page-title"><div><span className="section-kicker">LES VERBES · A1.1–A2</span><h1>تصريف الأفعال الفرنسية بالتفصيل</h1><p>شرح المصدر ومجموعات الأفعال والنهايات والأفعال غير المنتظمة، مع جداول وأمثلة مترجمة ونطق واختبار.</p></div><span className="level-chip">مرجع قواعد</span></div>
+            <section className="panel" style={{padding:18,marginBottom:16}}><h2>ما معنى التصريف؟</h2>{VERB_INTRO.map(item=><article className="question-card" key={item.title} style={{padding:14,marginTop:10}}><h3>{item.title}</h3><p>{item.explanation}</p><strong dir="ltr">{item.example}</strong></article>)}</section>
+            <section className="panel" style={{padding:18,marginBottom:16}}><h2>تصريف الأفعال في المضارع · Présent</h2>{VERB_TABLES.map(table=><article className="question-card" key={table.id} style={{padding:14,marginTop:12}}><h3>{table.title}</h3><p>{table.rule}</p><div style={{overflowX:'auto'}}><table className="vocab-table"><thead><tr><th>الفاعل</th><th>التصريف</th><th>المعنى</th></tr></thead><tbody>{table.rows.map((row,index)=><tr key={index}><td dir="ltr">{row[0]}</td><td dir="ltr"><button className="sound-button" onClick={()=>speakVerb(row[0]+' '+row[1])}>{row[1]} 🔊</button></td><td>{row[2]}</td></tr>)}</tbody></table></div><div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(min(100%,230px),1fr))',gap:8,marginTop:10}}>{table.examples.map((example,index)=><div className="feedback feedback-detail" key={index}><button className="sound-button" dir="ltr" onClick={()=>speakVerb(example[0])}>{example[0]} 🔊</button><p>{example[1]}</p></div>)}</div></article>)}</section>
+            <section className="panel" style={{padding:18,marginBottom:16}}><h2>قواعد إضافية</h2>{VERB_RULES.map(rule=><article className="question-card" key={rule.title} style={{padding:14,marginTop:10}}><h3>{rule.title}</h3><p>{rule.explanation}</p>{rule.examples.map((example,index)=><div key={index} style={{marginTop:7}}><button className="sound-button" dir="ltr" onClick={()=>speakVerb(example[0])}>{example[0]} 🔊</button><p>{example[1]}</p></div>)}</article>)}</section>
+            <section className="panel" style={{padding:18}}><h2>اختبار تصريف الأفعال</h2><p className="muted small">20 سؤالاً مع تصحيح فوري.</p>{verbQuizDone?<div className="feedback feedback-detail"><h3>نتيجتك: {verbQuizScore} / {VERB_QUIZ.length}</h3><button className="button button-primary" onClick={restartVerb}>إعادة الاختبار</button></div>:<div className="question-card" style={{padding:16}}><span className="section-kicker">السؤال {verbQuizIndex+1} من {VERB_QUIZ.length}</span><h3>{question.q}</h3><div style={{display:'grid',gap:8}}>{question.o.map((option,index)=><button key={index} disabled={verbQuizChecked} className={'answer-option'+(verbQuizChoice===index?' chosen':'')} onClick={()=>setVerbQuizChoice(index)}>{option}</button>)}</div>{verbQuizChecked&&<div className="feedback feedback-detail"><strong>{verbQuizChoice===question.a?'إجابة صحيحة ✓':'الإجابة الصحيحة: '+question.o[question.a]}</strong><p>{question.e}</p></div>}{!verbQuizChecked?<button className="button button-primary" disabled={verbQuizChoice===null} onClick={()=>{setVerbQuizChecked(true);if(verbQuizChoice===question.a)setVerbQuizScore(n=>n+1);}}>تصحيح الإجابة</button>:<button className="button button-primary" onClick={()=>{if(verbQuizIndex===VERB_QUIZ.length-1)setVerbQuizDone(true);else{setVerbQuizIndex(n=>n+1);setVerbQuizChoice(null);setVerbQuizChecked(false);}}}>{verbQuizIndex===VERB_QUIZ.length-1?'عرض النتيجة':'السؤال التالي'}</button>}</div>}</section>
+          </div>;
+        })()}
+        {section === 'a11-exams' && (() => {
+          const exam = { ...A1_EXAM_MODELS[a11ModelIndex], questions: a11QuestionSet.length ? a11QuestionSet : A1_EXAM_MODELS[a11ModelIndex].questions };
+          const answeredCount = Object.keys(a11Answers).length;
+          const score = exam.questions.filter((question, index) => a11Answers[index] === question.answer).length;
+          const percentage = Math.round((score / exam.questions.length) * 100);
+          const speakA11 = (phrase: string) => {
+            if (!('speechSynthesis' in window)) {
+              setNotice('النطق الصوتي غير مدعوم في هذا المتصفح.');
+              return;
+            }
+            const engine = window.speechSynthesis;
+            engine.cancel();
+            const utterance = new SpeechSynthesisUtterance(phrase);
+            utterance.lang = 'fr-FR';
+            utterance.rate = 0.72;
+            const voice = availableVoices.find(item => (item.voiceURI || item.name) === selectedFrenchVoice)
+              || availableVoices.find(item => /^fr([_-]|$)/i.test(item.lang));
+            if (voice) utterance.voice = voice;
+            engine.resume();
+            engine.speak(utterance);
+          };
+          const startModel = (index: number) => {
+            setA11ModelIndex(index);
+            const pool = A1_EXAM_MODELS.flatMap(item => item.questions).filter((question, index, all) => all.findIndex(item => item.q === question.q) === index);
+            for (let i = pool.length - 1; i > 0; i--) {
+              const j = Math.floor(Math.random() * (i + 1));
+              [pool[i], pool[j]] = [pool[j], pool[i]];
+            }
+            setA11QuestionSet(pool.slice(0, 50));
+            setA11Started(true);
+            setA11Answers({});
+            setA11Submitted(false);
+            setA11TimeLeft(60 * 60);
+            setA11Production({ writing: '', speaking: '' });
+          };
+          const domains = Array.from(new Set(exam.questions.map(question => question.domain)));
+          return <div className="page seasonal-page">
+            <div className="page-title">
+              <div>
+                <span className="section-kicker">RÉVISION ET EXAMENS · A1.1</span>
+                <h1>حزمة اختبارات ومراجعة المستوى A1.1</h1>
+                <p>عشرة نماذج تدريبية مستقلة، 50 سؤالاً في كل محاولة، استماع وفهم قرائي، مع مهام الكتابة والتحدث والتصحيح التفسيري.</p>
+              </div>
+              <span className="level-chip">10 نماذج · 50 سؤالاً لكل محاولة</span>
+            </div>
+            <section className="panel" style={{ padding: 18, marginBottom: 16 }}>
+              <h2>خطة المراجعة الذكية · 7 أيام</h2>
+              <p className="muted small">خصص 60–90 دقيقة يومياً. علّم كل يوم بعد إنجاز مهامه؛ يحفظ النظام إنجازك ضمن تقدم حسابك ويحدّث نسبة الخطة تلقائياً.</p>
+              <div className="track-progress" style={{margin:'12px 0 8px'}}><i style={{width:(Array.from({length:7},(_,i)=>progress['a1-review-day-'+(i+1)]===1).filter(Boolean).length/7*100)+'%'}} /></div>
+              <p className="small muted">إنجاز الخطة: {Array.from({length:7},(_,i)=>progress['a1-review-day-'+(i+1)]===1).filter(Boolean).length} من 7 أيام</p>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(min(100%,220px),1fr))', gap: 10 }}>
+                {[
+                  ['اليوم 1 · التعارف والأساسيات', 'التحيات، الأبجدية والأصوات، الاسم والعمر والجنسية والبلد واللغات. تدرب على تقديم نفسك في 6 جمل.'],
+                  ['اليوم 2 · الأسماء والأدوات', 'المذكر والمؤنث، المفرد والجمع، le/la/l’/les وun/une/des، وأدوات التجزئة du/de la/de l’/des.'],
+                  ['اليوم 3 · الضمائر والصفات', 'ضمائر الفاعل والضمائر المنفصلة، صفات الملكية والإشارة، توافق الصفة مع الاسم.'],
+                  ['اليوم 4 · الأفعال والنفي', 'être وavoir وaller وfaire وaimer وأفعال -ER والأفعال الانعكاسية وon، مع ne…pas.'],
+                  ['اليوم 5 · الأسئلة والمكان', 'Où وQuel/Quelle، Il y a، حروف الجر، à + le = au، de + le = du، ووصف الطريق.'],
+                  ['اليوم 6 · الحياة اليومية', 'الأرقام والوقت والتاريخ والأيام والشهور والفصول والألوان والأسرة والطعام والفاكهة والتسوق والنقل.'],
+                  ['اليوم 7 · محاكاة الامتحان', 'استماع وفهم نصوص قصيرة، قراءة إعلان أو رسالة، كتابة بريد قصير، تقديم شفهي، ثم حل نموذج كامل.']
+                ].map((day, index) => (
+                  <article className="question-card" key={day[0]} style={{ padding: 13, margin: 0 }}>
+                    <strong>{day[0]}</strong>
+                    <p className="muted small" style={{ lineHeight: 1.8 }}>{day[1]}</p>
+                    <label style={{display:'flex',alignItems:'center',gap:8,fontWeight:700,cursor:'pointer'}}><input type="checkbox" checked={progress['a1-review-day-'+(index+1)]===1} onChange={event=>setProgress(previous=>({...previous,['a1-review-day-'+(index+1)]:event.target.checked?1:0}))}/> {progress['a1-review-day-'+(index+1)]===1?'تم إنجاز هذا اليوم':'علّم اليوم كمكتمل'}</label>
+                  </article>
+                ))}
+              </div>
+            </section>
+            <section className="panel" style={{ padding: 18, marginBottom: 16 }}>
+              <h2>مراجعة مركزة قبل الامتحان</h2>
+              <p className="muted small">افتح كل محور وراجع القاعدة مع الأمثلة. انطق الجمل الفرنسية بصوت مرتفع، ثم حاول تكوين جملة جديدة من عندك.</p>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(min(100%,250px),1fr))', gap: 10 }}>
+                {[
+                  ['1. التعارف والبيانات الشخصية', 'Je m’appelle… · J’ai … ans · Je suis irakien/irakienne · J’habite à… · Je parle arabe et un peu français.', 'تذكّر: العمر مع avoir، والجنسية مع être.'],
+                  ['2. أدوات التعريف والتنكير والتجزئة', 'le livre / la maison / l’école / les amis · un stylo / une table / des livres · du pain / de la soupe / de l’eau.', 'بعد النفي غالباً: Je ne bois pas de café.'],
+                  ['3. المذكر والمؤنث والجمع', 'un étudiant → une étudiante · un ami → des amis · petit → petite · petits / petites.', 'انتبه إلى توافق الاسم والصفة في الجنس والعدد.'],
+                  ['4. الضمائر والملكية والإشارة', 'je, tu, il, elle, nous, vous, ils, elles · mon/ma/mes · ce/cet/cette/ces · moi/toi/lui.', 'نستخدم cet قبل الاسم المذكر الذي يبدأ بصوت متحرك: cet étudiant.'],
+                  ['5. الأفعال الأساسية في الحاضر', 'être: je suis · avoir: j’ai · aller: je vais · faire: je fais · aimer: j’aime · parler: je parle.', 'أفعال -ER: e, es, e, ons, ez, ent.'],
+                  ['6. السؤال والنفي والمكان', 'Où habites-tu ? · Quel âge as-tu ? · Il y a une gare. · Il n’y a pas de banque. · à côté de / devant / derrière.', 'مع المدن غالباً à: à Nancy؛ ومع الدول تختلف en/au/aux.'],
+                  ['7. التواصل اليومي والمواقف الفرنسية', 'Je voudrais… · Combien ça coûte ? · À quelle heure ? · Où est la gare ? · Tournez à droite. · Merci beaucoup.', 'استخدم s’il vous plaît وExcusez-moi في المواقف الرسمية.']
+                ].map((topic) => (
+                  <details className="question-card" key={topic[0]} style={{ padding: 13, margin: 0 }}>
+                    <summary style={{ cursor: 'pointer' }}><strong>{topic[0]}</strong></summary>
+                    <p dir="ltr" style={{ lineHeight: 1.9, marginTop: 12 }}>{topic[1]}</p>
+                    <p className="muted small">{topic[2]}</p>
+                  </details>
+                ))}
+              </div>
+            </section>
+            <section className="panel" style={{ padding: 18, marginBottom: 16 }}>
+              <h2>كيف تستعد لأجزاء امتحان A1؟</h2>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(min(100%,210px),1fr))', gap: 10 }}>
+                {[
+                  ['Compréhension orale · الاستماع', 'استمع إلى إعلان أو حوار قصير. التقط الاسم والوقت والمكان والسعر والكلمات المتكررة. استمع مرتين إن أمكن.'],
+                  ['Compréhension écrite · القراءة', 'اقرأ الرسائل والإعلانات والجداول. ابحث عن من؟ أين؟ متى؟ كم؟ وما المطلوب؟ لا تترجم كل كلمة.'],
+                  ['Production écrite · الكتابة', 'تدرّب على ملء استمارة وكتابة رسالة قصيرة: تحية، سبب الرسالة، معلومات بسيطة، خاتمة.'],
+                  ['Production orale · التحدث', 'قدّم نفسك، أجب عن أسئلة بسيطة، ثم اطلب شيئاً أو اسأل عن مكان/سعر في موقف يومي.']
+                ].map((skill) => <article className="feedback feedback-detail" key={skill[0]}><strong>{skill[0]}</strong><p className="small">{skill[1]}</p></article>)}
+              </div>
+              <p className="muted small" style={{ marginBottom: 0 }}>هذه إرشادات تدريبية عامة لمهارات A1؛ تفاصيل الامتحان وتوزيع الوقت قد تختلف حسب الجهة المنظمة والنسخة المعتمدة.</p>
+            </section>
+            <section className="panel" style={{ padding: 18, marginBottom: 16 }}>
+              <h2>محاكاة شاملة على نمط DELF A1</h2>
+              <p className="muted small">كل محاولة جديدة تسحب 50 سؤالاً مختلفاً عشوائياً من بنك الأسئلة المتاح (بعد إزالة الأسئلة المتطابقة)، وتعيد ترتيبها. الأسئلة تدريبية أصلية بمستوى A1 وليست أسئلة رسمية منشورة.</p>
+              <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(min(100%,210px),1fr))',gap:10}}>
+                {[
+                  ['Compréhension de l’oral','20 دقيقة تدريبية','إعلانات قصيرة، مواعيد، أسعار، أماكن، معلومات شخصية وحوارات يومية. استمع إلى كل مقطع مرتين إن أمكن.'],
+                  ['Compréhension des écrits','30 دقيقة تدريبية','رسائل قصيرة، إعلانات، جداول ومعلومات عملية. ابحث عن الاسم والمكان والوقت والسعر والسبب.'],
+                  ['Production écrite','30 دقيقة تدريبية','ملء بيانات شخصية وكتابة رسالة قصيرة أو دعوة أو رد بسيط. راعِ التحية والسبب والمعلومات والخاتمة.'],
+                  ['Production orale','5–7 دقائق + تحضير','تقديم النفس، أسئلة وأجوبة قصيرة، ثم حوار تفاعلي لطلب شيء أو السؤال عن مكان أو سعر.']
+                ].map(skill=><article className="question-card" key={skill[0]} style={{padding:13,margin:0}}><strong dir="ltr">{skill[0]}</strong><p className="section-kicker" style={{margin:'6px 0'}}>{skill[1]}</p><p className="muted small" style={{lineHeight:1.8}}>{skill[2]}</p></article>)}
+              </div>
+              <p className="muted small" style={{marginTop:12}}>الأزمنة أعلاه إرشادية لمحاكاة التدريب؛ قد تختلف تفاصيل الجلسة وتوزيع الوقت حسب مركز الامتحان والنسخة المعتمدة.</p>
+            </section>
+            <section className="panel" style={{ padding: 18, marginBottom: 16 }}>
+              <h2>بطاقة إجابات نموذجية · Karim Haddad</h2>
+              <p className="muted small">تدرّب على هذه الإجابات بصوتك. استخدمها عندما يطرح الممتحن أسئلة مشابهة، وعدّل أي معلومة إذا تغيّرت.</p>
+              <article className="question-card" style={{padding:15}}>
+                <span className="section-kicker">PRÉSENTATION PERSONNELLE · نموذج جاهز</span>
+                <p dir="ltr" lang="fr" style={{textAlign:'left',lineHeight:2,fontSize:16}}>Bonjour ! Je m’appelle Karim Haddad. Je suis irakien et je viens d’Irak. J’habite à Lyon, en France. Je parle arabe et anglais, et j’apprends le français. Je suis comptable dans une entreprise. J’aime apprendre les langues et découvrir de nouvelles cultures. Enchanté !</p>
+                <button className="sound-button" onClick={()=>speakA11('Bonjour ! Je m’appelle Karim Haddad. Je suis irakien et je viens d’Irak. J’habite à Lyon, en France. Je parle arabe et anglais, et j’apprends le français. Je suis comptable dans une entreprise. J’aime apprendre les langues et découvrir de nouvelles cultures. Enchanté !')}><Headphones size={16}/> استمع إلى تقديمك بالفرنسية</button>
+              </article>
+              <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(min(100%,260px),1fr))',gap:9}}>
+                {[
+                  ['Comment vous appelez-vous ?','Je m’appelle Karim Haddad.','ما اسمك؟'],
+                  ['Quelle est votre nationalité ?','Je suis irakien.','ما جنسيتك؟'],
+                  ['Vous venez d’où ?','Je viens d’Irak.','من أين أتيت؟'],
+                  ['Où habitez-vous ?','J’habite à Lyon, en France.','أين تسكن؟'],
+                  ['Quelles langues parlez-vous ?','Je parle arabe et anglais, et un peu français.','ما اللغات التي تتحدثها؟'],
+                  ['Quelle est votre profession ?','Je suis comptable.','ما مهنتك؟'],
+                  ['Qu’est-ce que vous aimez ?','J’aime apprendre le français et découvrir les cultures.','ماذا تحب؟'],
+                  ['Pourquoi apprenez-vous le français ?','J’apprends le français pour communiquer et découvrir la culture française.','لماذا تتعلم الفرنسية؟'],
+                  ['Quel est votre domaine d’études ?','Mon domaine est la comptabilité.','ما مجال دراستك؟'],
+                  ['Vous êtes marié ?','Oui, je suis marié.','هل أنت متزوج؟']
+                ].map(item=><article className="feedback feedback-detail" key={item[0]}><strong dir="ltr" style={{display:'block',textAlign:'left'}}>{item[0]}</strong><p dir="ltr" style={{textAlign:'left',margin:'7px 0'}}>{item[1]}</p><span className="muted small">{item[2]}</span><button className="sound-button" style={{marginTop:7}} onClick={()=>speakA11(item[1])}><Headphones size={14}/> استمع</button></article>)}
+              </div>
+              <article className="question-card" style={{padding:14}}>
+                <strong>مهمة كتابية جاهزة · رسالة قصيرة</strong>
+                <p className="muted small">اكتب إلى صديق جديد للتعريف بنفسك ودعوته إلى لقاء بسيط.</p>
+                <p dir="ltr" style={{textAlign:'left',lineHeight:1.9}}>Bonjour Marc,<br/>Je m’appelle Karim et je suis irakien. J’habite à Lyon. Je parle arabe et anglais et j’apprends le français. J’aime le café et les promenades. Est-ce que tu veux prendre un café samedi ?<br/>À bientôt !<br/>Karim</p>
+                <button className="sound-button" onClick={()=>speakA11('Bonjour Marc. Je m’appelle Karim et je suis irakien. J’habite à Lyon. Je parle arabe et anglais et j’apprends le français. J’aime le café et les promenades. Est-ce que tu veux prendre un café samedi ? À bientôt ! Karim.')}><Headphones size={16}/> استمع إلى الرسالة</button>
+              </article>
+              <p className="muted small">ملاحظة: لم أضع عمرك أو عنوانك التفصيلي أو بيانات عائلتك في الإجابات حتى لا نفترض معلومات غير مؤكدة. احفظ العمر ورقم الهاتف والعنوان الفعلي لديك وأجب عنها كما هي.</p>
+            </section>
+            <section className="panel" style={{ padding: 18, marginBottom: 16 }}>
+              <h2>اختر نموذج المراجعة</h2>
+              <p className="muted small">تضم الحزمة 10 نماذج تدريبية. كل محاولة تعرض 50 سؤالاً موضوعياً مختاراً عشوائياً دون تكرار داخل المحاولة، إضافة إلى مهمتين للإنتاج الكتابي والشفهي.</p>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(min(100%,220px),1fr))', gap: 10 }}>
+                {A1_EXAM_MODELS.map((item, index) => (
+                  <button key={item.id} className={'question-card' + (a11Started && a11ModelIndex === index ? ' chosen' : '')} onClick={() => startModel(index)} style={{ padding: 14, textAlign: 'right', border: a11Started && a11ModelIndex === index ? '2px solid var(--primary)' : undefined, cursor: 'pointer' }}>
+                    <strong>{item.title}</strong>
+                    <p className="muted small" style={{ margin: '8px 0' }}>{item.focus}</p>
+                    <span className="level-chip">{item.questions.length} سؤال · {item.duration}</span>
+                    {a11Scores[index] !== undefined && <p className="small" style={{ marginTop: 8 }}>آخر نتيجة: {a11Scores[index]} / {item.questions.length}</p>}
+                  </button>
+                ))}
+              </div>
+            </section>
+            {!a11Started ? (
+              <section className="panel" style={{ padding: 18 }}>
+                <h2>طريقة الاستخدام</h2>
+                <div className="feedback feedback-detail">
+                  <p>ابدأ بالنموذج الأول، ثم انتقل تدريجياً حتى النموذج العاشر. حاول حل الأسئلة دون فتح الدروس. بعد تسليم الإجابات ستظهر نتيجتك، والإجابات الصحيحة، وشرح كل سؤال.</p>
+                  <p>أسئلة الاستماع تستخدم صوتاً فرنسياً مولداً من المتصفح؛ جودة الصوت تعتمد على الأصوات الفرنسية المتاحة في جهازك.</p>
+                  <p>لا تُحتسب مهمتا الكتابة والتحدث ضمن الدرجة الآلية؛ استخدم قائمة المراجعة والإجابة النموذجية لتقييم أدائك.</p>
+                </div>
+                <button className="button button-primary" onClick={() => startModel(0)}>ابدأ النموذج الأول</button>
+              </section>
+            ) : (
+              <>
+                <section className="panel" style={{ padding: 18, marginBottom: 16 }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap', alignItems: 'center' }}>
+                    <div>
+                      <span className="section-kicker">MODÈLE {a11ModelIndex + 1} · A1.1</span>
+                      <h2>{exam.title}</h2>
+                      <p className="muted small">{exam.focus}</p>
+                    </div>
+                    <span className="level-chip">{exam.duration} · {exam.questions.length} سؤالاً</span>
+                  </div>
+                  <div className={'a11-timer ' + (a11TimeLeft <= 300 ? 'urgent' : '')}><Clock3 size={16}/><span>{String(Math.floor(a11TimeLeft / 60)).padStart(2, '0')}:{String(a11TimeLeft % 60).padStart(2, '0')}</span><small>الوقت المتبقي · 60 دقيقة</small></div>
+                  <p>{exam.instructions}</p>
+                  <div className="track-progress" style={{ margin: '14px 0 8px' }}><i style={{ width: (answeredCount / exam.questions.length * 100) + '%' }} /></div>
+                  <div className="small muted">تمت الإجابة عن {answeredCount} من {exam.questions.length} سؤالاً</div>
+                </section>
+                <section className="panel" style={{ padding: 18, marginBottom: 16 }}>
+                  <h2>القسم الأول · الأسئلة الموضوعية</h2>
+                  <p className="muted small">اختر إجابة واحدة لكل سؤال. تظهر الإجابات والتفسيرات بعد تسليم النموذج.</p>
+                  <div style={{ display: 'grid', gap: 12 }}>
+                    {exam.questions.map((question, index) => (
+                      <article className="question-card" key={index} style={{ padding: 14 }}>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
+                          <span className="level-chip">{question.domain}</span>
+                          <span className="small muted">السؤال {index + 1} / {exam.questions.length}</span>
+                        </div>
+                        {question.passage && <div className="feedback feedback-detail" style={{ marginTop: 10 }}><strong>النص القرائي</strong><p dir="ltr" lang="fr" style={{ textAlign: 'left', lineHeight: 1.8 }}>{question.passage}</p></div>}
+                        <h3 style={{ margin: '12px 0' }}>{question.q}</h3>
+                        {question.audio && <button className="sound-button" onClick={() => speakA11(question.audio!)} style={{ marginBottom: 10 }}> <Headphones size={16} /> استمع إلى الجملة الفرنسية</button>}
+                        <div style={{ display: 'grid', gap: 8 }}>
+                          {question.options.map((option, optionIndex) => (
+                            <button key={optionIndex} disabled={a11Submitted} className={'answer-option' + (a11Answers[index] === optionIndex ? ' chosen' : '')} onClick={() => setA11Answers(previous => ({ ...previous, [index]: optionIndex }))} style={{ padding: 12, textAlign: 'right', direction: 'rtl' }}>
+                              <span className="muted small" style={{ marginLeft: 8 }}>{['أ', 'ب', 'ج'][optionIndex]}.</span>{option}
+                            </button>
+                          ))}
+                        </div>
+                        {a11Submitted && (
+                          <div className="feedback feedback-detail" style={{ marginTop: 12 }}>
+                            <strong>{a11Answers[index] === question.answer ? 'إجابة صحيحة ✓' : 'الإجابة الصحيحة: ' + question.options[question.answer]}</strong>
+                            <p>{question.explain}</p>
+                          </div>
+                        )}
+                      </article>
+                    ))}
+                  </div>
+                </section>
+                <section className="panel" style={{ padding: 18, marginBottom: 16 }}>
+                  <h2>القسم الثاني · الإنتاج الكتابي والشفهي</h2>
+                  <div className="question-card" style={{ padding: 14, marginBottom: 12 }}>
+                    <h3>{exam.writing.title}</h3>
+                    <p>{exam.writing.prompt}</p>
+                    <textarea rows={5} value={a11Production.writing} disabled={a11Submitted} onChange={event => setA11Production(previous => ({ ...previous, writing: event.target.value }))} placeholder="Écrivez votre réponse en français…" style={{ width: '100%', padding: 12, borderRadius: 10, border: '1px solid var(--border)', direction: 'ltr', textAlign: 'left', font: 'inherit' }} />
+                    {a11Submitted && <div className="feedback feedback-detail" style={{ marginTop: 10 }}><strong>إجابة نموذجية للمقارنة</strong><p dir="ltr" style={{ textAlign: 'left' }}>{exam.writing.example}</p><strong>قائمة المراجعة</strong>{exam.writing.checklist.map(item => <p key={item}>□ {item}</p>)}</div>}
+                  </div>
+                  <div className="question-card" style={{ padding: 14 }}>
+                    <h3>{exam.speaking.title}</h3>
+                    <p>{exam.speaking.prompt}</p>
+                    <textarea rows={4} value={a11Production.speaking} disabled={a11Submitted} onChange={event => setA11Production(previous => ({ ...previous, speaking: event.target.value }))} placeholder="Notez quelques mots-clés ou votre réponse en français…" style={{ width: '100%', padding: 12, borderRadius: 10, border: '1px solid var(--border)', direction: 'ltr', textAlign: 'left', font: 'inherit' }} />
+                    <div style={{display:'flex',gap:8,flexWrap:'wrap',marginTop:8}}><button className="sound-button" onClick={() => speakA11(exam.speaking.example)}><Headphones size={16} /> استمع إلى الإجابة النموذجية</button><button className="sound-button" onClick={recording?stopRecording:startRecording}><Mic size={16}/> {recording?'إيقاف التسجيل':'سجّل إجابتك الشفهية'}</button></div>
+                    {recordingMessage && <p className="muted small" role="status">{recordingMessage}</p>}
+                    {recordedAudio && <div style={{marginTop:10}}><audio controls src={recordedAudio} style={{width:'100%',maxWidth:420}}/><p className="muted small">تسجيل محلي لهذه الجلسة فقط؛ لا يُرفع تلقائياً إلى الخادم.</p></div>}
+                    {a11Submitted && <div className="feedback feedback-detail" style={{ marginTop: 10 }}><strong>إجابة نموذجية للنطق والتدرب</strong><p dir="ltr" style={{ textAlign: 'left' }}>{exam.speaking.example}</p><strong>قائمة المراجعة</strong>{exam.speaking.checklist.map(item => <p key={item}>□ {item}</p>)}</div>}
+                  </div>
+                </section>
+                {!a11Submitted ? (
+                  <section className="panel" style={{ padding: 18 }}>
+                    <div className="feedback feedback-detail"><strong>قبل تسليم النموذج</strong><p>أجبت عن {answeredCount} من {exam.questions.length} سؤالاً. أكمل الأسئلة الموضوعية، ثم اضغط تسليم لإظهار التصحيح والنتيجة والإجابات النموذجية.</p></div>
+                    <button className="button button-primary" onClick={() => { setA11Scores(previous => ({ ...previous, [a11ModelIndex]: score })); setA11Submitted(true); }} style={{ marginTop: 12 }}>{answeredCount === exam.questions.length ? 'تسليم المحاكاة وتصحيح الإجابات' : 'تسليم الآن وتصحيح ما أجبت عنه'}</button>
+                    <p className="muted small">يمكنك التسليم قبل انتهاء الوقت. الأسئلة غير المجابة تُحسب غير صحيحة، ولا يمكن تعديل الإجابات بعد التسليم.</p>
+                  </section>
+                ) : (
+                  <section className="panel" style={{ padding: 18 }}>
+                    <div className="feedback feedback-detail">
+                      <span className="section-kicker">RÉSULTAT · A1.1</span>
+                      <h2>نتيجة {exam.title}</h2>
+                      <p style={{ fontSize: 22, fontWeight: 700 }}>{score} / {exam.questions.length} · {percentage}%</p>
+                      <p>{percentage >= 70 ? 'ممتاز، وصلت إلى درجة النجاح المقترحة. راجع التفسيرات لتثبيت المعلومات.' : 'تحتاج إلى مراجعة بعض الموضوعات. اقرأ الشرح أسفل الأسئلة الخاطئة ثم أعد النموذج.'}</p>
+                      <p>عدد الإجابات الصحيحة: {score} · عدد الأخطاء: {exam.questions.length - score}</p>
+                      <div className="a11-skill-tip"><strong>تفسير النتيجة وخطوتك التالية</strong><p>{percentage >= 80 ? 'أداء تدريبي قوي. راجع الأخطاء القليلة، ثم تدرّب على الإنتاج الشفهي والكتابي.' : percentage >= 70 ? 'بلغت عتبة التدريب المقترحة، لكنها ليست ضماناً للنجاح. ركّز على المجالات الأضعف.' : percentage >= 50 ? 'لديك أساس يمكن البناء عليه. راجع أضعف مجالين ثم أعد المحاكاة.' : 'ابدأ بالأساسيات: أدوات الأسماء، الأفعال الشائعة، الأسئلة، الأرقام والمفردات اليومية.'}</p></div>
+                      <div className="a11-result-advice">{domains.map(domain => { const items = exam.questions.filter(question => question.domain === domain); const correct = items.filter(question => { const index = exam.questions.indexOf(question); return a11Answers[index] === question.answer; }).length; const ratio = items.length ? correct / items.length : 0; return <article key={domain}><strong>{domain} · {correct}/{items.length}</strong><p>{ratio < 0.5 ? 'أولوية المراجعة: افتح الدرس المرتبط بهذا المجال، واكتب القاعدة أو المفردات التي أخطأت فيها ثم حل خمسة أسئلة مشابهة.' : ratio < 0.75 ? 'راجع الأخطاء فقط ثم أعد تدريباً قصيراً على هذا المجال.' : 'هذا المجال جيد حالياً؛ اكتفِ بمراجعة سريعة وامنح وقتك للمجالات الأضعف.'}</p></article>; })}</div>
+                    </div>
+                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(min(100%,150px),1fr))', gap: 8, marginTop: 14 }}>
+                      {domains.map(domain => {
+                        const items = exam.questions.filter(question => question.domain === domain);
+                        const correct = items.filter(question => {
+                          const index = exam.questions.indexOf(question);
+                          return a11Answers[index] === question.answer;
+                        }).length;
+                        return <div className="question-card" key={domain} style={{ padding: 10 }}><strong>{domain}</strong><p>{correct} / {items.length}</p></div>;
+                      })}
+                    </div>
+                    <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', marginTop: 16 }}>
+                      <button className="button button-primary" onClick={() => startModel(a11ModelIndex)}>إعادة النموذج</button>
+                      {a11ModelIndex < A1_EXAM_MODELS.length - 1 && <button className="button button-outline" onClick={() => startModel(a11ModelIndex + 1)}>الانتقال إلى النموذج التالي</button>}
+                      <button className="button button-outline" onClick={() => setA11Started(false)}>العودة إلى قائمة النماذج</button>
+                    </div>
+                  </section>
+                )}
+              </>
+            )}
+          </div>;
+        })()}
+        {section === 'questions' && (() => {
+          const filtered = QUESTION_PHRASES.filter(p => (questionCategory === 'كل العبارات' || p.category === questionCategory) && (p.fr+' '+p.ar+' '+p.pronunciation+' '+p.note).toLowerCase().includes(questionSearch.trim().toLowerCase()));
+          const current = QUESTION_QUIZ[questionQuizIndex];
+          const correct = questionQuizChoice === current.answer;
+          const speakQuestion = (phrase: string) => {
+            if (!('speechSynthesis' in window)) { setNotice('النطق الصوتي غير مدعوم في هذا المتصفح.'); return; }
+            const engine = window.speechSynthesis; engine.cancel();
+            const utterance = new SpeechSynthesisUtterance(phrase); utterance.lang = 'fr-FR'; utterance.rate = 0.58; utterance.pitch = 1;
+            const voice = availableVoices.find(item => (item.voiceURI || item.name) === selectedFrenchVoice) || availableVoices.find(item => /^fr([_-]|$)/i.test(item.lang) && /premium|enhanced|natural|amelie|audrey/i.test(item.name)) || availableVoices.find(item => /^fr([_-]|$)/i.test(item.lang));
+            if (voice) utterance.voice = voice;
+            engine.resume(); engine.speak(utterance);
+          };
+          const resetQuestionQuiz = () => { setQuestionQuizIndex(0); setQuestionQuizChoice(null); setQuestionQuizChecked(false); setQuestionQuizScore(0); setQuestionQuizDone(false); };
+          return <div className="page seasonal-page">
+            <div className="page-title"><div><span className="section-kicker">POSER DES QUESTIONS · A1-A2</span><h1>كيفية السؤال باللغة الفرنسية</h1><p>درس مفصل لتكوين السؤال من الصفر: كيف تسأل عن شخص أو مكان أو وقت أو سعر؟ وكيف تتحدث بأدب في المطار والمتجر والشارع؟</p></div><span className="level-chip">درس تفاعلي</span></div>
+            <section className="panel" style={{padding:20,marginBottom:18}}>
+              <span className="section-kicker">1 · LES TROIS FORMES</span><h2>ثلاث طرق لتكوين السؤال</h2>
+              <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(min(100%,230px),1fr))',gap:12,marginTop:14}}>
+                <article className="question-card" style={{padding:15}}><h3>أ. نبرة الصوت (Intonation)</h3><p>نستخدم الجملة العادية ونرفع نبرة الصوت في النهاية. سهلة وشائعة في المحادثة اليومية.</p><strong dir="ltr">Vous parlez français ?</strong><p>هل تتحدث الفرنسية؟</p><small className="muted">النطق: ڤو پارلي فرانسي؟</small><button className="sound-button" onClick={()=>speakQuestion('Vous parlez français ?')}>🔊 استمع ببطء</button></article>
+                <article className="question-card" style={{padding:15}}><h3>ب. Est-ce que</h3><p>نضع <strong>Est-ce que</strong> قبل الجملة. طريقة واضحة ومناسبة جداً للمبتدئ.</p><strong dir="ltr">Est-ce que vous parlez français ?</strong><p>هل تتحدث الفرنسية؟</p><small className="muted">النطق: إس كُ ڤو پارلي فرانسي؟</small><button className="sound-button" onClick={()=>speakQuestion('Est-ce que vous parlez français ?')}>🔊 استمع ببطء</button></article>
+                <article className="question-card" style={{padding:15}}><h3>ج. القلب (Inversion)</h3><p>نبدّل ترتيب الفعل والضمير مع شرطة. أكثر رسمية، ويظهر في الكتابة واللغة الرسمية.</p><strong dir="ltr">Parlez-vous français ?</strong><p>هل تتحدثون الفرنسية؟</p><small className="muted">النطق: پارلي ڤو فرانسي؟</small><button className="sound-button" onClick={()=>speakQuestion('Parlez-vous français ?')}>🔊 استمع ببطء</button></article>
+              </div>
+              <div className="feedback feedback-detail" style={{marginTop:14}}><strong>قاعدة عملية للمبتدئ</strong><p>استخدم Est-ce que في البداية؛ فهي سهلة وواضحة. استخدم نبرة الصوت في الحديث غير الرسمي، وتعرّف إلى القلب لتفهم الأسئلة الرسمية والامتحانات.</p></div>
+            </section>
+            <section className="panel" style={{padding:20,marginBottom:18}}>
+              <span className="section-kicker">2 · MOTS INTERROGATIFS</span><h2>أدوات الاستفهام الأساسية</h2>
+              <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(min(100%,150px),1fr))',gap:9,marginTop:12}}>
+                {[['Qui ?','مَن؟'],['Où ?','أين؟'],['Quand ?','متى؟'],['Pourquoi ?','لماذا؟'],['Comment ?','كيف؟'],['Combien ?','كم؟'],['Quel / Quelle ?','أيّ / ما؟'],['À quelle heure ?','في أي ساعة؟'],['Depuis quand ?','منذ متى؟'],['Avec qui ?','مع مَن؟']].map(([fr,ar])=><button key={fr} className="question-card" onClick={()=>speakQuestion(fr)} style={{padding:12,textAlign:'center',cursor:'pointer'}}><strong dir="ltr">{fr}</strong><div>{ar}</div><small className="muted">🔊 انقر للاستماع</small></button>)}
+              </div>
+              <div className="question-card" style={{padding:15,marginTop:14}}>
+                <p><strong>Quel / Quelle / Quels / Quelles</strong> تتغير حسب جنس الاسم وعدده:</p>
+                <p dir="ltr">Quel train ? — أي قطار؟ (مذكر مفرد)</p><p dir="ltr">Quelle heure ? — أي ساعة؟ (مؤنث مفرد)</p><p dir="ltr">Quels billets ? — أي تذاكر؟ (مذكر جمع)</p><p dir="ltr">Quelles valises ? — أي حقائب؟ (مؤنث جمع)</p>
+              </div>
+            </section>
+            <section className="panel" style={{padding:20,marginBottom:18}}>
+              <span className="section-kicker">3 · STRUCTURE</span><h2>ترتيب الكلمات داخل السؤال</h2>
+              <div className="question-card" style={{padding:16,marginTop:12}}>
+                <p><strong>أداة استفهام + est-ce que + الفاعل + الفعل؟</strong></p><p dir="ltr">Où est-ce que vous habitez ?</p><p>أين تسكنون؟</p>
+                <p><strong>أداة استفهام + فعل + ضمير؟ (صيغة رسمية)</strong></p><p dir="ltr">Quand arrive le train ?</p><p>متى يصل القطار؟</p>
+                <p><strong>Est-ce que + الفاعل + الفعل؟ (سؤال نعم / لا)</strong></p><p dir="ltr">Est-ce que le magasin est ouvert ?</p><p>هل المتجر مفتوح؟</p>
+              </div>
+              <div className="feedback feedback-detail" style={{marginTop:12}}><strong>انتبه إلى Qu’est-ce que وQu’est-ce qui</strong><p dir="ltr">Qu’est-ce que tu veux ?</p><p>ماذا تريد؟ (نسأل عن المفعول به).</p><p dir="ltr">Qu’est-ce qui se passe ?</p><p>ماذا يحدث؟ (نسأل عن الفاعل).</p></div>
+            </section>
+            <section className="panel" style={{padding:20,marginBottom:18}}>
+              <span className="section-kicker">4 · POLITESSE</span><h2>كيف تسأل بأدب؟</h2><p>ابدأ بعبارة Excusez-moi أو Bonjour، ثم اطرح السؤال، واختم بـ s’il vous plaît أو merci.</p>
+              <div style={{display:'grid',gap:9}}>
+                {[['Excusez-moi, où se trouve la gare, s’il vous plaît ?','عذراً، أين تقع محطة القطار من فضلكم؟'],['Pourriez-vous m’aider, s’il vous plaît ?','هل يمكنكم مساعدتي من فضلكم؟'],['Je voudrais savoir si le magasin est ouvert.','أود أن أعرف ما إذا كان المتجر مفتوحاً.'],['Est-ce que vous pourriez répéter ?','هل يمكنكم إعادة الكلام؟']].map(([fr,ar])=><div className="question-card" style={{padding:13}} key={fr}><strong dir="ltr">{fr}</strong><p>{ar}</p><button className="sound-button" onClick={()=>speakQuestion(fr)}>🔊 استمع للنطق البطيء</button></div>)}
+              </div>
+            </section>
+            <section className="panel" style={{padding:20,marginBottom:18}}>
+              <span className="section-kicker">5 · SITUATIONS RÉELLES</span><h2>أسئلة جاهزة للمواقف اليومية</h2>
+              <div style={{display:'flex',flexWrap:'wrap',gap:8,margin:'14px 0'}}>{QUESTION_CATEGORIES.map(category=><button key={category} className={questionCategory===category?'button button-primary':'sound-button'} onClick={()=>setQuestionCategory(category)}>{category}</button>)}</div>
+              <div className="searchbox" style={{maxWidth:500,marginBottom:14}}><Languages size={17}/><input value={questionSearch} onChange={event=>setQuestionSearch(event.target.value)} placeholder="ابحث عن سؤال بالفرنسية أو العربية…"/></div>
+              <div className="section-heading"><h3>عبارات وأسئلة مع الصوت</h3><span className="level-chip">{filtered.length} عبارة</span></div>
+              <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fill,minmax(min(100%,260px),1fr))',gap:10}}>
+                {filtered.map(phrase=><article className="question-card" key={phrase.fr} style={{padding:14,display:'grid',gap:7}}><span className="section-kicker">{phrase.category}</span><strong dir="ltr" lang="fr">{phrase.fr}</strong><span>{phrase.ar}</span><small className="muted">النطق التقريبي: {phrase.pronunciation}</small><small>{phrase.note}</small><button className="sound-button" onClick={()=>speakQuestion(phrase.fr)}>🔊 استمع ببطء</button></article>)}
+              </div>
+              {filtered.length===0&&<p>لا توجد نتائج. جرّب كلمة أخرى.</p>}
+            </section>
+            <section className="panel" style={{padding:20}}>
+              <span className="section-kicker">6 · TESTEZ-VOUS</span><h2>اختبر قدرتك على طرح الأسئلة</h2><p className="muted small">10 أسئلة اختيار من متعدد. اختر الإجابة ثم اطلب التصحيح لمعرفة السبب.</p>
+              {questionQuizDone?<div className="feedback feedback-detail"><h3>نتيجتك: {questionQuizScore} / 10</h3><p>{questionQuizScore>=8?'ممتاز! أصبحت قادراً على تكوين أسئلة أساسية.':'راجع القواعد والعبارات ثم أعد الاختبار.'}</p><button className="button button-primary" onClick={resetQuestionQuiz}>إعادة الاختبار</button></div>:<div className="question-card" style={{padding:18}}>
+                <span className="section-kicker">السؤال {questionQuizIndex+1} من 10</span><h3 style={{margin:'12px 0'}}>{current.q}</h3><div style={{display:'grid',gap:8}}>{current.options.map((option,index)=><button key={option} disabled={questionQuizChecked} className={'answer-option'+(questionQuizChoice===index?' chosen':'')} onClick={()=>setQuestionQuizChoice(index)} style={{padding:12,textAlign:'left',direction:'ltr'}}>{option}</button>)}</div>
+                {questionQuizChecked&&<div className="feedback feedback-detail" style={{marginTop:12}}><strong>{correct?'إجابة صحيحة ✓':'الإجابة الصحيحة: '+current.options[current.answer]}</strong><p>{current.explain}</p></div>}
+                <div style={{marginTop:14}}>{!questionQuizChecked?<button className="button button-primary" disabled={questionQuizChoice===null} onClick={()=>{setQuestionQuizChecked(true);if(correct)setQuestionQuizScore(score=>score+1);}}>تصحيح الإجابة</button>:<button className="button button-primary" onClick={()=>{if(questionQuizIndex===9)setQuestionQuizDone(true);else{setQuestionQuizIndex(i=>i+1);setQuestionQuizChoice(null);setQuestionQuizChecked(false);}}}>{questionQuizIndex===9?'عرض النتيجة':'السؤال التالي'}</button>}</div>
+              </div>}
+            </section>
+          </div>;
+        })()}
+        {(section === 'travel' || section === 'shopping') && (() => {
+          const isTravel = section === 'travel';
+          const words = isTravel ? TRAVEL_WORDS : SHOPPING_WORDS;
+          const title = isTravel ? 'السفر والمطار والتنقل' : 'التسوق والسوبر ماركت';
+          const frenchTitle = isTravel ? 'VOYAGE · AÉROPORT · TRANSPORT' : 'ACHATS · SUPERMARCHÉ';
+          const filtered = words.filter(word => (word.fr + ' ' + word.ar + ' ' + word.pronunciation).toLowerCase().includes(practicalQuery.trim().toLowerCase()));
+          const question = words[(practicalIndex * 7 + 3) % words.length];
+          const distractors = [words[(words.indexOf(question) + 11) % words.length], words[(words.indexOf(question) + 23) % words.length]];
+          const options = [question, ...distractors].sort((a, b) => ((words.indexOf(a) + practicalIndex) % 3) - ((words.indexOf(b) + practicalIndex) % 3));
+          const answerIndex = options.findIndex(word => word.fr === question.fr);
+          const normalize = (value: string) => value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim().replace(/[’']/g, "'");
+          const correct = practicalMode === 'write' ? normalize(practicalText) === normalize(question.fr) : practicalChoice === answerIndex;
+          const resetQuiz = (mode: 'arfr' | 'frar' | 'write') => { setPracticalMode(mode); setPracticalIndex(0); setPracticalChoice(null); setPracticalText(''); setPracticalChecked(false); setPracticalScore(0); setPracticalDone(false); };
+          return (
+            <div className="page seasonal-page">
+              <div className="page-title"><div><span className="section-kicker">{frenchTitle} · A1-A2</span><h1>{title}</h1><p>مفردات عملية للحياة اليومية في فرنسا وأوروبا. انقر على الصورة لسماع الاسم الفرنسي ببطء، وتعلّم المعنى والنطق ثم اختبر حفظك.</p></div><span className="level-chip">{words.length} مفردة</span></div>
+              <div className="searchbox" style={{maxWidth:520,marginBottom:18}}><Languages size={17}/><input value={practicalQuery} onChange={event=>setPracticalQuery(event.target.value)} placeholder="ابحث بالفرنسية أو العربية أو النطق…" aria-label={'البحث في '+title}/></div>
+              <section className="panel vocab-panel" style={{padding:20}}>
+                <div className="section-heading"><div><span className="section-kicker">CARTES ILLUSTRÉES · AUDIO LENT</span><h2>البطاقات التفاعلية</h2><p className="muted small">انقر على الصورة لسماع الكلمة الفرنسية ببطء (0.58).</p></div><span className="level-chip">{filtered.length} / {words.length}</span></div>
+                <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fill, minmax(min(100%, 175px), 1fr))',gap:12}}>
+                  {filtered.map((word,index)=><article className="question-card" key={word.fr} style={{padding:13,display:'grid',gap:7,justifyItems:'center',textAlign:'center'}}>
+                    <button type="button" onClick={()=>{
+                      if (!('speechSynthesis' in window) || !('SpeechSynthesisUtterance' in window)) {setNotice('النطق الصوتي غير مدعوم في هذا المتصفح.');return;}
+                      const engine=window.speechSynthesis;engine.cancel();
+                      const utterance=new SpeechSynthesisUtterance(word.fr);utterance.lang='fr-FR';utterance.rate=0.58;utterance.pitch=1;
+                      const voice=availableVoices.find(item=>(item.voiceURI||item.name)===selectedFrenchVoice)||availableVoices.find(item=>/^fr([_-]|$)/i.test(item.lang)&&/premium|enhanced|natural|amelie|audrey/i.test(item.name))||availableVoices.find(item=>/^fr([_-]|$)/i.test(item.lang));
+                      if(voice)utterance.voice=voice;utterance.onerror=()=>setNotice('تعذر تشغيل النطق. تحقق من إعدادات الصوت.');engine.resume();engine.speak(utterance);
+                    }} aria-label={'انقر لسماع '+word.fr} title={'استمع إلى '+word.fr} style={{width:'100%',minHeight:108,borderRadius:15,border:'1px solid var(--border,#e5e7eb)',background:'linear-gradient(145deg,#f0f7ff,#fff7e8)',cursor:'pointer',display:'grid',placeItems:'center',position:'relative'}}>
+                      <span aria-hidden="true" style={{fontSize:56}}>{word.emoji}</span><span style={{position:'absolute',bottom:7,right:9,fontSize:13}}>🔊</span>
+                    </button>
+                    <strong lang="fr" dir="ltr" style={{fontSize:16}}>{word.fr}</strong><span className="word-ar">{word.ar}</span><small className="muted">النطق: {word.pronunciation}</small>
+                  </article>)}
+                </div>
+                {filtered.length===0&&<div className="panel" style={{padding:16}}>لا توجد نتائج مطابقة. جرّب كلمة أخرى أو امسح البحث.</div>}
+              </section>
+              <section className="panel" style={{padding:20,marginTop:22}}>
+                <div className="section-heading"><div><span className="section-kicker">ENTRAÎNEMENT · A1-A2</span><h2>تمارين تثبيت المفردات</h2><p className="muted small">ثلاثة أنماط: ترجمة، اختيار المعنى، وكتابة الكلمة من الذاكرة.</p></div></div>
+                <div style={{display:'flex',gap:8,flexWrap:'wrap',marginBottom:16}}>
+                  {([['arfr','١. عربي ← فرنسي'],['frar','٢. فرنسي ← عربي'],['write','٣. اكتب بالفرنسية']] as const).map(([mode,label])=><button key={mode} className={practicalMode===mode?'button button-primary':'sound-button'} onClick={()=>resetQuiz(mode)}>{label}</button>)}
+                </div>
+                {practicalDone?<div className="feedback feedback-detail"><strong>نتيجتك: {practicalScore} / 10</strong><p>{practicalScore>=8?'ممتاز! أنت تتذكر هذه المفردات جيداً.':'راجع البطاقات الصوتية ثم أعد الاختبار.'}</p><button className="button button-primary" onClick={()=>resetQuiz(practicalMode)}>إعادة الاختبار</button></div>:<div className="question-card" style={{padding:18}}>
+                  <span className="section-kicker">السؤال {practicalIndex+1} / 10</span>
+                  <h3 dir={practicalMode==='frar'?'ltr':'rtl'} lang={practicalMode==='frar'?'fr':'ar'} style={{fontSize:22,margin:'12px 0 18px'}}>{practicalMode==='frar'?question.fr:question.ar}</h3>
+                  {practicalMode==='write'?<input value={practicalText} onChange={event=>setPracticalText(event.target.value)} disabled={practicalChecked} placeholder="Écrivez en français…" dir="ltr" style={{padding:12,width:'100%',maxWidth:420,borderRadius:10,border:'1px solid var(--border,#ddd)'}}/>:<div style={{display:'grid',gap:8}}>{options.map((option,index)=><button key={option.fr} className={'answer-option'+(practicalChoice===index?' chosen':'')} disabled={practicalChecked} onClick={()=>setPracticalChoice(index)} style={{padding:12,textAlign:practicalMode==='frar'?'right':'left',direction:practicalMode==='frar'?'rtl':'ltr'}}>{practicalMode==='frar'?option.ar:option.fr}</button>)}</div>}
+                  {practicalChecked&&<div className="feedback feedback-detail" style={{marginTop:14}}><strong>{correct?'إجابة صحيحة ✓':'الإجابة الصحيحة: '+(practicalMode==='frar'?question.ar:question.fr)}</strong><p>{question.fr} = {question.ar} · النطق: {question.pronunciation}</p></div>}
+                  <div style={{marginTop:16}}>{!practicalChecked?<button className="button button-primary" disabled={practicalMode==='write'?!practicalText.trim():practicalChoice===null} onClick={()=>{setPracticalChecked(true);if(correct)setPracticalScore(score=>score+1);}}>تصحيح الإجابة</button>:<button className="button button-primary" onClick={()=>{if(practicalIndex===9)setPracticalDone(true);else{setPracticalIndex(index=>index+1);setPracticalChoice(null);setPracticalText('');setPracticalChecked(false);}}}>{practicalIndex===9?'عرض النتيجة':'السؤال التالي'}</button>}</div>
+                </div>}
+              </section>
+            </div>
+          );
+        })()}
+        {section === 'seasonal' && (
+          <div className="page seasonal-page">
+            <div className="page-title">
+              <div>
+                <span className="section-kicker">VOCABULAIRE THÉMATIQUE · A1</span>
+                <h1>مفردات الفصول الأربعة</h1>
+                <p>مجموعة مستقلة تضم 40 مفردة فرنسية من الصور التعليمية، مع المعنى العربي والنطق التقريبي والاستماع إلى النطق الفرنسي.</p>
+              </div>
+            </div>
+            <div className="searchbox" style={{ maxWidth: 520, marginBottom: 18 }}>
+              <Languages size={17} />
+              <input
+                value={seasonQuery}
+                onChange={event => setSeasonQuery(event.target.value)}
+                placeholder="ابحث بالفرنسية أو العربية أو النطق…"
+                aria-label="البحث في مفردات الفصول"
+              />
+            </div>
+            <div className="lesson-tabs" style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: 20 }}>
+              <button className={seasonFilter === 'all' ? 'active' : ''} onClick={() => setSeasonFilter('all')}>كل الفصول · 40</button>
+              {SEASONAL_VOCABULARY.map(season => (
+                <button key={season.id} className={seasonFilter === season.id ? 'active' : ''} onClick={() => setSeasonFilter(season.id)}>
+                  {season.emoji} {season.arabic} · 10
+                </button>
+              ))}
+            </div>
+            <div className="seasonal-groups">
+              {SEASONAL_VOCABULARY.filter(season => seasonFilter === 'all' || season.id === seasonFilter).map(season => {
+                const words = season.words.filter(word => (word.fr + ' ' + word.ar + ' ' + word.pronunciation).toLowerCase().includes(seasonQuery.trim().toLowerCase()));
+                if (!words.length) return null;
+                return (
+                  <section className="panel vocab-panel" key={season.id} style={{ marginBottom: 20, padding: 20 }}>
+                    <div className="section-heading">
+                      <div>
+                        <span className="section-kicker">{season.emoji} {season.arabic}</span>
+                        <h2 lang="fr" dir="ltr">{season.title}</h2>
+                        <p className="muted small">{season.description}</p>
+                      </div>
+                      <span className="level-chip">{words.length} / 10 مفردات</span>
+                    </div>
+                    <div className="vocab-list">
+                      {words.map((word, index) => (
+                        <div className="vocab-row vocab-picture-row" key={word.fr} style={{ alignItems: 'center', gap: 14, flexWrap: 'wrap' }}>
+                          <span className="word-index">{String(index + 1).padStart(2, '0')}</span>
+                          <button
+                            type="button"
+                            className="vocab-picture-button"
+                            title={'انقر للاستماع إلى ' + word.fr}
+                            aria-label={'صورة ' + word.ar + '. انقر لسماع ' + word.fr + ' ببطء'}
+                            onClick={() => {
+                              if (!('speechSynthesis' in window) || !('SpeechSynthesisUtterance' in window)) {
+                                setNotice('النطق الصوتي غير مدعوم في هذا المتصفح. جرّب Chrome أو Safari محدّثاً.');
+                                return;
+                              }
+                              const engine = window.speechSynthesis;
+                              engine.cancel();
+                              const utterance = new SpeechSynthesisUtterance(word.fr);
+                              utterance.lang = 'fr-FR';
+                              utterance.rate = 0.58;
+                              utterance.pitch = 1;
+                              const voice = availableVoices.find(item => (item.voiceURI || item.name) === selectedFrenchVoice)
+                                || availableVoices.find(item => /^fr([_-]|$)/i.test(item.lang) && /premium|enhanced|natural|amelie|audrey/i.test(item.name))
+                                || availableVoices.find(item => /^fr([_-]|$)/i.test(item.lang));
+                              if (voice) utterance.voice = voice;
+                              utterance.onerror = () => setNotice('تعذر تشغيل النطق. تحقق من إعدادات الصوت في الجهاز.');
+                              engine.resume();
+                              engine.speak(utterance);
+                            }}
+                            style={{ width: 104, height: 92, borderRadius: 16, border: '1px solid var(--border, #e5e7eb)', background: 'linear-gradient(145deg, #f0f7ff, #fff7e8)', display: 'grid', placeItems: 'center', cursor: 'pointer', flexShrink: 0, position: 'relative' }}
+                          >
+                            <span aria-hidden="true" style={{ fontSize: 49, lineHeight: 1 }}>{({
+                              'Le papillon':'🦋','La grenouille':'🐸','Le nid':'🪺',"L'œuf":'🥚','Le poussin':'🐥','La tulipe':'🌷','La jonquille':'🌼','Le lièvre':'🐇','La coccinelle':'🐞',"L'agneau":'🐑',
+                              'Le soleil':'☀️','Les lunettes de soleil':'🕶️','Le hamac':'🛏️','La chaise longue':'🏖️','Le palmier':'🌴','Le pique-nique':'🧺','La crème solaire':'🧴','La glace':'🍦','Le ballon de plage':'🏖️','La bouée':'🛟',
+                              'Le cerf-volant':'🪁',"L'écureuil":'🐿️','Les feuilles mortes':'🍂','Le râteau à feuilles':'🧹','Le potiron':'🎃','La grappe de raisin':'🍇','Le maïs':'🌽','La flaque':'💧','Le hérisson':'🦔','Le parapluie':'☂️',
+                              'Le bonhomme de neige':'⛄','La luge':'🛷','La stalactite de glace':'🧊','La neige':'❄️','La boule de neige':'🌨️','Le télésiège':'🚠','Le patin à glace':'⛸️','Le snowboard':'🏂',"L'ours blanc":'🐻‍❄️','Le ski':'🎿'
+                            } as Record<string, string>)[word.fr] || '🖼️'}</span>
+                            <span style={{ position: 'absolute', bottom: 5, right: 7, fontSize: 13, opacity: .75 }}>🔊</span>
+                          </button>
+                          <div className="word-main" style={{ minWidth: 130, flex: '1 1 145px' }}>
+                            <strong lang="fr" dir="ltr">{word.fr}</strong>
+                            <small>النطق: {word.pronunciation}</small>
+                            <small style={{ color: 'var(--muted, #64748b)' }}>انقر على الصورة لسماع اللفظ ببطء</small>
+                          </div>
+                          <span className="word-ar">{word.ar}</span>
+                        </div>
+                      ))}
+                    </div>
+                  </section>
+                );
+              })}
+              {SEASONAL_VOCABULARY.filter(season => seasonFilter === 'all' || season.id === seasonFilter).every(season => !season.words.some(word => (word.fr + ' ' + word.ar + ' ' + word.pronunciation).toLowerCase().includes(seasonQuery.trim().toLowerCase()))) && (
+                <div className="panel" style={{ padding: 20 }}>لا توجد مفردات مطابقة للبحث. جرّب كلمة أخرى.</div>
+              )}
+            </div>
+            <section className="panel" style={{ padding: 20, marginTop: 22 }}>
+              <div className="section-heading">
+                <div>
+                  <span className="section-kicker">PHRASES À MÉMORISER · A1</span>
+                  <h2>جمل للحفظ والتكرار</h2>
+                  <p className="muted small">جمل قصيرة من الحياة اليومية، موزعة على الفصول الأربعة. استمع إلى الجملة، اقرأ معناها، ثم كررها بصوت مرتفع.</p>
+                </div>
+                <span className="level-chip">{SEASONAL_SENTENCES.length} جملة</span>
+              </div>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 290px), 1fr))', gap: 12 }}>
+                {SEASONAL_SENTENCES.filter(sentence => seasonFilter === 'all' || sentence.season === seasonFilter).map((sentence, index) => {
+                  const season = SEASONAL_VOCABULARY.find(item => item.id === sentence.season);
+                  return (
+                    <article className="question-card" key={sentence.fr} style={{ padding: 15 }}>
+                      <div className="section-kicker">{season?.emoji} {season?.arabic}</div>
+                      <strong lang="fr" dir="ltr" style={{ display: 'block', fontSize: 17, margin: '8px 0', textAlign: 'left' }}>{sentence.fr}</strong>
+                      <p className="word-ar" style={{ margin: '8px 0' }}>{sentence.ar}</p>
+                      <button className="sound-button" onClick={() => {
+                        if (!('speechSynthesis' in window)) { setNotice('النطق الصوتي غير مدعوم في هذا المتصفح.'); return; }
+                        window.speechSynthesis.cancel();
+                        const utterance = new SpeechSynthesisUtterance(sentence.fr);
+                        utterance.lang = 'fr-FR';
+                        utterance.rate = 0.78;
+                        const voice = availableVoices.find(item => (item.voiceURI || item.name) === selectedFrenchVoice)
+                          || availableVoices.find(item => /^fr([_-]|$)/i.test(item.lang));
+                        if (voice) utterance.voice = voice;
+                        window.speechSynthesis.speak(utterance);
+                      }}>
+                        <Headphones size={16} /> استمع إلى الجملة
+                      </button>
+                    </article>
+                  );
+                })}
+              </div>
+            </section>
+            <section className="panel" style={{ padding: 20, marginTop: 22 }}>
+              <div className="section-heading">
+                <div>
+                  <span className="section-kicker">ENTRAÎNEMENT · A1</span>
+                  <h2>تمارين متعددة للتأكد من حفظ المفردات</h2>
+                  <p className="muted small">اختر نوع التدريب. كل إجابة تحصل على تصحيح وشرح، وفي النهاية تظهر نتيجتك.</p>
+                </div>
+                <span className="level-chip">{seasonPracticeFinished ? 'اكتمل التدريب' : 'سؤال ' + (seasonPracticeIndex + 1) + ' / ' + SEASONAL_EXERCISES[seasonPracticeMode].length}</span>
+              </div>
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginBottom: 18 }}>
+                {([
+                  ['meaning', '١. معنى الكلمة'],
+                  ['french', '٢. اختر الكلمة الفرنسية'],
+                  ['fill', '٣. أكمل الجملة'],
+                  ['write', '٤. اكتب الكلمة من الذاكرة']
+                ] as const).map(([mode, label]) => (
+                  <button
+                    key={mode}
+                    className={seasonPracticeMode === mode ? 'button button-primary' : 'sound-button'}
+                    onClick={() => {
+                      setSeasonPracticeMode(mode);
+                      setSeasonPracticeIndex(0);
+                      setSeasonPracticeChoice(null);
+                      setSeasonPracticeText('');
+                      setSeasonPracticeChecked(false);
+                      setSeasonPracticeScore(0);
+                      setSeasonPracticeFinished(false);
+                    }}
+                  >{label}</button>
+                ))}
+              </div>
+              {seasonPracticeFinished ? (
+                <div className="feedback feedback-detail">
+                  <strong>نتيجتك: {seasonPracticeScore} / {SEASONAL_EXERCISES[seasonPracticeMode].length}</strong>
+                  <p>{seasonPracticeScore === SEASONAL_EXERCISES[seasonPracticeMode].length ? 'ممتاز! أتقنت هذا التدريب.' : 'أعد مراجعة الكلمات والجمل، ثم أعد التدريب لتحسين نتيجتك.'}</p>
+                  <button className="button button-primary" onClick={() => {
+                    setSeasonPracticeIndex(0);
+                    setSeasonPracticeChoice(null);
+                    setSeasonPracticeText('');
+                    setSeasonPracticeChecked(false);
+                    setSeasonPracticeScore(0);
+                    setSeasonPracticeFinished(false);
+                  }}>إعادة التمرين</button>
+                </div>
+              ) : (() => {
+                const questions = SEASONAL_EXERCISES[seasonPracticeMode];
+                const question = questions[seasonPracticeIndex];
+                const isWrite = seasonPracticeMode === 'write';
+                const isCorrect = isWrite
+                  ? seasonPracticeText.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim().replace(/[’']/g, "'") === question.answerText.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim().replace(/[’']/g, "'")
+                  : seasonPracticeChoice === question.answerIndex;
+                return (
+                  <div className="question-card" style={{ padding: 18 }}>
+                    <span className="section-kicker">{seasonPracticeMode === 'meaning' ? 'FRANÇAIS → ARABE' : seasonPracticeMode === 'french' ? 'ARABE → FRANÇAIS' : seasonPracticeMode === 'fill' ? 'COMPLÉTEZ LA PHRASE' : 'RAPPEL ACTIF'}</span>
+                    <h3 lang={seasonPracticeMode === 'meaning' || seasonPracticeMode === 'fill' ? 'fr' : 'ar'} dir={seasonPracticeMode === 'meaning' || seasonPracticeMode === 'fill' ? 'ltr' : 'rtl'} style={{ fontSize: 21, margin: '12px 0 18px' }}>
+                      {question.prompt}
+                    </h3>
+                    {isWrite ? (
+                      <div style={{ display: 'grid', gap: 8, maxWidth: 520 }}>
+                        <label htmlFor="season-word-answer">اكتب المقابل الفرنسي من الذاكرة</label>
+                        <input
+                          id="season-word-answer"
+                          value={seasonPracticeText}
+                          onChange={event => setSeasonPracticeText(event.target.value)}
+                          placeholder="Écrivez le mot en français…"
+                          disabled={seasonPracticeChecked}
+                          dir="ltr"
+                          lang="fr"
+                          style={{ padding: 13, borderRadius: 10, border: '1px solid var(--border, #ddd)', fontSize: 17 }}
+                        />
+                      </div>
+                    ) : (
+                      <div style={{ display: 'grid', gap: 9 }}>
+                        {question.options.map((option, index) => (
+                          <button
+                            key={option}
+                            className={'answer-option' + (seasonPracticeChoice === index ? ' chosen' : '')}
+                            disabled={seasonPracticeChecked}
+                            onClick={() => setSeasonPracticeChoice(index)}
+                            style={{ padding: 13, textAlign: seasonPracticeMode === 'french' ? 'left' : 'right', direction: seasonPracticeMode === 'french' ? 'ltr' : 'rtl', font: 'inherit', cursor: seasonPracticeChecked ? 'default' : 'pointer' }}
+                          >{option}</button>
+                        ))}
+                      </div>
+                    )}
+                    {seasonPracticeChecked && (
+                      <div className="feedback feedback-detail" style={{ marginTop: 14 }}>
+                        <strong>{isCorrect ? 'إجابة صحيحة ✓' : 'الإجابة الصحيحة: ' + (isWrite ? question.answerText : question.options[question.answerIndex])}</strong>
+                        <p>{question.explanation}</p>
+                      </div>
+                    )}
+                    <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', marginTop: 16 }}>
+                      {!seasonPracticeChecked ? (
+                        <button
+                          className="button button-primary"
+                          disabled={isWrite ? !seasonPracticeText.trim() : seasonPracticeChoice === null}
+                          onClick={() => {
+                            setSeasonPracticeChecked(true);
+                            if (isCorrect) setSeasonPracticeScore(score => score + 1);
+                          }}
+                        >تصحيح الإجابة</button>
+                      ) : (
+                        <button className="button button-primary" onClick={() => {
+                          if (seasonPracticeIndex + 1 >= questions.length) setSeasonPracticeFinished(true);
+                          else {
+                            setSeasonPracticeIndex(index => index + 1);
+                            setSeasonPracticeChoice(null);
+                            setSeasonPracticeText('');
+                            setSeasonPracticeChecked(false);
+                          }
+                        }}>{seasonPracticeIndex + 1 >= questions.length ? 'عرض النتيجة' : 'السؤال التالي'}</button>
+                      )}
+                    </div>
+                  </div>
+                );
+              })()}
+            </section>
+            <section className="panel" style={{ padding: 20, marginTop: 22 }}>
+              <div className="section-heading">
+                <div>
+                  <span className="section-kicker">RÉVISION · A1</span>
+                  <h2>اختبر حفظك للمفردات</h2>
+                  <p className="muted small">10 أسئلة قصيرة من الفصول الأربعة، مع تصحيح وشرح بعد كل إجابة.</p>
+                </div>
+                <span className="level-chip">{seasonQuizFinished ? 'اكتمل الاختبار' : 'سؤال ' + (seasonQuizIndex + 1) + ' / ' + SEASONAL_QUIZ.length}</span>
+              </div>
+              {seasonQuizFinished ? (
+                <div className="feedback feedback-detail">
+                  <strong>نتيجتك: {seasonQuizScore} / {SEASONAL_QUIZ.length}</strong>
+                  <p>أعد مراجعة الكلمات التي أخطأت فيها، ثم أعد الاختبار لتثبيت المفردات.</p>
+                  <button className="button button-primary" onClick={() => { setSeasonQuizIndex(0); setSeasonQuizAnswer(null); setSeasonQuizChecked(false); setSeasonQuizScore(0); setSeasonQuizFinished(false); }}>إعادة الاختبار</button>
+                </div>
+              ) : (
+                (() => {
+                  const question = SEASONAL_QUIZ[seasonQuizIndex];
+                  return (
+                    <div className="question-card">
+                      <strong lang="fr" dir="ltr" style={{ fontSize: 20 }}>{question.word}</strong>
+                      <div style={{ display: 'grid', gap: 9, marginTop: 16 }}>
+                        {question.options.map((option, index) => (
+                          <button
+                            key={option}
+                            className={'answer-option' + (seasonQuizAnswer === index ? ' chosen' : '')}
+                            disabled={seasonQuizChecked}
+                            onClick={() => setSeasonQuizAnswer(index)}
+                            style={{ padding: 13, textAlign: 'right', font: 'inherit', cursor: seasonQuizChecked ? 'default' : 'pointer' }}
+                          >
+                            {option}
+                          </button>
+                        ))}
+                      </div>
+                      {seasonQuizChecked && (
+                        <div className="feedback feedback-detail" style={{ marginTop: 14 }}>
+                          <strong>{seasonQuizAnswer === question.answer ? 'إجابة صحيحة ✓' : 'الإجابة الصحيحة: ' + question.options[question.answer]}</strong>
+                          <p>{question.explanation}</p>
+                        </div>
+                      )}
+                      <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', marginTop: 16 }}>
+                        {!seasonQuizChecked ? (
+                          <button className="button button-primary" disabled={seasonQuizAnswer === null} onClick={() => { setSeasonQuizChecked(true); if (seasonQuizAnswer === question.answer) setSeasonQuizScore(score => score + 1); }}>تصحيح الإجابة</button>
+                        ) : (
+                          <button className="button button-primary" onClick={() => {
+                            if (seasonQuizIndex + 1 >= SEASONAL_QUIZ.length) setSeasonQuizFinished(true);
+                            else { setSeasonQuizIndex(index => index + 1); setSeasonQuizAnswer(null); setSeasonQuizChecked(false); }
+                          }}>{seasonQuizIndex + 1 >= SEASONAL_QUIZ.length ? 'عرض النتيجة' : 'السؤال التالي'}</button>
+                        )}
+                      </div>
+                    </div>
+                  );
+                })()
+              )}
+            </section>
+          </div>
+        )}
+        {section === 'lesson' && (
+          <div className="page lesson-page">
+            <button className="back-link" onClick={() => setSection('course')}>
+              <ChevronLeft size={16} />
+              {t.course}
+            </button>
+            <div className="lesson-heading">
+              <div>
+                <span className="level-chip">{lesson.level}</span>
+                <h1>{lesson.title}</h1>
+                <p>{lesson.fr}</p>
+              </div>
+              <div className="lesson-duration">
+                <Clock3 size={15} />
+                {lesson.time}
+              </div>
+            </div>
+            <LessonGoals fr={String((lesson as { fr?: string }).fr || '')} />
+            <div className="lesson-progress">
+              <div>
+                <span>{t.completed}</span>
+                <strong>{progress[lesson.id] ? '100%' : '25%'}</strong>
+              </div>
+              <div className="progress-track">
+                <i style={{ width: progress[lesson.id] ? '100%' : '25%' }} />
+              </div>
+            </div>
+            {SHOW_TEXTBOOK_AUDIO && enUnit(lesson.id) > 0 && (<section className="panel original-audio-panel" aria-label="Original textbook audio">
+              <div className="section-heading">
+                <div>
+                  <span className="section-kicker">ENTRE NOUS 1 · AUDIO ORIGINAL</span>
+                  <h2>استمع إلى تسجيلات هذا الدرس</h2>
+                  <p className="muted small">تسجيلات الكتاب الأصلية لهذه الوحدة، مرتبة حسب نوع التدريب: استمع مرتين، ثم أعد الجمل بصوت مرتفع.</p>
+                </div>
+                <span className="level-chip">{originalTracks.filter(track => track.unit === enUnit(lesson.id)).length} تسجيل</span>
+              </div>
+              {audioLoadState === 'loading' && <p className="muted small">جارٍ تجهيز ملفات الصوت الأصلية…</p>}
+              {audioLoadState === 'error' && <p className="muted small">تعذر تحميل قائمة التسجيلات.</p>}
+              {audioLoadState === 'ready' && (
+                <div className="original-track-list">
+                  {originalTracks.filter(track => track.unit === enUnit(lesson.id)).map(track => (
+                    <div className="lesson-audio-card" key={track.name}>
+                      <div className="lesson-audio-icon"><Headphones size={19} /></div>
+                      <div className="lesson-audio-meta">
+                        <strong>{track.name.replace(/^\\d+\\s*·\\s*/, '')}</strong>
+                        <small>Unité {track.unit} · Entre Nous 1</small>
+                      </div>
+                      <audio controls preload="none" src={track.url} aria-label={track.name} onError={() => setNotice('ملف ' + track.name + ' لم يُرفع إلى موارد المنصة بعد.')} />
+                    </div>
+                  ))}
+                  {originalTracks.filter(track => track.unit === enUnit(lesson.id)).length === 0 && <p className="muted small">لا توجد تسجيلات لهذه الوحدة حالياً.</p>}
+                </div>
+              )}
+            </section>)}
+            <div className="lesson-tabs">
+              {(['vocab', 'grammar', 'quiz'] as const).map(k => (
+                <button
+                  key={k}
+                  className={tab === k ? 'selected' : ''}
+                  onClick={() => setTab(k)}
+                >
+                  {k === 'vocab'
+                    ? t.vocab
+                    : k === 'grammar'
+                      ? t.grammar
+                      : t.quiz}
+                  {k === 'quiz' && (
+                    <span className="tab-count">{quizQuestions.length}</span>
+                  )}
+                </button>
+              ))}
+            </div>
+            {tab === 'vocab' && (
+              <div className="panel vocab-panel">
+                <div className="section-heading">
+                  <div>
+                    <span className="section-kicker">{t.vocab}</span>
+                    <h2>{lesson.fr}</h2>
+                  </div>
+                  <span className="level-chip">{lesson.words.length} mots</span>
+                </div>
+                {lesson.id === 'a1-00' ? (() => {
+                  const vowels = ['A', 'E', 'I', 'O', 'U', 'Y'];
+                  const letterWords = lesson.words.filter(word => alphabetFilter === 'all' || (alphabetFilter === 'vowels' ? vowels.includes(word.fr) : !vowels.includes(word.fr)));
+                  const examples: Record<string, {sentence:string; rule:string; extra:string}> = {
+                    A:{sentence:'Mon ami est gentil.',rule:'A صوت مفتوح واضح، مثل ami.',extra:'ami = صديق · avion = طائرة'},
+                    B:{sentence:'Le bébé dort.',rule:'B يُنطق «بيه»، وصوته ثابت غالباً.',extra:'bébé = طفل · bonjour = مرحباً'},
+                    C:{sentence:'J’aime le café.',rule:'C قبل a, o, u غالباً /k/، وقبل e, i, y غالباً /s/.',extra:'café = قهوة · cinéma = سينما'},
+                    D:{sentence:'Dimanche, je dors.',rule:'D يُنطق «ديه»، وقد لا يُنطق في نهاية بعض الكلمات.',extra:'deux = اثنان · dimanche = الأحد'},
+                    E:{sentence:'Je regarde le menu.',rule:'اسم E قصير، وله أصوات متعددة داخل الكلمات؛ تعلّمها بالسماع.',extra:'école = مدرسة · le = أداة تعريف'},
+                    F:{sentence:'Ma famille est grande.',rule:'F يُنطق «إف»، وغالباً يظهر صوته /f/ في الكلمات.',extra:'famille = أسرة · français = فرنسي'},
+                    G:{sentence:'Je vais à la gare.',rule:'G قبل a, o, u غالباً /g/، وقبل e, i, y غالباً /ژ/.',extra:'gare = محطة · girafe = زرافة'},
+                    H:{sentence:'Mon hôtel est ici.',rule:'H غالباً لا يُنطق، لكن يوجد فرق بين h muet وh aspiré.',extra:'hôtel = فندق · homme = رجل'},
+                    I:{sentence:'Ici, il y a un livre.',rule:'I يُنطق «إي»، وهو من حروف العلة.',extra:'ici = هنا · idée = فكرة'},
+                    J:{sentence:'J’aime le jardin.',rule:'J يُنطق مثل «ژ» الفرنسية، وليس مثل J الإنجليزية.',extra:'jour = يوم · jardin = حديقة'},
+                    K:{sentence:'Un kilo de pommes.',rule:'K يُنطق «كا»، ويظهر غالباً في كلمات دخيلة.',extra:'kilo = كيلوغرام · kiwi = كيوي'},
+                    L:{sentence:'Le livre est là.',rule:'L يُنطق «إل»، وصوته واضح في بداية livre.',extra:'livre = كتاب · lune = قمر'},
+                    M:{sentence:'Maman aime la musique.',rule:'M يُنطق «إم»، وقد يساهم في تكوين الأصوات الأنفية.',extra:'maman = أم · maison = منزل'},
+                    N:{sentence:'La nuit est calme.',rule:'N يُنطق «إن»، وقد يساهم مع حرف علة في صوت أنفي.',extra:'nuit = ليل · neuf = تسعة'},
+                    O:{sentence:'Une orange, s’il vous plaît.',rule:'O يُنطق «أو»، ويتغير الصوت بحسب الكتابة والسياق.',extra:'orange = برتقال · hôtel = فندق'},
+                    P:{sentence:'Papa prépare le pain.',rule:'P يُنطق «پيه»، وانتبه إلى عدم إضافة حركة بعده.',extra:'papa = أب · porte = باب'},
+                    Q:{sentence:'Quatre amis arrivent.',rule:'QU تُنطق غالباً /k/، مثل quatre.',extra:'quatre = أربعة · qui = مَن'},
+                    R:{sentence:'La rue est longue.',rule:'R الفرنسية صوت حلقي؛ استمع وقلّد دون ضغط.',extra:'rue = شارع · rouge = أحمر'},
+                    S:{sentence:'Le soleil brille.',rule:'S بين حرفين صوتيين قد تُنطق /z/، وفي مواضع أخرى /s/.',extra:'soleil = شمس · maison = منزل'},
+                    T:{sentence:'La table est petite.',rule:'T يُنطق «تيه»، وقد لا يُنطق في نهاية بعض الكلمات.',extra:'table = طاولة · petit = صغير'},
+                    U:{sentence:'Tu habites dans la rue.',rule:'U الفرنسي صوت خاص: دوّر الشفتين مع إبقاء اللسان قريباً من وضع «إي».',extra:'une = واحدة · tu = أنت'},
+                    V:{sentence:'La ville est belle.',rule:'V يُنطق «ڤيه»، مع ملامسة الأسنان العليا للشفة السفلى.',extra:'ville = مدينة · vélo = دراجة'},
+                    W:{sentence:'Le wagon est grand.',rule:'W اسمه double vé، ويظهر في كلمات دخيلة.',extra:'wagon = عربة · week-end = عطلة نهاية الأسبوع'},
+                    X:{sentence:'Je prends un taxi.',rule:'X اسمه «إكس»، وقد يُنطق /ks/ أو /gz/ بحسب الكلمة.',extra:'taxi = سيارة أجرة · exercice = تمرين'},
+                    Y:{sentence:'J’aime le yaourt.',rule:'Y اسمه i grec، وقد يعمل حرف علة.',extra:'yaourt = لبن · yoga = يوغا'},
+                    Z:{sentence:'Zéro, c’est facile.',rule:'Z يُنطق «زيد»، وصوته غالباً /z/.',extra:'zéro = صفر · zone = منطقة'}
+                  };
+                  const speakFrench = (text:string, rate=0.78) => {
+                    if (!('speechSynthesis' in window)) { setNotice('النطق الصوتي غير مدعوم في هذا المتصفح.'); return; }
+                    const utterance = new SpeechSynthesisUtterance(text);
+                    utterance.lang = 'fr-FR'; utterance.rate = rate;
+                    const voices = window.speechSynthesis.getVoices();
+                    const voice = voices.find(item => (item.voiceURI || item.name) === selectedFrenchVoice) || voices.find(item => /^fr[-_]/i.test(item.lang));
+                    if (voice) utterance.voice = voice;
+                    window.speechSynthesis.cancel(); window.speechSynthesis.speak(utterance);
+                  };
+                  const letterNames: Record<string,string> = {A:'a',B:'bé',C:'cé',D:'dé',E:'e',F:'effe',G:'gé',H:'ache',I:'i',J:'ji',K:'ka',L:'elle',M:'emme',N:'enne',O:'o',P:'pé',Q:'ku',R:'erre',S:'esse',T:'té',U:'u',V:'vé',W:'double vé',X:'ixe',Y:'i grec',Z:'zède'};
+                  return <section className="alphabet-learning" dir="rtl">
+                    <div className="alphabet-filter" role="group" aria-label="تصنيف الحروف">
+                      <button className={alphabetFilter==='all'?'active':''} onClick={()=>setAlphabetFilter('all')}>الكل <span>26</span></button>
+                      <button className={alphabetFilter==='vowels'?'active':''} onClick={()=>setAlphabetFilter('vowels')}>حروف العلة <span>6</span></button>
+                      <button className={alphabetFilter==='other'?'active':''} onClick={()=>setAlphabetFilter('other')}>حروف أخرى <span>20</span></button>
+                    </div>
+                    <p className="alphabet-hint">ابدأ باسم الحرف، ثم استمع إلى الكلمة والجملة. اضغط «القواعد والأمثلة» لفتح ملاحظة النطق.</p>
+                    <div className="alphabet-grid">
+                      {letterWords.map(word => {
+                        const letter=word.fr;
+                        const parts=word.ar.split(' — ');
+                        const pronunciation=parts[0] || '';
+                        const example=parts[1] || '';
+                        const opened=expandedLetter===letter;
+                        const data=examples[letter] || examples.A;
+                        return <article className="alphabet-card" key={letter}>
+                          <div className="alphabet-card-top">
+                            <div className="alphabet-letter" lang="fr">{letter}</div>
+                            <div className="alphabet-info"><small>اسم الحرف</small><strong>{pronunciation}</strong><span lang="fr" dir="ltr">{example}</span><em>{word.en.split(' = ')[1] || word.en}</em></div>
+                          </div>
+                          <div className="alphabet-actions">
+                            <button onClick={()=>speakFrench(letterNames[letter] || letter)}>◖ الحرف</button>
+                            <button onClick={()=>speakFrench(example.replace(/\s*\(.*/,''))}>▶ الكلمة</button>
+                            <button onClick={()=>speakFrench(data.sentence,0.82)}>☷ الجملة</button>
+                          </div>
+                          <button className="alphabet-rule-toggle" onClick={()=>setExpandedLetter(opened?'':letter)} aria-expanded={opened}>
+                            <span>القواعد والأمثلة</span><b>{letter==='A'?5:letter==='C'||letter==='G'?5:letter==='E'?9:letter==='J'||letter==='W'?6:4}</b><span>{opened?'−':'‹'}</span>
+                          </button>
+                          {opened && <div className="alphabet-rule"><p>{data.rule}</p><small>{data.extra}</small><div lang="fr" dir="ltr">{data.sentence}</div><button onClick={()=>speakFrench(data.sentence)}>استمع إلى المثال</button></div>}
+                        </article>;
+                      })}
+                    </div>
+                    <div className="alphabet-method"><strong>طريقة التعلّم المقترحة</strong><ol><li>انظر إلى الحرف وقل اسمه ثلاث مرات.</li><li>استمع إلى اسم الحرف ثم كرّره.</li><li>استمع إلى الكلمة المثال وردّدها ببطء.</li><li>استمع إلى الجملة، ثم اقرأها بصوتك.</li><li>افتح القواعد والأمثلة ولاحظ صوت الحرف داخل الكلمة.</li></ol><p>ملاحظة: الكتابة العربية تقريبية فقط. حرف Y قد يعمل حرف علة، لذلك أدرجناه مع حروف العلة للتعلّم.</p></div>
+                  </section>;
+                })() : <div className="vocab-list">
+                  {lesson.words.map((w, i) => (
+                    <div className="vocab-row" key={w.fr}>
+                      <span className="word-index">
+                        {String(i + 1).padStart(2, '0')}
+                      </span>
+                      <div className="word-main">
+                        <strong>{w.fr}</strong>
+                        <small>{w.en}</small>
+                      </div>
+                      <span className="word-ar">{w.ar}</span>
+                      <button
+                        className="sound-button"
+                        title="Listen to French pronunciation"
+                        onClick={() => {
+                          if (!('speechSynthesis' in window) || !('SpeechSynthesisUtterance' in window)) {
+                            setNotice('النطق الصوتي غير مدعوم في هذا المتصفح. افتح المنصة في Chrome أو Safari محدّثًا.');
+                            return;
+                          }
+                          const engine = window.speechSynthesis;
+                          try {
+                            engine.cancel();
+                            // Speak the French letter name explicitly so the browser cannot expand it to “majuscule/minuscule”.
+                            const frenchLetterNames: Record<string, string> = {
+                              A: 'a', B: 'bé', C: 'cé', D: 'dé', E: 'e', F: 'effe', G: 'gé', H: 'ache',
+                              I: 'i', J: 'ji', K: 'ka', L: 'elle', M: 'emme', N: 'enne', O: 'o', P: 'pé',
+                              Q: 'ku', R: 'erre', S: 'esse', T: 'té', U: 'u', V: 'vé', W: 'double vé',
+                              X: 'ixe', Y: 'i grec', Z: 'zède'
+                            };
+                            const letter = w.fr.trim().split(/\s+/)[0].toUpperCase();
+                            const spokenText = lesson.id === 'a1-00'
+                              ? (frenchLetterNames[letter] || letter)
+                              : w.fr.replace(/…/g, '.').trim();
+                            const utterance = new SpeechSynthesisUtterance(spokenText);
+                            utterance.lang = 'fr-FR';
+                            utterance.rate = 0.82;
+                            utterance.pitch = 1;
+                            utterance.volume = 1;
+                            const chooseVoice = () => {
+                              const voices = engine.getVoices();
+                              return voices.find(voice => (voice.voiceURI || voice.name) === selectedFrenchVoice)
+                                || voices.find(voice => /^fr[-_]/i.test(voice.lang) && /premium|enhanced|natural|amelie|audrey/i.test(voice.name))
+                                || voices.find(voice => /^fr[-_]/i.test(voice.lang))
+                                || null;
+                            };
+                            const voice = chooseVoice();
+                            if (voice) utterance.voice = voice;
+                            utterance.onstart = () => {
+                              if (lesson.id !== 'a1-00') setNotice('🔊 جارٍ نطق: ' + w.fr);
+                            };
+                            utterance.onend = () => {
+                              if (lesson.id !== 'a1-00') setNotice('اكتمل النطق: ' + w.fr);
+                            };
+                            utterance.onerror = event => {
+                              const reason = event.error || 'unknown';
+                              setNotice('تعذّر تشغيل الصوت (' + reason + '). تحقق من مستوى الصوت، ثم جرّب «تجربة الصوت الفرنسي».');
+                            };
+                            engine.resume();
+                            engine.speak(utterance);
+                            if (lesson.id !== 'a1-00') setNotice('جارٍ تجهيز الصوت الفرنسي…');
+                            window.setTimeout(() => {
+                              if (lesson.id !== 'a1-00' && !engine.speaking && !engine.pending) {
+                                setNotice('لم يبدأ الصوت. قد لا تتوفر أصوات فرنسية على الجهاز؛ افتح إعدادات macOS للصوت أو جرّب صوتًا آخر في المنصة.');
+                              }
+                            }, 1800);
+                          } catch {
+                            setNotice('تعذّر بدء النطق. أعد تحميل الصفحة وحاول مرة أخرى.');
+                          }
+                        }}
+                      >
+                        <Headphones size={17} />
+                      </button>
+                    </div>
+                  ))}
+                </div>}
+                <div className="lesson-footer">
+                  <span className="muted small">
+                    💡 اقرأ الكلمة بصوت مرتفع ثم استمع إلى النطق.
+                  </span>
+                  <button
+                    className="button button-primary"
+                    onClick={() => setTab('grammar')}
+                  >
+                    {t.grammar}
+                    <ChevronLeft size={17} />
+                  </button>
+                </div>
+              </div>
+            )}
+            {tab === 'grammar' && (
+              <div className="panel grammar-panel">
+                <div className="grammar-symbol">Aa</div>
+                <span className="section-kicker">{t.grammar}</span>
+                <h2>{lesson.title}</h2>
+                <p className="grammar-summary"><b>الخلاصة: </b><Mixed text={lesson.grammar} /></p>
+                <LessonPlus fr={String((lesson as { fr?: string }).fr || '')} showGoals={false} />
+                {lesson.id === 'a1-03' && (
+                  <div className="panel foundation-detail-panel gender-number-lesson" style={{ marginTop: 18, padding: 20, display: 'grid', gap: 18 }}>
+                    <div><span className="section-kicker">GRAMMAIRE · A1–A2</span><h3>1. كيف نعرف جنس الاسم الفرنسي؟</h3><p>كل اسم فرنسي له جنس نحوي: مذكر (masculin) أو مؤنث (féminin). احفظ الاسم دائماً مع أداته، لا منفرداً: <b dir="ltr">le livre</b> و<b dir="ltr">la table</b>. الأداة قرينة مفيدة، لكن لا توجد قاعدة شكلية مضمونة لكل الأسماء.</p>
+                      <div className="vocabulary-word-grid">{[{fr:'le livre',ar:'الكتاب',note:'مذكر'},{fr:'un étudiant',ar:'طالب',note:'مذكر'},{fr:'la table',ar:'الطاولة',note:'مؤنث'},{fr:'une étudiante',ar:'طالبة',note:'مؤنث'}].map(item=><article className="vocabulary-word-card" key={item.fr}><strong dir="ltr">{item.fr}</strong><span className="vocabulary-arabic">{item.ar} · {item.note}</span></article>)}</div>
+                    </div>
+                    <div><h3>2. أسماء شائعة مع جنسها ومعناها ({GENDER_NOUNS.length} مفردة)</h3><p>ابحث بصرياً عن الأسماء وتعلّمها مع أداة التعريف. الاستماع إلى النطق متاح لكل بطاقة.</p>
+                      <div className="vocabulary-word-grid">{GENDER_NOUNS.map(item=><article className="vocabulary-word-card" key={item.fr}><div className="vocabulary-word-top"><span>{item.gender === 'm' ? '🔵' : '🌸'}</span><small>{item.gender === 'm' ? 'Masculin · مذكر' : 'Féminin · مؤنث'}</small><button type="button" aria-label={'استمع إلى '+item.fr} onClick={()=>{if(!('speechSynthesis' in window))return;window.speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(item.fr);u.lang='fr-FR';u.rate=.78;window.speechSynthesis.speak(u);}}>🔊</button></div><strong dir="ltr" lang="fr">{item.fr}</strong><span className="vocabulary-arabic">{item.ar}</span></article>)}</div>
+                    </div>
+                    <div><h3>3. تأنيث أسماء الأشخاص والمهن</h3><p>تختلف صيغة المؤنث بحسب نهاية الاسم: قد نضيف -e، أو نغيّر النهاية إلى -euse أو -rice أو -ère، وبعض الكلمات لا تتغير كتابتها.</p><div className="vocabulary-word-grid">{GENDER_PROFESSIONS.map(item=><article className="vocabulary-word-card" key={item[0]}><strong dir="ltr">{item[0]} → {item[1]}</strong><span className="vocabulary-arabic">{item[2]}</span></article>)}</div></div>
+                    <div><h3>4. توافق الصفات مع الاسم</h3><p>تتبع الصفة جنس الاسم وعدده غالباً. في المؤنث نضيف -e في كثير من الحالات، وقد تتغير النهاية أو يتغير شكل الصفة.</p><div className="vocabulary-word-grid">{GENDER_ADJECTIVE_EXAMPLES.map(item=><article className="vocabulary-word-card" key={item[0]}><strong dir="ltr">{item[0]}</strong><strong dir="ltr" style={{color:'#4057c8'}}>{item[1]}</strong><span className="vocabulary-arabic">{item[2]}</span></article>)}</div></div>
+                    <div><h3>5. تكوين الجمع: القواعد والأنماط والاستثناءات</h3><p>الأداة الأساسية للجمع هي <b dir="ltr">les</b> في المعرفة و<b dir="ltr">des</b> في التنكير. غالباً نضيف -s، لكن النهايات -s/-x/-z و-eau/-au/-eu و-al و-ou لها أنماط مختلفة واستثناءات.</p><div style={{display:'grid',gap:12}}>{GENDER_PLURAL_GROUPS.map(group=><article className="question-card" key={group.title}><h4>{group.title}</h4><p>{group.rule}</p><div className="vocabulary-word-grid">{group.examples.map(example=><div className="vocabulary-word-card" key={example[0]}><strong dir="ltr">{example[0]} → {example[1]}</strong><span className="vocabulary-arabic">{example[2]}</span></div>)}</div></article>)}</div></div>
+                    <div><h3>6. تذكير سريع قبل الاختبار</h3><ul><li>احفظ كل اسم مع le أو la أو l’.</li><li>لا تعتمد على نهاية الكلمة وحدها لتحديد الجنس؛ توجد استثناءات.</li><li>في الجمع راقب نهاية الاسم: -s/-x/-z، -eau/-au/-eu، -al، -ou.</li><li>طابق الصفة مع الاسم في الجنس والعدد.</li><li>استخدم <b dir="ltr">C’est un étudiant / Ce sont des étudiants</b> عند التعريف بالمفرد والجمع.</li></ul><div className="example-box"><strong>مهمة تطبيقية</strong><div className="example-french" dir="ltr" lang="fr">C’est un étudiant sérieux. → Ce sont des étudiants sérieux.</div><span>اقرأ المثال، لاحظ الانتقال من المفرد إلى الجمع، ثم كوّن مثالاً من عندك.</span></div></div>
+                    <div className="lesson-footer"><span className="muted small">اختبر فهمك عبر 50 سؤالاً مع التصحيح والتفسير.</span><button className="button button-primary" onClick={()=>setTab('quiz')}>ابدأ اختبار الجنس والعدد (50 سؤالاً) <ChevronLeft size={17}/></button></div>
+
+                  </div>
+                )}
+                {lesson.level === 'Pré-A1' && PRE_A1_DETAILS[lesson.id] && (
+                  <div className="panel foundation-detail-panel" style={{ marginTop: 18, padding: 20 }}>
+                    <span className="section-kicker">PREMIERS PAS · دليل الدرس</span>
+                    <h3>هدف الدرس</h3><p>{PRE_A1_DETAILS[lesson.id].objective}</p>
+                    <h3>الشرح التفصيلي</h3><p>{PRE_A1_DETAILS[lesson.id].explanation}</p>
+                    <h3>عبارات أساسية مع الترجمة</h3>
+                    <div className="vocab-list">{PRE_A1_DETAILS[lesson.id].phrases.map((phrase, index) => <div className="vocab-row" key={phrase.fr}><span className="word-index">{String(index + 1).padStart(2, '0')}</span><div className="word-main"><strong lang="fr" dir="ltr">{phrase.fr}</strong><small>{phrase.ar}</small><small className="muted">{phrase.note}</small></div><button className="sound-button" onClick={() => { try { const utterance = new SpeechSynthesisUtterance(phrase.fr); utterance.lang = 'fr-FR'; utterance.rate = 0.82; window.speechSynthesis.speak(utterance); } catch { setNotice('تعذّر تشغيل النطق في هذا المتصفح.'); } }} aria-label={'استمع إلى ' + phrase.fr}><Headphones size={16} /></button></div>)}</div>
+                    <h3>حوار بالفرنسية</h3><p dir="ltr" lang="fr" style={{whiteSpace:'pre-line',lineHeight:1.9}}>{PRE_A1_DETAILS[lesson.id].dialogue}</p>
+                    <h3>ترجمة الحوار</h3><p style={{whiteSpace:'pre-line',lineHeight:1.9}}>{PRE_A1_DETAILS[lesson.id].translation}</p>
+                    <h3>ملاحظات النطق</h3><p>{PRE_A1_DETAILS[lesson.id].pronunciation}</p>
+                    <h3>تطبيق عملي</h3><ul>{PRE_A1_DETAILS[lesson.id].practice.map((task,index)=><li key={index}>{task}</li>)}</ul>
+                    <div className="example-box"><strong>مهمة تواصل قصيرة</strong><div className="example-french" lang="fr" dir="ltr">{PRE_A1_DETAILS[lesson.id].phrases[0].fr}</div><span>اقرأ العبارة، استمع إليها، ثم استخدمها في موقف من حياتك.</span></div>
+                  </div>
+                )}
+
+                {lesson.level !== 'Pré-A1' && lesson.level !== 'A1' && (
+                  <div className="panel foundation-detail-panel" style={{ marginTop: 18, padding: 20 }}>
+                    <span className="section-kicker">{lesson.level} · دليل المستوى</span>
+                    <h3>هدف الدرس</h3><p>{(lesson as any).objective}</p>
+                    <h3>الشرح والقواعد بالتفصيل</h3><p>{lesson.grammar}</p>
+                    <h3>حوار تطبيقي بالفرنسية</h3><p dir="ltr" lang="fr" style={{whiteSpace:'pre-line',lineHeight:1.9}}>{(lesson as any).dialogue}</p>
+                    <h3>ترجمة الحوار</h3><p style={{whiteSpace:'pre-line',lineHeight:1.9}}>{(lesson as any).translation}</p>
+                    <h3>ملاحظات النطق والأداء</h3><p>{(lesson as any).pronunciation}</p>
+                    <h3>تطبيقات ومهام إنتاج اللغة</h3><ul>{(((lesson as any).practice as string[] | undefined) || ['اكتب مثالاً من حياتك باستخدام قاعدة الدرس.','اقرأ المثال بصوت مرتفع وسجّل إجابتك للمراجعة.']).map((task,index)=><li key={index}>{task}</li>)}</ul>
+                    <div className="example-box"><strong>مهمة تواصل</strong><div className="example-french" dir="ltr" lang="fr">{lesson.fr}</div><span>أنجز المهمة كتابةً ثم سجّل إجابتك شفهياً وراجع وضوح الفكرة ودقة اللغة.</span></div>
+                  </div>
+                )}
+
+                {lesson.level === 'A1' && <div className="panel" style={{ marginTop: 18, padding: 20 }}>
+                  <h3>شرح مبسّط وأمثلة عملية</h3>
+                  <p>{({
+                    'a1-01': 'التحية الرسمية: Bonjour, Monsieur/Madame. التعارف: Comment vous appelez-vous ? — Je m’appelle Karim. للسؤال عن الحال: Comment allez-vous ? — Très bien, merci. Et vous ? عند المغادرة: Au revoir, à bientôt. استخدم vous مع الأشخاص الذين لا تعرفهم أو في المواقف الرسمية، وtu مع الأصدقاء والأطفال.',
+                    'a1-02': 'ضمائر الفاعل: je أنا، tu أنت، il هو، elle هي، nous نحن، vous أنتم/حضرتك، ils هم، elles هنّ. في أفعال -er نحذف -er ونضيف: e, es, e, ons, ez, ent. مثال parler: je parle, tu parles, il parle, nous parlons, vous parlez, ils parlent. انتبه: نهايتا -e و-es و-ent غالباً لا تُنطق منفصلة. أمثلة: J’habite à Nancy. Nous étudions le français. Vous travaillez ici ?',
+                    'a1-03': 'أدوات التعريف: le للمذكر، la للمؤنث، l’ قبل حرف صوتي أو h صامت، les للجمع. أدوات التنكير: un للمذكر، une للمؤنث، des للجمع. أمثلة: un livre → le livre؛ une école → l’école؛ des amis → les amis. غالباً نضيف s للجمع في الكتابة: une étudiante / des étudiantes، لكن توجد استثناءات. احفظ الاسم مع أداته من البداية.',
+                    'a1-04': 'أفراد الأسرة: les parents الوالدان، le frère الأخ، la sœur الأخت، le fils الابن، la fille الابنة. العمر مع avoir: J’ai trente ans. معلومات شخصية: Je suis irakien. J’habite à Nancy. Mon adresse est… Mon numéro de téléphone est… للسؤال: Quel âge avez-vous ? Où habitez-vous ? Quelle est votre nationalité ? لا تقل Je suis trente ans؛ الصحيح J’ai trente ans.',
+                    'a1-05': 'للسؤال عن المكان: Où est la gare ? أين المحطة؟ Où se trouve la pharmacie ? أين الصيدلية؟ الاتجاهات: à gauche يساراً، à droite يميناً، tout droit إلى الأمام، près de قريب من، en face de مقابل، à côté de بجانب. مثال: La banque est à côté de la poste. — Continuez tout droit, puis tournez à gauche. استخدم s’il vous plaît وmerci عند طلب المساعدة.',
+                    'a1-06': 'الطلب المهذب: Je voudrais un café, s’il vous plaît. أود قهوة من فضلك. De l’eau, s’il vous plaît. ماء من فضلك. Je prends un thé. سآخذ شايًا. للتكلفة: C’est combien ? كم السعر؟ L’addition, s’il vous plaît. الفاتورة من فضلك. مفردات: le fromage الجبن، le lait الحليب، le thé الشاي، le jus العصير، le sucre السكر. لاحظ: Je voudrais ألطف من الأمر المباشر.',
+                    'a1-07': 'أيام الأسبوع: lundi الاثنين، mardi الثلاثاء، mercredi الأربعاء، jeudi الخميس، vendredi الجمعة، samedi السبت، dimanche الأحد. الوقت: Il est huit heures. الساعة الثامنة. À neuf heures في الساعة التاسعة. السؤال: Quelle heure est-il ? وما اليوم؟ Quel jour sommes-nous ? لتحديد موعد: J’ai un rendez-vous lundi à dix heures. الموعد يوم الاثنين الساعة العاشرة. aujourd’hui اليوم، demain غداً, hier أمس.',
+                    'a1-08': 'السعر: Ça coûte combien ? كم ثمنه؟ Vous avez cette chemise en bleu ? هل لديكم هذا القميص بالأزرق؟ Vous avez quelle taille ? ما المقاس المتوفر؟ Je peux essayer ? هل يمكنني التجربة؟ Je prends celui-ci. سأختار هذا. cher/chère غالٍ/غالية، bon marché رخيص، petit/petite صغير، grand/grande كبير. عند الدفع: Je paie par carte. سأدفع بالبطاقة. Gardez la monnaie. احتفظ بالباقي.'
+                  } as Record<string, string>)[lesson.id]}</p>
+                  <h3>حوار قصير</h3>
+                  <p style={{ whiteSpace: 'pre-line' }}>{({
+                    'a1-01': 'A : Bonjour ! Comment vous appelez-vous ?\nB : Je m’appelle Karim. Et vous ?\nA : Moi, c’est Nadia. Enchantée !\nB : Enchanté. Comment allez-vous ?\nA : Très bien, merci.',
+                    'a1-02': 'A : Vous habitez où ?\nB : J’habite à Nancy et j’étudie le français.\nA : Vous parlez français ?\nB : Un peu. Je parle arabe et anglais aussi.',
+                    'a1-03': 'A : Qu’est-ce que c’est ?\nB : C’est un livre et une carte.\nA : Et là ?\nB : Ce sont des étudiants. L’étudiante est dans la classe.',
+                    'a1-04': 'A : Vous avez des enfants ?\nB : Oui, j’ai trois enfants.\nA : Quel âge avez-vous ?\nB : J’ai trente ans. J’habite à Nancy.',
+                    'a1-05': 'A : Excusez-moi, où est la gare ?\nB : Allez tout droit, puis tournez à droite.\nA : C’est loin ?\nB : Non, c’est à côté de la banque.\nA : Merci beaucoup !',
+                    'a1-06': 'Serveur : Bonjour, vous désirez ?\nClient : Je voudrais un café et de l’eau, s’il vous plaît.\nServeur : Bien sûr. Autre chose ?\nClient : Non, merci. L’addition, s’il vous plaît.',
+                    'a1-07': 'A : Quelle heure est-il ?\nB : Il est huit heures.\nA : Nous avons rendez-vous à neuf heures, lundi.\nB : D’accord. À demain !',
+                    'a1-08': 'Client : Bonjour, combien coûte cette chemise ?\nVendeur : Elle coûte vingt euros.\nClient : Vous avez une taille moyenne ?\nVendeur : Oui, voici.\nClient : Merci, je la prends. Je peux payer par carte ?'
+                  } as Record<string, string>)[lesson.id]}</p>
+                  <h3>تدرّب بنفسك</h3>
+                  <ul>
+                    {((({
+                      'a1-01': ['قدّم نفسك في 3 جمل: التحية والاسم والسؤال عن الحال.', 'سجّل صوتك وأعد الاستماع إلى النطق.'],
+                      'a1-02': ['صرّف parler مع الضمائر السبعة كتابةً.', 'اكتب جملتين: أين تسكن وماذا تدرس.'],
+                      'a1-03': ['اكتب 5 أسماء مع أداة التعريف المناسبة.', 'حوّل un livre وune amie إلى الجمع.'],
+                      'a1-04': ['عرّف بثلاثة أفراد من أسرتك.', 'اكتب عمرك ومدينتك وجنسيتك بالفرنسية.'],
+                      'a1-05': ['اشرح طريقاً من بيتك إلى محطة القطار.', 'كوّن سؤالين باستخدام Où est… ?'],
+                      'a1-06': ['اطلب مشروباً وطعاماً بأدب في مقهى.', 'تدرّب على سؤال السعر وطلب الفاتورة.'],
+                      'a1-07': ['قل الوقت لثلاث ساعات مختلفة.', 'حدّد موعداً في يوم وساعة باستخدام à.'],
+                      'a1-08': ['اسأل عن سعر قطعة ملابس ومقاسها.', 'مثّل حوار شراء قصيراً من 4 جمل.']
+                    } as Record<string, string[]>)[lesson.id]) || ['اكتب جملتين باستخدام مفردات الدرس.','تدرّب على قراءة الجمل بصوت مرتفع.']).map((task, index) => <li key={index}>{task}</li>)}
+                  </ul>
+                </div>}
+                <div className="example-box">
+                  <strong>Exemple</strong>
+                  <div className="example-french">
+                    {lesson.id === 'a1-01'
+                      ? 'Je m’appelle Karim.'
+                      : lesson.id === 'a1-02'
+                        ? 'Nous parlons français.'
+                        : lesson.id === 'a1-03'
+                          ? 'Le livre et la maison.'
+                          : ({
+                              'a1-04': 'J’ai trente ans.',
+                              'a1-05': 'Excusez-moi, où est la gare ?',
+                              'a1-06': 'Je voudrais un café, s’il vous plaît.',
+                              'a1-07': 'Il est huit heures.',
+                              'a1-08': 'Ça coûte combien ?'
+                            } as Record<string, string>)[lesson.id]
+                            || PRE_A1_DETAILS[lesson.id]?.phrases?.[1]?.fr
+                            || (lesson as { words?: { fr: string }[] }).words?.[0]?.fr
+                            || ''}
+                  </div>
+                  <span>لاحظ تركيب الجملة ثم حاول تكوين مثال من حياتك.</span>
+                </div>
+            <section className="panel workshop-panel" aria-label="Writing and speaking workshop">
+                <div className="section-heading workshop-heading"><div><span className="section-kicker">ATELIER A1 · Écrire et parler</span><h2>ورشة الكتابة وتكوين الجمل والتحدث</h2><p className="muted small">تدرّب خطوة بخطوة: رتّب الكلمات، اكتب إجابتك، ثم استمع إلى نطقك.</p></div><span className="level-chip">A1</span></div>
+                <article className="workshop-card">
+                  <div className="workshop-card-heading"><span className="workshop-step">1</span><div><strong>تكوين جملة بالترتيب الصحيح</strong><p>{writingTask.prompt}</p></div></div>
+                  <p className="workshop-hint">تلميح: {writingTask.hint}</p>
+                  <div className="workshop-word-pool">{[...writingTask.parts].sort((a,b)=>a.localeCompare(b)).map((part,i)=><button type="button" key={part+i} className="workshop-word-chip" onClick={()=>{setSentenceParts(p=>[...p,part]);setSentenceFeedback('');}}>{part}</button>)}</div>
+                  <div className="workshop-answer-label">جملتك</div>
+                  <div className="workshop-answer" aria-live="polite">{sentenceParts.length ? sentenceParts.map((part,i)=><button type="button" className="workshop-selected-word" key={part+i} onClick={()=>{setSentenceParts(p=>p.filter((_,index)=>index!==i));setSentenceFeedback('');}} title="إزالة الكلمة">{part}<span aria-hidden="true">×</span></button>) : <span className="muted">اضغط الكلمات بالترتيب لتكوين جملة…</span>}</div>
+                  <div className="workshop-actions"><button type="button" className="workshop-action primary" onClick={checkSentence}>تحقق من الجملة</button><button type="button" className="workshop-action" onClick={()=>{setSentenceParts([]);setSentenceFeedback('');}}>إعادة المحاولة</button><button type="button" className="workshop-action" onClick={()=>{const u=new SpeechSynthesisUtterance(writingTask.model);u.lang='fr-FR';u.rate=.78;window.speechSynthesis.cancel();window.speechSynthesis.speak(u);}}>استمع إلى النموذج</button></div>
+                  {sentenceFeedback && <p role="status" className="workshop-feedback">{sentenceFeedback}</p>}
+                  <details className="workshop-model"><summary>عرض الجملة النموذجية والترجمة</summary><p lang="fr">{writingTask.model}</p><p dir="rtl">{lesson.id==='a1-01'?'اسمي كريم. أسكن في نانسي.':lesson.id==='a1-02'?'أتحدث العربية وأدرس الفرنسية.':lesson.id==='a1-03'?'الكتاب ممتع. المنزل كبير.':lesson.id==='a1-04'?'في أسرتي أربعة أشخاص. اسم أبي علي. لدي أخت.':lesson.id==='a1-05'?'اذهب مباشرة ثم انعطف يساراً. المحطة على اليمين.':lesson.id==='a1-06'?'مرحباً، أريد قهوة من فضلك. شكراً.':lesson.id==='a1-07'?'اليوم الاثنين. لدي موعد في التاسعة.':'أبحث عن قميص أزرق. كم ثمنه؟ سأشتريه.'}</p></details>
+                </article>
+                <article className="workshop-card">
+                  <div className="workshop-card-heading"><span className="workshop-step">2</span><div><strong>كتابة جمل قصيرة بالفرنسية</strong><p>اكتب إجابتك عن الموضوع أعلاه، وابدأ بجملة واحدة ثم وسّعها تدريجياً.</p></div></div>
+                  <label htmlFor="a1-writing" className="workshop-label">مساحة الكتابة</label>
+                  <textarea id="a1-writing" className="workshop-textarea" rows={6} value={writing[lesson.id] || ''} onChange={e=>setWriting(p=>({...p,[lesson.id]:e.target.value}))} placeholder="Je m’appelle… J’habite à… J’aime…" />
+                  <div className="workshop-actions"><button type="button" className="workshop-action primary" onClick={()=>{if(!writing[lesson.id]?.trim()){setNotice('اكتب جملة أولاً ثم استمع إليها.');return;}const u=new SpeechSynthesisUtterance(writing[lesson.id]);u.lang='fr-FR';u.rate=.78;window.speechSynthesis.cancel();window.speechSynthesis.speak(u);}}>استمع إلى كتابتي</button><button type="button" className="workshop-action" onClick={()=>setWriting(p=>({...p,[lesson.id]:''}))}>مسح الكتابة</button></div>
+                  <p className="workshop-note">{learningSyncStatus === 'synced' ? 'تمت مزامنة تقدمك ومسودات الكتابة مع حسابك، ويمكنك استعادتها عند تسجيل الدخول من جهاز آخر.' : learningSyncStatus === 'saving' ? 'يجري حفظ تقدمك ومسوداتك في حسابك…' : learningSyncStatus === 'loading' ? 'يجري تحميل تقدمك ومسوداتك من حسابك…' : 'المزامنة السحابية غير متاحة حالياً؛ تبقى كتابتك محفوظة محلياً على هذا الجهاز حتى عودة الاتصال.'}</p>
+                </article>
+                <article className="workshop-card">
+                  <div className="workshop-card-heading"><span className="workshop-step">3</span><div><strong>التسجيل والتدرّب على النطق</strong><p>اقرأ الجملة النموذجية أو ما كتبته، ثم سجّل صوتك واستمع إليه.</p></div></div>
+                  <div className="workshop-record-controls">{!recording ? <button type="button" className="workshop-record-button" onClick={startRecording}><Mic size={19}/> ابدأ التسجيل</button> : <button type="button" className="workshop-record-button recording" onClick={stopRecording}>إيقاف التسجيل</button>}{recordedAudio && <audio className="workshop-audio" controls src={recordedAudio} />}</div>
+                  {recordingMessage && <p role="status" className="workshop-note">{recordingMessage}</p>}
+                  <p className="workshop-note">التسجيل متاح للاستماع في هذه الجلسة فقط؛ لا يُحفظ في حسابك أو يُرسل إلى المدرّس.</p>
+                </article>
+              </section>
+                {['Pré-A1', 'A1'].includes(lesson.level) ? (
+            <section className="podcast-section" aria-label="Podcast français avec traduction">
+                <div className="podcast-heading">
+                  <div className="podcast-heading-icon"><Headphones size={23} /></div>
+                  <div>
+                    <span className="section-kicker">PETIT PODCAST · A1</span>
+                    <h2>حلقة استماع مرتبطة بالدرس</h2>
+                    <p>استمع إلى الحلقة بعد التدريب، ثم انتقل إلى الاختبار.</p>
+                  </div>
+                  <span className="level-chip">حلقة الدرس</span>
+                </div>
+                <div className="podcast-grid">
+                  {podcasts.filter(item => item.id === podcastForLesson(String((lesson as { fr?: string }).fr || '') + ' ' + lesson.title, Math.max(0, lessons.findIndex(other => other.id === lesson.id)))).map((episode) => {
+                    const frenchKey = episode.id + '-fr';
+                    const arabicKey = episode.id + '-ar';
+                    const active = playingPodcast === frenchKey || playingPodcast === arabicKey;
+                    const topicIcons = ['👋', '☀️', '📚', '👨‍👩‍👧‍👦', '🗺️', '☕', '🕒', '🛍️'];
+                    const speakEpisode = (text: string, language: string, key: string, rate: number) => {
+                      if (!('speechSynthesis' in window) || !('SpeechSynthesisUtterance' in window)) {
+                        setNotice('النطق غير مدعوم في هذا المتصفح. جرّب Chrome أو Safari محدّثاً.');
+                        return;
+                      }
+                      const engine = window.speechSynthesis;
+                      if (playingPodcast === key) {
+                        engine.cancel();
+                        setPlayingPodcast('');
+                        return;
+                      }
+                      engine.cancel();
+                      const utterance = new SpeechSynthesisUtterance(text);
+                      utterance.lang = language;
+                      utterance.rate = rate;
+                      utterance.pitch = 1;
+                      const voices = engine.getVoices();
+                      const isFrench = language.toLowerCase().startsWith('fr');
+                      const chosenName = isFrench ? selectedFrenchVoice : selectedArabicVoice;
+                      const prefix = isFrench ? 'fr' : 'ar';
+                      const voice = voices.find(item => (item.voiceURI || item.name) === chosenName)
+                        || voices.find(item => item.lang.toLowerCase().startsWith(prefix) && /premium|enhanced|natural|amelie|audrey/i.test(item.name))
+                        || voices.find(item => item.lang.toLowerCase().startsWith(prefix))
+                        || null;
+                      if (voice) utterance.voice = voice;
+                      utterance.onstart = () => setNotice(language === 'fr-FR' ? 'استمع إلى الفرنسية: ' + episode.title : 'استمع إلى الترجمة العربية: ' + episode.title);
+                      utterance.onend = () => setPlayingPodcast('');
+                      utterance.onerror = () => { setPlayingPodcast(''); setNotice('تعذر تشغيل الصوت. تحقق من إعدادات الصوت في الجهاز.'); };
+                      setPlayingPodcast(key);
+                      engine.resume();
+                      engine.speak(utterance);
+                    };
+                    return (
+                      <article className={'podcast-card podcast-theme-' + episode.id} key={episode.id}>
+                        <div className="podcast-card-top">
+                          <span className="podcast-topic-icon">{topicIcons[episode.id - 1]}</span>
+                          <span className="podcast-number">ÉPISODE {String(episode.id).padStart(2, '0')}</span>
+                          <span className="podcast-level">A1 · 2 min</span>
+                        </div>
+                        <h3>{episode.title}</h3>
+                        <div className="podcast-wave" aria-hidden="true">{Array.from({ length: 23 }, (_, i) => <i key={i} style={{ height: (8 + ((i * 7 + episode.id * 11) % 24)) + 'px' }} />)}</div>
+                        <p className="podcast-french" lang="fr">{episode.fr}</p>
+                        <details className="podcast-translation">
+                          <summary>عرض الترجمة العربية</summary>
+                          <p lang="ar" dir="rtl">{episode.ar}</p>
+                        </details>
+                        <div className="podcast-actions">
+                          <button className={'podcast-play ' + (playingPodcast === frenchKey ? 'is-playing' : '')} onClick={() => speakEpisode(episode.fr, 'fr-FR', frenchKey, 0.78)}>
+                            {playingPodcast === frenchKey ? <Pause size={17} fill="currentColor" /> : <Play size={17} fill="currentColor" />} {playingPodcast === frenchKey ? 'إيقاف الفرنسية' : 'استمع بالفرنسية'}
+                          </button>
+                          <button className="podcast-translate-play" onClick={() => speakEpisode(episode.ar, 'ar', arabicKey, 0.86)}>
+                            {playingPodcast === arabicKey ? <Pause size={16} /> : <Languages size={16} />} الترجمة الصوتية
+                          </button>
+                        </div>
+                      </article>
+                    );
+                  })}
+                </div>
+              </section>
+                ) : (() => {
+                  const sameLevel = PODCAST.filter(item => item.lv === lesson.level);
+                  const levelLessons = lessons.filter(item => item.level === lesson.level);
+                  const episode = sameLevel.length ? sameLevel[Math.max(0, levelLessons.findIndex(item => item.id === lesson.id)) % sameLevel.length] : undefined;
+                  if (!episode) return null;
+                  return (
+                    <div className="lesson-footer">
+                      <span className="muted small">حلقة استماع من مستواك ({lesson.level}) مرتبطة بالدرس.</span>
+                      <button className="button button-outline" onClick={() => { sessionStorage.setItem('ur-open-ep', String(episode.n)); setSection('podcast100'); }}>
+                        استمع إلى الحلقة {episode.n} · <bdi lang="fr" dir="ltr">{episode.fr}</bdi>
+                      </button>
+                    </div>
+                  );
+                })()}
+                <div className="lesson-footer">
+                  <span className="muted small">
+                    انتقل إلى الاختبار للتأكد من الفهم.
+                  </span>
+                  <button
+                    className="button button-primary"
+                    onClick={() => setTab('quiz')}
+                  >
+                    {t.quiz}
+                    <ChevronLeft size={17} />
+                  </button>
+                </div>
+              </div>
+            )}
+            {tab === 'quiz' && (
+              <div className="quiz-layout">
+                <div className="panel quiz-panel">
+                  <div className="section-heading">
+                    <div>
+                      <span className="section-kicker">{t.quiz}</span>
+                      <h2>{examMode ? (examSub ? 'اختبار نهاية المستوى الفرعي ' + examSub : 'الاختبار الختامي للمستوى ' + selectedTrack) : lesson.title}</h2>
+                      <p className="quiz-intro">{examMode ? examSub ? 'اختبار قصير من ' + quizQuestions.length + ' سؤالاً من دروس ' + examSub + ' ومفرداتها. درجة الاجتياز 70%، وتظهر الإجابة والتفسير بعد التصحيح.' : 'اختبار مكثف من 50 سؤالاً يغطي مفردات المستوى وأسئلته. درجة الاجتياز 70%، وتظهر الإجابة والتفسير بعد التصحيح.' : 'أجب عن أسئلة الدرس والمفردات. بعد التصحيح ستظهر الإجابة النموذجية وسبب الخطأ وطريقة تذكّر القاعدة.'}</p>
+                    </div>
+                    <span className="level-chip">
+                      {Object.keys(checked).length} / {quizQuestions.length}
+                    </span>
+                  </div>
+                  {quizQuestions.map((q, i) => (
+                    <div className="question-card" key={q.q}>
+                      <div className="question-number">
+                        {t.question} {i + 1}{' '}
+                        <span>
+                          {t.of} {quizQuestions.length}
+                        </span>
+                      </div>
+                      <h3>{q.q}</h3>
+                      <div className="answer-options">
+                        {q.options.map((o, j) => (
+                          <button
+                            key={o}
+                            className={
+                              'answer-option ' +
+                              (answers[i] === j ? 'chosen ' : '') +
+                              (checked[i] && j === q.answer
+                                ? ' answer-correct'
+                                : '') +
+                              (checked[i] && answers[i] === j && j !== q.answer
+                                ? ' answer-wrong'
+                                : '')
+                            }
+                            onClick={() => { setAnswers(p => ({ ...p, [i]: j })); if (checked[i]) setChecked(p => ({ ...p, [i]: false })); }}
+                          >
+                            <span className="option-letter">
+                              {['A', 'B', 'C', 'D'][j]}
+                            </span>
+                            {o}
+                            {checked[i] && j === q.answer && (
+                              <CheckCircle2 size={17} />
+                            )}
+                          </button>
+                        ))}
+                      </div>
+                      {checked[i] && (
+                        <div
+                          className={
+                            'feedback ' +
+                            (answers[i] === q.answer
+                              ? 'feedback-good'
+                              : 'feedback-bad')
+                          }
+                        >
+                          <strong>
+                            {answers[i] === q.answer ? t.correct : t.wrong}
+                          </strong>
+                          <div className="feedback-detail">
+                            <p><strong>الإجابة الصحيحة:</strong> {q.options[q.answer]}</p>
+                            <p><strong>لماذا؟</strong> {q.explain}</p>
+                            {answers[i] !== q.answer && <p className="feedback-tip"><strong>سبب الخطأ:</strong> اختيارك «{q.options[answers[i]]}» لا يطابق معنى السؤال. أعد قراءة الكلمة، وقارنها بالمعنى الصحيح قبل الانتقال.</p>}
+                            <p className="feedback-tip"><strong>تذكّر:</strong> لا تحفظ الإجابة وحدها؛ اقرأ المثال بصوتك، ثم كوّن جملة جديدة باستخدام المفردة أو القاعدة.</p>
+                          </div>
+                        </div>
+                      )}
+                      {!checked[i] && (
+                        <button
+                          className="text-button check-one"
+                          disabled={answers[i] === undefined}
+                          onClick={() => checkOne(i)}
+                        >
+                          {t.checkOne}
+                          <ChevronLeft size={15} />
+                        </button>
+                      )}
+                    </div>
+                  ))}
+                  <div className="quiz-actions">
+                    <button
+                      className="button button-outline"
+                      onClick={() => {
+                        setAnswers({});
+                        setChecked({});
+                      }}
+                    >
+                      <RotateCcw size={16} />
+                      {t.retry}
+                    </button>
+                    <button
+                      className="button button-primary"
+                      onClick={() => {
+                        checkAll();
+                      }}
+                    >
+                      {t.checkAll}
+                      <ChevronLeft size={16} />
+                    </button>
+                  </div>
+                  {Object.keys(checked).length === quizQuestions.length && (
+                    <div className="result-box">
+                      <div className="result-icon">
+                        <Trophy size={24} />
+                      </div>
+                      <div>
+                        <strong>{t.allDone}</strong>
+                        <p>
+                          {correctCount} / {quizQuestions.length} —{' '}
+                          {Math.round(
+                            (correctCount / quizQuestions.length) * 100
+                          )}
+                          %
+                        </p>
+                      </div>
+                      <button
+                        className="button button-primary button-small"
+                        onClick={markDone}
+                      >
+                        {t.save}
+                      </button>
+                    </div>
+                  )}
+                </div>
+                <aside className="panel quiz-aside">
+                  <div className="aside-icon">
+                    <CircleHelp size={22} />
+                  </div>
+                  <h3>{examMode ? 'اختبار ' + (examSub || selectedTrack) : t.quiz}</h3>
+                  <p>{t.choose}</p>
+                  <div className="aside-score">
+                    <span>Score</span>
+                    <strong>
+                      {Object.keys(checked).length
+                        ? Math.round(
+                            (correctCount / quizQuestions.length) * 100
+                          )
+                        : '—'}
+                      %
+                    </strong>
+                  </div>
+                  <div className="progress-track">
+                    <i
+                      style={{
+                        width:
+                          (Object.keys(checked).length /
+                            lesson.questions.length) *
+                            100 +
+                          '%',
+                      }}
+                    />
+                  </div>
+                  <small className="muted">
+                    يمكنك تصحيح كل سؤال منفرداً أو تصحيح الاختبار كاملاً.
+                  </small>
+                </aside>
+              </div>
+            )}
+          </div>
+        )}
+        {section === 'practice' && (          <div className="page">
+            <div className="page-title">
+              <div>
+                <span className="section-kicker">{t.practice}</span>
+                <h1>{t.quiz}</h1>
+                <p>اختبارات قصيرة ومراجعة منظمة ومحاكاة امتحان DELF A1.</p>
+              </div>
+            </div>
+            <section className="delf-entry-card" aria-label="محاكاة امتحان DELF A1">
+              <div className="delf-entry-copy"><span className="delf-entry-kicker">EXAMEN BLANC · DELF A1</span><h2>محاكاة امتحان DELF A1</h2><p>أربعة نماذج تدريبية، 50 سؤالاً في كل نموذج، مع مهام الكتابة والتحدث ونتيجة تفصيلية. ابدأ من هنا مباشرة.</p><div className="delf-entry-tags"><span>4 نماذج</span><span>200 سؤال</span><span>المهارات الأربع</span></div></div>
+              <button className="button button-primary delf-entry-button" onClick={() => { setSection('a11-exams'); setA11Started(false); window.scrollTo({top:0,behavior:'smooth'}); }}>ابدأ محاكاة DELF A1 <ChevronLeft size={18}/></button>
+            </section>
+            {SHOW_TEXTBOOK_AUDIO && originalTracks.filter(track => track.unit === 9).length > 0 && (
+              <section className="panel original-audio-panel" style={{ marginBottom: 18 }} aria-label="DELF A1 preparation audio">
+                <div className="section-heading"><div><span className="section-kicker">PRÉPARATION AU DELF A1</span><h2>التدريب الصوتي للاستعداد لامتحان DELF A1</h2><p className="muted small">استمع إلى التسجيل ثم أعده قبل الانتقال إلى أسئلة الفهم السمعي. إذا لم يعمل الصوت، نزّل ملفات القرصين واستخرج تسجيلات MP3.</p><div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 10 }}><a className="sound-button" href="/resources/disc1.zip" download="Entre-Nous-1-Disc-1.zip">تنزيل Disc 1 ZIP</a><a className="sound-button" href="/resources/disc2.zip" download="Entre-Nous-1-Disc-2.zip">تنزيل Disc 2 ZIP</a></div></div><span className="level-chip">{originalTracks.filter(track => track.unit === 9).length} تسجيل</span></div>
+                <div className="original-track-list">
+                  {originalTracks.filter(track => track.unit === 9).map(track => <div className="lesson-audio-card" key={track.name}><div className="lesson-audio-icon"><Headphones size={19} /></div><div className="lesson-audio-meta"><strong>{track.name.replace(/^\\d+\\s*·\\s*/, '')}</strong><small>Préparation DELF A1 · Entre Nous 1</small></div><audio controls preload="none" src={track.url} aria-label={track.name} onError={() => setNotice('ملف ' + track.name + ' لم يُرفع إلى موارد المنصة بعد.')} /></div>)}
+                </div>
+              </section>
+            )}
+            <div className="course-grid">
+              {lessons.map(l => (
+                <button
+                  key={l.id}
+                  className="course-card"
+                  onClick={() => {
+                    openLesson(l.id);
+                    setTab('quiz');
+                  }}
+                >
+                  <div className="course-card-top">
+                    <span className="level-chip">{l.level}</span>
+                    <CircleHelp size={19} className="muted" />
+                  </div>
+                  <div className="course-emoji">✍️</div>
+                  <h3>{l.title}</h3>
+                  <p>{l.fr}</p>
+                  <div className="course-card-foot">
+                    <span>{arCount(l.questions.length + Math.min(5, (l.words || []).length), QUESTIONS)}</span>
+                    <span>تصحيح فوري</span>
+                  </div>
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
+        {section === 'progress' && (
+          <div className="page">
+            <div className="page-title">
+              <div>
+                <span className="section-kicker">{t.progress}</span>
+                <h1>{t.progress}</h1>
+                <p>
+                  ملخص شامل لتقدّمك في كل أقسام المنصة، محفوظ في حسابك ومتزامن بين أجهزتك.
+                </p>
+              </div>
+              <button className="button button-outline" onClick={reset}>
+                <RotateCcw size={16} />
+                {t.reset}
+              </button>
+            </div>
+            <ProgressDashboard courseDone={doneCount} courseTotal={lessons.length} onGo={setSection} />
+            <div className="progress-summary">
+              <div className="progress-big">
+                <strong>
+                  {Math.round((doneCount / lessons.length) * 100)}%
+                </strong>
+                <span>إكمال المنهج التجريبي</span>
+                <div className="progress-track">
+                  <i
+                    style={{ width: (doneCount / lessons.length) * 100 + '%' }}
+                  />
+                </div>
+              </div>
+              <div className="progress-stat">
+                <span>{t.completed}</span>
+                <strong>
+                  {doneCount} / {lessons.length}
+                </strong>
+              </div>
+              <div className="progress-stat">
+                <span>أعلى مستوى اجتزت امتحانه</span>
+                <strong>{attainedLevel}</strong>
+              </div>
+            </div>
+            <div className="panel progress-list">
+              <h2>{t.path}</h2>
+              {lessons.map((l, i) => (
+                <div className="progress-line" key={l.id}>
+                  <span
+                    className={
+                      'lesson-number ' + (progress[l.id] ? 'done' : '')
+                    }
+                  >
+                    {progress[l.id] ? <CheckCircle2 size={18} /> : i + 1}
+                  </span>
+                  <div className="lesson-info">
+                    <strong>{l.title}</strong>
+                    <small lang="fr">{l.fr}</small>
+                  </div>
+                  <span
+                    className={
+                      'status-tag ' + (progress[l.id] ? 'status-done' : '')
+                    }
+                  >
+                    {progress[l.id] ? 'مكتمل' : 'لم يبدأ'}
+                  </span>
+                  <button
+                    className="text-button"
+                    onClick={() => openLesson(l.id)}
+                  >
+                    {t.resume}
+                    <ChevronLeft size={15} />
+                  </button>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+        {section === 'teacher' && <Suspense fallback={<div className="ur2-loading">جارٍ التحميل…</div>}><TeacherPanel role={accountProfile.role} /></Suspense>}
+        {section === 'teacher-legacy' && (
+          <div className="page">
+            <div className="page-title">
+              <div>
+                <span className="section-kicker">{t.teacher}</span>
+                <h1>{t.teacherTitle}</h1>
+                <p>{t.teacherText}</p>
+              </div>
+              <div className="stat-icon purple">
+                <Users size={22} />
+              </div>
+            </div>
+            <div className="teacher-grid">
+              <div className="panel teacher-main">
+                <div className="teacher-hero-icon">
+                  <GraduationCap size={28} />
+                </div>
+                <h2>حساب مجاني للمدرّس</h2>
+                <p>
+                  صُممت هذه المساحة لمراجعة فكرة الإحالات قبل ربطها بالحسابات
+                  الفعلية.
+                </p>
+                <div className="feature-line">
+                  <CheckCircle2 size={17} /> مشاركة رمز الإحالة مع الطلاب
+                </div>
+                <div className="feature-line">
+                  <CheckCircle2 size={17} /> متابعة التسجيلات بعد تفعيل النظام
+                </div>
+                <div className="feature-line">
+                  <LockKeyhole size={17} /> إحصاءات الإحالات الحقيقية غير موصولة
+                  في هذه المعاينة
+                </div>
+                <div className="referral-code">
+                  <div>
+                    <small>{t.code}</small>
+                    <strong>URFRE-TEACHER</strong>
+                  </div>
+                  <button
+                    className="button button-primary button-small"
+                    onClick={() => {
+                      navigator.clipboard?.writeText('URFRE-TEACHER');
+                      setNotice('تم نسخ الرمز التجريبي.');
+                    }}
+                  >
+                    {t.copy}
+                  </button>
+                </div>
+              </div>
+              <div className="panel teacher-side">
+                <div className="stat-icon green">
+                  <ShieldCheck size={20} />
+                </div>
+                <h3>قبل الإطلاق</h3>
+                <p>
+                  سيُربط حساب المدرّس الفعلي برمز فريد وإحصاءات محفوظة في قاعدة
+                  البيانات بعد استكمال اختبار الصلاحيات.
+                </p>
+                <div className="security-note">
+                  <LockKeyhole size={17} />
+                  <span>{t.billing}</span>
+                </div>
+              </div>
+            </div>
+            <div className="premium-card wide">
+              <div className="premium-lock">
+                <Headphones size={21} />
+              </div>
+              <div>
+                <strong>{t.premium}</strong>
+                <p>{t.locked}</p>
+                <small>الأصوات الأصلية من أقراص الكتاب تحتاج إلى رفع ملفاتها وربطها قبل تأكيد توفرها.</small>
+              </div>
+            </div>
+          </div>
+        )}
+        <footer className="footer">
+          <span>منصة أور لتعلم الفرنسية · Pré-A1 → C1</span>
+          <span>الإصدار 1.0 · Version 1.0</span>
+        </footer>
+      </main>
+    </div>
+  );
+}
