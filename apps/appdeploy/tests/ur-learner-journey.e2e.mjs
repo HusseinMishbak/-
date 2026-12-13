@@ -108,7 +108,7 @@ const browser = await chromium.launch({ headless: true, args: ['--no-sandbox'] }
 const browserErrors = [];
 try {
   await waitForServer();
-  console.log('E2E 1/5: preview server is ready.');
+  console.log('E2E 1/6: preview server is ready.');
 
   const desktop = await browser.newContext({ viewport: { width: 1280, height: 800 } });
   await desktop.addInitScript(({ state }) => {
@@ -117,16 +117,21 @@ try {
   }, { state: seedState });
   const page = await desktop.newPage();
   page.on('pageerror', error => browserErrors.push('desktop: ' + error.message));
+  const lazyVocabularyRequests = [];
+  page.on('request', request => {
+    if (/vocabularyLibrary/i.test(request.url())) lazyVocabularyRequests.push(request.url());
+  });
 
   await page.goto(origin, { waitUntil: 'domcontentloaded' });
   await page.locator('.app-shell').waitFor({ timeout: 20000 });
+  assert.equal(lazyVocabularyRequests.length, 0, 'Initial app load must not fetch the vocabulary library chunk');
 
   // My Path → adaptive recommendations based on the seeded learner record.
   await page.locator('.nav-item').filter({ hasText: 'مساري وتقدّمي' }).click();
   page.setDefaultTimeout(12000);
   page.setDefaultNavigationTimeout(15000);
   await page.locator('#adaptive-title').waitFor();
-  console.log('E2E 2/5: adaptive recommendations rendered.');
+  console.log('E2E 2/6: adaptive recommendations rendered.');
   const firstAction = page.locator('.adaptive-action-card').first();
   await firstAction.waitFor();
   assert.match(await firstAction.innerText(), /استرجاع المفردات المستحقة/);
@@ -146,7 +151,7 @@ try {
     return state.memory && state.memory[key] ? state.memory[key].seen : null;
   }, testMemoryId);
   assert.equal(memoryAfterGrade, 2, 'Memory review must persist the completed recall attempt');
-  console.log('E2E 3/5: due memory card graded and persisted.');
+  console.log('E2E 3/6: due memory card graded and persisted.');
 
   // Run a real branching conversation: weak opening answer → repair route → shared close.
   await page.locator('.nav-item').filter({ hasText: 'محاكاة الحياة' }).click();
@@ -166,7 +171,7 @@ try {
   const stateAfterLife = await page.evaluate(() => JSON.parse(localStorage.getItem('ur-tracker-v1') || '{}'));
   assert.equal(stateAfterLife.lifeSim?.['doctor-visit']?.attempts, 1, 'Completed conversation must persist a scenario attempt');
   assert.equal(stateAfterLife.lifeSim?.['doctor-visit']?.turns, 3, 'Branch traversal must still count three actual dialogue turns');
-  console.log('E2E 4/5: weak answer → repair route → closing dialogue persisted.');
+  console.log('E2E 4/6: weak answer → repair route → closing dialogue persisted.');
 
   // Returning to My Path must show the new life-simulation result in adaptive evidence.
   await page.locator('.life-complete-actions .life-secondary').click();
@@ -175,10 +180,6 @@ try {
   assert.equal(await page.locator('.adaptive-evidence-card').nth(2).locator('strong').innerText(), '67%');
 
   // Section-only vocabulary data must be fetched only after its section is opened.
-  const lazyVocabularyRequests = [];
-  page.on('request', request => {
-    if (/vocabularyLibrary/i.test(request.url())) lazyVocabularyRequests.push(request.url());
-  });
   await page.locator('.nav-item').filter({ hasText: 'المفردات' }).click();
   await page.locator('.vocabulary-page').waitFor();
   assert.ok(lazyVocabularyRequests.length > 0, 'Opening the vocabulary section must request its deferred dataset chunk');
