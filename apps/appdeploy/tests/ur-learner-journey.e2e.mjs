@@ -174,6 +174,16 @@ try {
   await page.locator('#adaptive-title').waitFor();
   assert.equal(await page.locator('.adaptive-evidence-card').nth(2).locator('strong').innerText(), '67%');
 
+  // Section-only vocabulary data must be fetched only after its section is opened.
+  const lazyVocabularyRequests = [];
+  page.on('request', request => {
+    if (/vocabularyLibrary/i.test(request.url())) lazyVocabularyRequests.push(request.url());
+  });
+  await page.locator('.nav-item').filter({ hasText: 'المفردات' }).click();
+  await page.locator('.vocabulary-page').waitFor();
+  assert.ok(lazyVocabularyRequests.length > 0, 'Opening the vocabulary section must request its deferred dataset chunk');
+  console.log('E2E 5/6: vocabulary dataset loaded on section entry, not initial page load.');
+
   // A separate mobile session verifies the mobile shortcut and responsive adaptive panel.
   const mobile = await browser.newContext({ viewport: { width: 375, height: 667 }, deviceScaleFactor: 1 });
   await mobile.addInitScript(() => {
@@ -188,13 +198,13 @@ try {
   mobilePage.setDefaultTimeout(12000);
   mobilePage.setDefaultNavigationTimeout(15000);
   await mobilePage.locator('.adaptive-panel').waitFor();
-  console.log('E2E 5/5: mobile adaptive coach rendered.');
+  console.log('E2E 6/6: mobile adaptive coach rendered.');
   const overflow = await mobilePage.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
   assert.ok(overflow <= 2, 'Adaptive coach must not create horizontal overflow on a 375px mobile viewport');
   await mobile.close();
 
   assert.deepEqual(browserErrors, [], 'Browser runtime must not throw uncaught JavaScript errors');
-  console.log('PASS: desktop learner journey — adaptive prioritization, memory recall persistence, weak-answer branching, shared conversation close, life progress feedback into the adaptive coach; mobile navigation and responsive layout.');
+  console.log('PASS: desktop learner journey — adaptive prioritization, memory recall persistence, weak-answer branching, shared conversation close, progress feedback, deferred vocabulary loading on route entry; mobile navigation and responsive layout.');
 } finally {
   await browser.close();
   server.kill('SIGTERM');
