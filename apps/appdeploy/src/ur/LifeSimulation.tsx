@@ -459,7 +459,7 @@ export default function LifeSimulation() {
     setAiError('');
     try {
       const response = await api.post('/api/ai-teacher', {
-        mode: 'correct',
+        mode: 'life-review',
         style: 'ar',
         level: activeScenario.level,
         messages: [{ role: 'user', content: learnerText }],
