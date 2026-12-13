@@ -50,7 +50,7 @@ const property = (object, name) => object.properties.find(item =>
   (ts.isIdentifier(item.name) || ts.isStringLiteral(item.name)) &&
   item.name.text === name
 );
-const stringValue = node => ts.isStringLiteral(node) || ts.isNoSubstitutionTemplateLiteral(node) ? node.text : '';
+const stringValue = node => node && (ts.isStringLiteral(node) || ts.isNoSubstitutionTemplateLiteral(node)) ? node.text : '';
 const scenarioIds = [];
 let turnCount = 0;
 let responseCount = 0;
