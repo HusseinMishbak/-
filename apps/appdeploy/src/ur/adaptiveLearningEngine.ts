@@ -287,7 +287,7 @@ export function buildAdaptivePlan(state: AdaptiveState, now = new Date()): Adapt
   const pronAttempts = Math.max(0, safeNumber(state.pron?.n));
   const pronunciationAverage = pronAttempts ? Math.round(safeNumber(state.pron?.sum) / pronAttempts) : null;
   const weeklyMinutes = getWeeklyMinutes(state.minutes, now);
-  const levelSource = state.level
+  const levelSource: AdaptivePlan['levelSource'] = state.level
     ? state.placement && state.level === state.placement ? 'placement' : 'selected'
     : state.placement ? 'placement' : 'default';
   const level = state.level || state.placement || 'Pré-A1';
