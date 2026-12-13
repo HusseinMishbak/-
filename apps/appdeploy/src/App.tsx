@@ -38,6 +38,7 @@ import LessonPlus, { findLessonPlus, LessonGoals } from './ur/LessonPlus';
 import { PODCAST } from './ur/podcastData';
 const Placement = lazy(() => import('./ur/Placement'));
 const Flashcards = lazy(() => import('./ur/Flashcards'));
+const MemoryStudio = lazy(() => import('./ur/MemoryStudio'));
 const PronLab = lazy(() => import('./ur/PronLab'));
 import ProgressDashboard, { WeekBars } from './ur/ProgressDashboard';
 const TeacherPanel = lazy(() => import('./ur/TeacherPanel'));
@@ -64,7 +65,7 @@ import Landing from './ur/Landing';
 import { initCloud, recordLesson, setLevel, syncStatus, useTracker, weekMinutes } from './ur/tracker';
 import { normalizeFr } from './ur/speech';
 import { getVoicePref, setVoicePref } from './ur/voiceGuard';
-import { Target, Layers, Gamepad2, Compass, Bot, Mountain } from 'lucide-react';
+import { Target, Layers, Gamepad2, Compass, Bot, Mountain, Brain } from 'lucide-react';
 
 import {
   BookOpen,
@@ -1469,6 +1470,7 @@ export default function App() {
     { group: 'المناهج', id: 'b1-course', label: 'B1 · نحو DELF B1', icon: Mountain },
     { group: 'تدرّب', id: 'review', label: 'المراجعة الذكية', icon: RotateCcw },
     { group: 'تدرّب', id: 'vocabulary', label: 'المفردات', icon: Languages },
+    { group: 'تدرّب', id: 'memory', label: 'مختبر الذاكرة', icon: Brain },
     { group: 'تدرّب', id: 'flashcards', label: 'بطاقات المفردات', icon: Layers, hidden: true },
     { group: 'تدرّب', id: 'grammar', label: 'القواعد', icon: BookOpen },
     { group: 'تدرّب', id: 'pron-lab', label: 'النطق', icon: Mic },
@@ -1936,6 +1938,7 @@ export default function App() {
         {section === 'delf-official' && <DelfOfficial />}
         {section === 'placement' && <Placement onStart={pl => { const target = lessons.find(x => normalizeFr(String((x as { fr?: string }).fr || '')) === normalizeFr(pl.fr)); if (target) { openLesson(target.id); setTab('grammar'); } else setSection('course'); }} />}
         {section === 'flashcards' && <Flashcards />}
+        {section === 'memory' && <MemoryStudio />}
         {section === 'pron-lab' && <PronLab />}
         {section === 'games' && <Games />}
         {section === 'my-path' && <MyPath onGo={setSection} onLesson={fr => { const target = lessons.find(x => normalizeFr(String((x as { fr?: string }).fr || '')) === normalizeFr(fr)); if (target) { openLesson(target.id); setTab('grammar'); } else setSection('course'); }} />}
