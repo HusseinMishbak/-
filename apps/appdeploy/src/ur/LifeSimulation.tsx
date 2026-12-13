@@ -535,6 +535,22 @@ export default function LifeSimulation() {
     }
   };
 
+  const adoptTypedReply = (quality: ChoiceQuality) => {
+    if (!activeTurn || !typedAnswer.trim()) return;
+    const template = activeTurn.choices.find(choice => choice.quality === quality) || activeTurn.choices[0];
+    const acceptedReply: LifeChoice = {
+      id: 'typed-' + quality,
+      fr: typedAnswer.trim().slice(0, 600),
+      ar: activeTurn.modelMeaning,
+      quality,
+      feedback: aiReview || 'اعتمدت هذه الصياغة بعد مراجعة المدرّس الذكي والتقييم الذاتي.',
+      replyFr: template.replyFr,
+      replyAr: template.replyAr,
+    };
+    choose(acceptedReply);
+    setTypedNotice('تم اعتماد صياغتك للمتابعة. النقاط تعكس تقييمك الذاتي بعد مراجعة التصحيح.');
+  };
+
   const advance = () => {
     stopVoiceCapture();
     if (!activeScenario || !selected || completionSaved.current || processedTurns.current.has(turnIndex)) return;
@@ -702,7 +718,18 @@ export default function LifeSimulation() {
                     <small>تحليل اختياري يستخدم رسالة واحدة من حصة المدرّس الذكي. يرسل ردك الحالي وسياق المهمة فقط.</small>
                   </div>
                   {aiError && <p className="life-ai-error" role="alert">{aiError}</p>}
-                  {aiReview && <article className="life-ai-review-result" aria-live="polite"><div><Sparkles size={16} /><strong>مراجعة المدرّس الذكي</strong></div><p>{aiReview}</p></article>}
+                  {aiReview && <>
+                    <article className="life-ai-review-result" aria-live="polite"><div><Sparkles size={16} /><strong>مراجعة المدرّس الذكي</strong></div><p>{aiReview}</p></article>
+                    <div className="life-ai-grade-options">
+                      <strong>كيف تقيّم ردك بعد قراءة التصحيح؟</strong>
+                      <div>
+                        <button type="button" className="self-great" onClick={() => adoptTypedReply('great')}>مناسب للموقف · 10</button>
+                        <button type="button" className="self-okay" onClick={() => adoptTypedReply('okay')}>مفهوم مع تحسين · 7</button>
+                        <button type="button" className="self-weak" onClick={() => adoptTypedReply('weak')}>يحتاج تصحيحاً · 0</button>
+                      </div>
+                      <small>هذا تقييم ذاتي للمتعلم، وليس درجة آلية يفرضها المدرّس الذكي.</small>
+                    </div>
+                  </>}
                   <small>المطابقة السريعة تقارن بالنماذج المحفوظة فقط. تحليل المدرّس الذكي يفحص المعنى والصياغة ويمكنه قبول رد صحيح مختلف.</small>
                 </div>
               </>
