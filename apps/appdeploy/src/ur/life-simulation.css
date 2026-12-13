@@ -153,3 +153,15 @@
 .life-voice-button.active{border-color:#e4b7b7!important;background:#fff0f0!important;color:#a34848!important}
 .life-voice-button:focus-visible{outline:3px solid rgba(64,90,145,.24);outline-offset:2px}
 .life-voice-button>span{display:inline-flex;align-items:center;justify-content:center}
+
+
+.life-ai-grade-options{display:grid;gap:8px;padding:12px;border:1px solid #dfe5f2;border-radius:12px;background:#fff}
+.life-ai-grade-options>strong{font-size:12px;color:var(--text-color,#344054)}
+.life-ai-grade-options>div{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.life-ai-grade-options button{border:1px solid var(--border,#dfe5ef);border-radius:9px;background:#fff;color:var(--text-color,inherit);padding:9px 7px;font-size:11px;font-weight:800;cursor:pointer}
+.life-ai-grade-options button.self-great{border-color:#b7dfcc;background:#f6fcf8;color:#16834b}
+.life-ai-grade-options button.self-okay{border-color:#e9d7a5;background:#fffdf5;color:#936b17}
+.life-ai-grade-options button.self-weak{border-color:#e4c4c4;background:#fff9f9;color:#a34848}
+.life-ai-grade-options button:focus-visible{outline:3px solid rgba(86,107,197,.2);outline-offset:2px}
+.life-ai-grade-options>small{font-size:10px;color:var(--muted,#667085)}
+@media(max-width:640px){.life-ai-grade-options>div{grid-template-columns:1fr}}
