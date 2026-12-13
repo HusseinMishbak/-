@@ -9,6 +9,7 @@ import './adaptive-learning.css';
 const ACTION_ICONS: Record<AdaptiveAction['type'], typeof Brain> = {
   memory: Brain,
   review: RotateCcw,
+  flashcards: Brain,
   lesson: BookOpen,
   life: MessageCircle,
   pronunciation: Mic,
@@ -37,6 +38,9 @@ export default function AdaptiveLearning({
         break;
       case 'review':
         onGo('review');
+        break;
+      case 'flashcards':
+        onGo('flashcards');
         break;
       case 'lesson': {
         const lesson = LESSONS_PLUS.find(item => item.id === action.lessonId);
