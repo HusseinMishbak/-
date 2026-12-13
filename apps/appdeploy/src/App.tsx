@@ -1,0 +1,2000 @@
+import { Fragment, Suspense, lazy, useEffect, useMemo, useState } from 'react';
+import { auth, api } from '@appdeploy/client';
+import { SEASONAL_QUIZ, SEASONAL_VOCABULARY } from './seasonalVocabulary';
+import { SEASONAL_EXERCISES, SEASONAL_SENTENCES } from './seasonalPractice';
+import { FRUITS } from './fruitVocabulary';
+import { TRAVEL_WORDS, SHOPPING_WORDS } from './practicalVocabulary';
+import { QUESTION_CATEGORIES, QUESTION_PHRASES, QUESTION_QUIZ } from './questionPhrases';
+import { PRONOUN_GROUPS, PRONOUN_QUIZ } from './pronounLesson';
+import { A11_EXAMS, A11_EXTRA_EXAMS } from './a11Exams';
+
+const A1_EXAM_MODELS = [...A11_EXAMS, ...A11_EXTRA_EXAMS];
+import { PARTITIVE_FORMS, PARTITIVE_RULES, PARTITIVE_QUIZ } from './partitiveLesson';
+import { VERB_INTRO, VERB_TABLES, VERB_RULES, VERB_QUIZ } from './verbLesson';
+import { PLACE_PREPOSITIONS, PLACE_CONTRACTED_ARTICLES, PLACE_USAGE_NOTES, PLACE_TEXTBOOK_EXERCISE, PLACE_QUIZ } from './placePrepositions';
+import { CEST_IL_EST_RULES, CEST_IL_EST_COMPARISONS, CEST_IL_EST_TONIC_PRONOUNS, CEST_IL_EST_QUIZ } from './cestIlEstLesson';
+import { VOCABULARY_LIBRARY } from './vocabularyLibrary';
+import { GENDER_NOUNS, GENDER_PROFESSIONS, GENDER_PLURAL_GROUPS, GENDER_ADJECTIVE_EXAMPLES, GENDER_NUMBER_QUIZ } from './genderNumberLesson';
+
+function seededShuffle<T>(items: readonly T[], seed: number): T[] {
+  const result = [...items];
+  let state = seed >>> 0;
+  for (let i = result.length - 1; i > 0; i -= 1) {
+    state = (state * 1664525 + 1013904223) >>> 0;
+    const j = state % (i + 1);
+    [result[i], result[j]] = [result[j], result[i]];
+  }
+  return result;
+}
+const GrammarHub = lazy(() => import('./GrammarHub'));
+const FiveDayPlan = lazy(() => import('./FiveDayPlan'));
+const PodcastHub = lazy(() => import('./ur/PodcastHub'));
+const A12Course = lazy(() => import('./ur/A12Course'));
+const A13Course = lazy(() => import('./ur/A13Course'));
+const A2Course = lazy(() => import('./ur/A2Course'));
+const B1Course = lazy(() => import('./ur/B1Course'));
+const DelfOfficial = lazy(() => import('./ur/DelfOfficial'));
+import LessonPlus, { findLessonPlus, LessonGoals } from './ur/LessonPlus';
+import { PODCAST } from './ur/podcastData';
+const Placement = lazy(() => import('./ur/Placement'));
+const Flashcards = lazy(() => import('./ur/Flashcards'));
+const PronLab = lazy(() => import('./ur/PronLab'));
+import ProgressDashboard, { WeekBars } from './ur/ProgressDashboard';
+const TeacherPanel = lazy(() => import('./ur/TeacherPanel'));
+const HomeExtras = lazy(() => import('./ur/HomeExtras'));
+const Games = lazy(() => import('./ur/Games'));
+const MyPath = lazy(() => import('./ur/MyPath'));
+const AiTeacher = lazy(() => import('./ur/AiTeacher'));
+const ReviewQueue = lazy(() => import('./ur/ReviewQueue'));
+import ExamTabs, { EXAM_SECTIONS } from './ur/ExamTabs';
+import { arCount, LESSONS, QUESTIONS, AXES } from './ur/arNum';
+import { Mixed } from './ur/ui';
+// تسجيلات كتاب Entre Nous محمية بحقوق النشر: مخفية في النسخة العامة
+const SHOW_TEXTBOOK_AUDIO = false;
+// وحدة Entre Nous المقابلة لكل درس A1 (a1-01 … a1-09)؛ لا تسجيلات لبقية المستويات
+const enUnit = (id: string) => (/^a1-\d\d$/.test(id) ? Number(id.slice(-2)) : 0);
+import MobileTabs from './ur/MobileTabs';
+import SubTabs from './ur/SubTabs';
+import JourneyMap from './ur/JourneyMap';
+import { buildJourney, derivedLevel, setJourney, subOf, subOrder, SUBLEVELS, type JStep } from './ur/journey';
+import HomeHeroV2 from './ur/HomeHeroV2';
+import { themeIsV2 } from './ur/themeSwitch';
+import SubLevelStrip from './ur/SubLevelStrip';
+import Landing from './ur/Landing';
+import { initCloud, recordLesson, setLevel, syncStatus, useTracker, weekMinutes } from './ur/tracker';
+import { normalizeFr } from './ur/speech';
+import { getVoicePref, setVoicePref } from './ur/voiceGuard';
+import { Target, Layers, Gamepad2, Compass, Bot, Mountain } from 'lucide-react';
+
+import {
+  BookOpen,
+  CheckCircle2,
+  ChevronLeft,
+  CircleHelp,
+  Clock3,
+  GraduationCap,
+  Headphones,
+  Languages,
+  LockKeyhole,
+  Menu,
+  Mic,
+  Play,
+  Pause,
+  RotateCcw,
+  ShieldCheck,
+  Sparkles,
+  Trophy,
+  Users,
+  X,
+} from 'lucide-react';
+
+type Lang = 'ar' | 'en' | 'fr';
+type Question = {
+  q: string;
+  options: string[];
+  answer: number;
+  explain: string;
+};
+const lessons = [
+  {
+    id: 'pre-a1-01',
+    level: 'Pré-A1',
+    title: 'كيف أستخدم المنصة وأبدأ الفرنسية؟',
+    fr: 'Bienvenue et les consignes de classe',
+    time: '15 دقيقة',
+    words: [
+      { fr: 'Bonjour', ar: 'مرحباً', en: 'Hello' },
+      { fr: 'Écoutez', ar: 'استمعوا', en: 'Listen' },
+      { fr: 'Répétez', ar: 'كرّروا', en: 'Repeat' },
+      { fr: 'Lisez', ar: 'اقرؤوا', en: 'Read' },
+      { fr: 'Écrivez', ar: 'اكتبوا', en: 'Write' }
+    ],
+    grammar: 'هذه الوحدة للتعرّف إلى تعليمات الصف والمنصة. استمع إلى الكلمة، ثم اقرأ معناها وكرّرها بصوت مسموع. لا تحتاج إلى معرفة قواعد مسبقة.',
+    questions: [
+      { q: 'ما معنى Écoutez؟', options: ['اكتبوا', 'استمعوا', 'إلى اللقاء'], answer: 1, explain: 'Écoutez تعني استمعوا.' },
+      { q: 'أي كلمة تعني اقرأوا؟', options: ['Lisez', 'Répétez', 'Bonjour'], answer: 0, explain: 'Lisez هي صيغة الأمر للجمع من lire.' }
+    ]
+  },
+  {
+    id: 'pre-a1-02',
+    level: 'Pré-A1',
+    title: 'التحيات والتوديع',
+    fr: 'Saluer et prendre congé',
+    time: '20 دقيقة',
+    words: [
+      { fr: 'Bonjour', ar: 'مرحباً / صباح الخير', en: 'Hello / Good morning' },
+      { fr: 'Bonsoir', ar: 'مساء الخير', en: 'Good evening' },
+      { fr: 'Salut', ar: 'أهلاً (غير رسمي)', en: 'Hi (informal)' },
+      { fr: 'Au revoir', ar: 'إلى اللقاء', en: 'Goodbye' },
+      { fr: 'À bientôt', ar: 'أراك قريباً', en: 'See you soon' }
+    ],
+    grammar: 'Bonjour مناسبة للتحية العامة، وBonsoir للمساء. Salut غير رسمية وتستعمل بين الأصدقاء. Au revoir للتوديع.',
+    questions: [
+      { q: 'ما التحية المناسبة في المساء؟', options: ['Bonsoir', 'Au revoir', 'Merci'], answer: 0, explain: 'Bonsoir تعني مساء الخير.' },
+      { q: 'ما معنى Au revoir؟', options: ['شكراً', 'إلى اللقاء', 'من فضلك'], answer: 1, explain: 'Au revoir تعني إلى اللقاء.' }
+    ]
+  },
+  {
+    id: 'pre-a1-03',
+    level: 'Pré-A1',
+    title: 'أسماء الحروف والأبجدية الفرنسية',
+    fr: 'L’alphabet français',
+    time: '25 دقيقة',
+    words: [
+      { fr: 'A, B, C, D, E', ar: 'بداية الأبجدية الفرنسية', en: 'First letters of the French alphabet' },
+      { fr: 'F, G, H, I, J', ar: 'الحروف من F إلى J', en: 'Letters F to J' },
+      { fr: 'K, L, M, N, O', ar: 'الحروف من K إلى O', en: 'Letters K to O' },
+      { fr: 'P, Q, R, S, T', ar: 'الحروف من P إلى T', en: 'Letters P to T' },
+      { fr: 'U, V, W, X, Y, Z', ar: 'الحروف من U إلى Z', en: 'Letters U to Z' }
+    ],
+    grammar: 'تتكون الأبجدية الفرنسية من 26 حرفاً. اسم الحرف يختلف عن صوته داخل الكلمة؛ نتعلم اسم الحرف أولاً ثم ندرس قواعد نطقه في الكلمات.',
+    questions: [
+      { q: 'كم حرفاً في الأبجدية الفرنسية؟', options: ['24', '26', '28'], answer: 1, explain: 'تتكون الأبجدية الفرنسية من 26 حرفاً.' },
+      { q: 'هل اسم الحرف هو دائماً صوته داخل الكلمة؟', options: ['نعم دائماً', 'لا، يختلف حسب الكلمة والسياق', 'لا توجد أسماء للحروف'], answer: 1, explain: 'اسم الحرف وصوته داخل الكلمة ليسا شيئاً واحداً.' }
+    ]
+  },
+  {
+    id: 'pre-a1-04',
+    level: 'Pré-A1',
+    title: 'الحركات والأصوات الأولى',
+    fr: 'Les voyelles et les premiers sons',
+    time: '25 دقيقة',
+    words: [
+      { fr: 'A', ar: 'اسم الحرف: آ تقريباً', en: 'Letter name: A' },
+      { fr: 'É', ar: 'صوت قريب من إيه مغلقة', en: 'Closed é sound' },
+      { fr: 'I', ar: 'صوت إي', en: 'I sound' },
+      { fr: 'O', ar: 'صوت أو', en: 'O sound' },
+      { fr: 'U', ar: 'صوت فرنسي يحتاج تدوير الشفتين', en: 'French u sound' }
+    ],
+    grammar: 'تدرّب على سماع الأصوات وتقليدها، ولا تعتمد على الكتابة العربية وحدها لأنها تقريبية. ركّز على الفرق بين U وOU، فهما صوتان مختلفان.',
+    questions: [
+      { q: 'أي زوج يحتاج إلى تمييز صوتي خاص؟', options: ['U وOU', 'B وD فقط في كل الكلمات', 'لا يوجد اختلاف'], answer: 0, explain: 'U الفرنسي يختلف عن OU، والاستماع والتكرار يساعدان على التمييز.' },
+      { q: 'هل الكتابة العربية تمثل النطق الفرنسي بدقة كاملة؟', options: ['نعم', 'لا، هي تقريبية فقط', 'تستبدل التسجيل دائماً'], answer: 1, explain: 'الأفضل الاستماع إلى نموذج فرنسي واضح.' }
+    ]
+  },
+  {
+    id: 'pre-a1-05',
+    level: 'Pré-A1',
+    title: 'الأرقام من صفر إلى عشرين',
+    fr: 'Les nombres de zéro à vingt',
+    time: '20 دقيقة',
+    words: [
+      { fr: 'zéro, un, deux, trois, quatre', ar: 'صفر، واحد، اثنان، ثلاثة، أربعة', en: 'zero to four' },
+      { fr: 'cinq, six, sept, huit, neuf', ar: 'خمسة، ستة، سبعة، ثمانية، تسعة', en: 'five to nine' },
+      { fr: 'dix, onze, douze, treize, quatorze', ar: 'عشرة إلى أربعة عشر', en: 'ten to fourteen' },
+      { fr: 'quinze, seize, dix-sept, dix-huit, dix-neuf, vingt', ar: 'خمسة عشر إلى عشرين', en: 'fifteen to twenty' }
+    ],
+    grammar: 'احفظ الأرقام في مجموعات صغيرة، واستمع إليها بترتيب عشوائي أيضاً. استخدمها في العمر وأرقام الهاتف والأسعار.',
+    questions: [
+      { q: 'ما معنى douze؟', options: ['10', '12', '20'], answer: 1, explain: 'Douze تعني اثني عشر.' },
+      { q: 'ما الرقم الذي يعني vingt؟', options: ['18', '19', '20'], answer: 2, explain: 'Vingt تعني عشرين.' }
+    ]
+  },
+  {
+    id: 'pre-a1-06',
+    level: 'Pré-A1',
+    title: 'الأرقام من 21 إلى 100',
+    fr: 'Les nombres jusqu’à cent',
+    time: '25 دقيقة',
+    words: [
+      { fr: 'vingt', ar: 'عشرون', en: 'twenty' },
+      { fr: 'trente', ar: 'ثلاثون', en: 'thirty' },
+      { fr: 'quarante', ar: 'أربعون', en: 'forty' },
+      { fr: 'cinquante', ar: 'خمسون', en: 'fifty' },
+      { fr: 'soixante', ar: 'ستون', en: 'sixty' },
+      { fr: 'cent', ar: 'مئة', en: 'one hundred' }
+    ],
+    grammar: 'تدرّب على الأعداد في سياق حقيقي: السعر، العمر، رقم الحافلة، ورقم الهاتف. انتبه إلى صيغ مثل vingt et un وsoixante-dix.',
+    questions: [
+      { q: 'ما معنى trente؟', options: ['13', '30', '40'], answer: 1, explain: 'Trente تعني ثلاثين.' },
+      { q: 'ما معنى cent؟', options: ['100', '60', '10'], answer: 0, explain: 'Cent تعني مئة.' }
+    ]
+  },
+  {
+    id: 'pre-a1-07',
+    level: 'Pré-A1',
+    title: 'التعريف بالاسم: أنا وأنت',
+    fr: 'Dire son prénom',
+    time: '20 دقيقة',
+    words: [
+      { fr: 'Je', ar: 'أنا', en: 'I' },
+      { fr: 'Tu', ar: 'أنتَ / أنتِ بصورة غير رسمية', en: 'You, informal singular' },
+      { fr: 'Je m’appelle…', ar: 'اسمي…', en: 'My name is…' },
+      { fr: 'Comment tu t’appelles ?', ar: 'ما اسمك؟ (غير رسمي)', en: 'What is your name? (informal)' },
+      { fr: 'Moi, c’est…', ar: 'أنا… / اسمي…', en: 'I am… / My name is…' }
+    ],
+    grammar: 'للتعريف بالنفس قل Je m’appelle… وللسؤال بطريقة غير رسمية: Comment tu t’appelles ? احفظ العبارة كاملة في البداية.',
+    questions: [
+      { q: 'كيف تقول «اسمي ليلى»؟', options: ['Je m’appelle Leïla.', 'Tu t’appelles Leïla ?', 'Au revoir Leïla.'], answer: 0, explain: 'Je m’appelle Leïla تعني اسمي ليلى.' },
+      { q: 'ما معنى Je؟', options: ['أنت', 'أنا', 'هم'], answer: 1, explain: 'Je تعني أنا.' }
+    ]
+  },
+  {
+    id: 'pre-a1-08',
+    level: 'Pré-A1',
+    title: 'من فضلك وشكراً والاعتذار',
+    fr: 'Les mots de politesse',
+    time: '15 دقيقة',
+    words: [
+      { fr: 'Merci', ar: 'شكراً', en: 'Thank you' },
+      { fr: 'S’il vous plaît', ar: 'من فضلك (رسمي أو جمع)', en: 'Please (formal/plural)' },
+      { fr: 'S’il te plaît', ar: 'من فضلك (غير رسمي)', en: 'Please (informal)' },
+      { fr: 'Pardon', ar: 'عذراً', en: 'Sorry / Excuse me' },
+      { fr: 'Excusez-moi', ar: 'اعذرني / عفواً', en: 'Excuse me' }
+    ],
+    grammar: 'استخدم s’il vous plaît في المواقف الرسمية أو مع أكثر من شخص، وs’il te plaît مع شخص تخاطبه بشكل غير رسمي.',
+    questions: [
+      { q: 'ما العبارة الأنسب لطلب مهذب في مكتب رسمي؟', options: ['S’il vous plaît', 'Salut', 'À demain'], answer: 0, explain: 'S’il vous plaît مناسبة للطلب المهذب الرسمي.' },
+      { q: 'ما معنى Merci؟', options: ['شكراً', 'عذراً', 'إلى اللقاء'], answer: 0, explain: 'Merci تعني شكراً.' }
+    ]
+  },
+  {
+    id: 'pre-a1-09',
+    level: 'Pré-A1',
+    title: 'الأشياء في الصف',
+    fr: 'Les objets de la classe',
+    time: '20 دقيقة',
+    words: [
+      { fr: 'un livre', ar: 'كتاب', en: 'a book' },
+      { fr: 'un stylo', ar: 'قلم', en: 'a pen' },
+      { fr: 'un cahier', ar: 'دفتر', en: 'a notebook' },
+      { fr: 'une table', ar: 'طاولة', en: 'a table' },
+      { fr: 'une chaise', ar: 'كرسي', en: 'a chair' },
+      { fr: 'une porte', ar: 'باب', en: 'a door' }
+    ],
+    grammar: 'تعلّم الاسم مع أداة التنكير un أو une من البداية؛ فهذا يساعدك لاحقاً على تذكر جنس الاسم.',
+    questions: [
+      { q: 'أي كلمة تعني كتاباً؟', options: ['un livre', 'une porte', 'une chaise'], answer: 0, explain: 'Un livre تعني كتاباً.' },
+      { q: 'ما معنى une chaise؟', options: ['كرسي', 'قلم', 'دفتر'], answer: 0, explain: 'Une chaise تعني كرسياً.' }
+    ]
+  },
+  {
+    id: 'pre-a1-10',
+    level: 'Pré-A1',
+    title: 'أيام الأسبوع والشهور',
+    fr: 'Les jours et les mois',
+    time: '20 دقيقة',
+    words: [
+      { fr: 'lundi, mardi, mercredi', ar: 'الاثنين، الثلاثاء، الأربعاء', en: 'Monday, Tuesday, Wednesday' },
+      { fr: 'jeudi, vendredi', ar: 'الخميس، الجمعة', en: 'Thursday, Friday' },
+      { fr: 'samedi, dimanche', ar: 'السبت، الأحد', en: 'Saturday, Sunday' },
+      { fr: 'janvier, février, mars', ar: 'يناير، فبراير، مارس', en: 'January, February, March' },
+      { fr: 'aujourd’hui / demain', ar: 'اليوم / غداً', en: 'today / tomorrow' }
+    ],
+    grammar: 'تدرّب على قول اليوم والتاريخ. أسماء أيام الأسبوع والشهور في الفرنسية لا تبدأ بحرف كبير عادةً إلا في بداية الجملة.',
+    questions: [
+      { q: 'ما معنى demain؟', options: ['أمس', 'غداً', 'اليوم'], answer: 1, explain: 'Demain تعني غداً.' },
+      { q: 'أي كلمة تعني الأحد؟', options: ['dimanche', 'vendredi', 'mardi'], answer: 0, explain: 'Dimanche تعني الأحد.' }
+    ]
+  },
+  {
+    id: 'pre-a1-11',
+    level: 'Pré-A1',
+    title: 'الأسرة والأشخاص',
+    fr: 'La famille et les personnes',
+    time: '20 دقيقة',
+    words: [
+      { fr: 'la mère', ar: 'الأم', en: 'mother' },
+      { fr: 'le père', ar: 'الأب', en: 'father' },
+      { fr: 'la sœur', ar: 'الأخت', en: 'sister' },
+      { fr: 'le frère', ar: 'الأخ', en: 'brother' },
+      { fr: 'un enfant', ar: 'طفل', en: 'a child' },
+      { fr: 'un ami / une amie', ar: 'صديق / صديقة', en: 'a friend' }
+    ],
+    grammar: 'احفظ أفراد الأسرة مع أداة التعريف. لاحظ أن ami للمذكر وamie للمؤنث، ويكون الفرق في الكتابة أوضح من الفرق في النطق.',
+    questions: [
+      { q: 'ما معنى le père؟', options: ['الأم', 'الأب', 'الأخت'], answer: 1, explain: 'Le père تعني الأب.' },
+      { q: 'ما معنى la sœur؟', options: ['الأخت', 'الأخ', 'الطفل'], answer: 0, explain: 'La sœur تعني الأخت.' }
+    ]
+  },
+  {
+    id: 'pre-a1-12',
+    level: 'Pré-A1',
+    title: 'مراجعة وتمهيد للانتقال إلى A1',
+    fr: 'Révision et préparation au niveau A1',
+    time: '30 دقيقة',
+    words: [
+      { fr: 'Bonjour, je m’appelle…', ar: 'مرحباً، اسمي…', en: 'Hello, my name is…' },
+      { fr: 'J’ai … ans.', ar: 'عمري … سنة.', en: 'I am … years old.' },
+      { fr: 'Je parle arabe.', ar: 'أتحدث العربية.', en: 'I speak Arabic.' },
+      { fr: 'Merci beaucoup.', ar: 'شكراً جزيلاً.', en: 'Thank you very much.' },
+      { fr: 'Au revoir et à bientôt !', ar: 'إلى اللقاء، أراك قريباً!', en: 'Goodbye and see you soon!' }
+    ],
+    grammar: 'اجمع ما تعلمته: التحية، الاسم، الأرقام، الأسرة، وأدب الحديث. الهدف أن تستطيع تقديم نفسك في 4 إلى 5 جمل بسيطة قبل بدء دروس A1.',
+    questions: [
+      { q: 'اختر جملة صحيحة للتعريف بالنفس.', options: ['Je m’appelle Samir.', 'Au revoir Samir.', 'Merci Samir ans.'], answer: 0, explain: 'Je m’appelle Samir تعني اسمي سمير.' },
+      { q: 'أي جملة تعني «عمري عشرون سنة»؟', options: ['Je suis vingt ans.', 'J’ai vingt ans.', 'Je vingt ans.'], answer: 1, explain: 'في الفرنسية نستخدم avoir للعمر: J’ai vingt ans.' },
+      { q: 'ما الذي ينبغي فعله قبل الانتقال إلى A1؟', options: ['مراجعة التحيات والأرقام والتعريف بالنفس', 'تجاهل التدريبات', 'حفظ القواعد المتقدمة فقط'], answer: 0, explain: 'المراجعة تساعد على تثبيت الأساس قبل الانتقال.' }
+    ]
+  },
+  {
+    id: 'a1-00',
+    level: 'A1',
+
+    title: 'الحروف الفرنسية وطريقة نطقها',
+    fr: 'L’alphabet français et la prononciation',
+    time: '35 دقيقة',
+    words: [
+      { fr: 'A', ar: 'آ — ami (صديق)', en: 'ami = friend' },
+      { fr: 'B', ar: 'بيه — bébé (طفل)', en: 'bébé = baby' },
+      { fr: 'C', ar: 'سيه — café (قهوة)', en: 'café = coffee' },
+      { fr: 'D', ar: 'ديه — dimanche (الأحد)', en: 'dimanche = Sunday' },
+      { fr: 'E', ar: 'أُه — école (مدرسة)', en: 'école = school' },
+      { fr: 'F', ar: 'إف — famille (أسرة)', en: 'famille = family' },
+      { fr: 'G', ar: 'جيه — gare (محطة)', en: 'gare = station' },
+      { fr: 'H', ar: 'آش — hôtel (فندق)', en: 'hôtel = hotel' },
+      { fr: 'I', ar: 'إي — ici (هنا)', en: 'ici = here' },
+      { fr: 'J', ar: 'جي — jour (يوم)', en: 'jour = day' },
+      { fr: 'K', ar: 'كا — kilo (كيلوغرام)', en: 'kilo = kilo' },
+      { fr: 'L', ar: 'إل — livre (كتاب)', en: 'livre = book' },
+      { fr: 'M', ar: 'إم — maman (أم)', en: 'maman = mum' },
+      { fr: 'N', ar: 'إن — nuit (ليل)', en: 'nuit = night' },
+      { fr: 'O', ar: 'أو — orange (برتقال)', en: 'orange = orange' },
+      { fr: 'P', ar: 'پيه — papa (أب)', en: 'papa = dad' },
+      { fr: 'Q', ar: 'كيو — quatre (أربعة)', en: 'quatre = four' },
+      { fr: 'R', ar: 'إغ/ر فرنسية — rue (شارع)', en: 'rue = street' },
+      { fr: 'S', ar: 'إس — soleil (شمس)', en: 'soleil = sun' },
+      { fr: 'T', ar: 'تيه — table (طاولة)', en: 'table = table' },
+      { fr: 'U', ar: 'صوت بين إِي وأُو مع تدوير الشفتين — une (واحدة)', en: 'une = one (feminine)' },
+      { fr: 'V', ar: 'ڤيه — ville (مدينة)', en: 'ville = city' },
+      { fr: 'W', ar: 'دوبل ڤيه — wagon (عربة)', en: 'wagon = wagon' },
+      { fr: 'X', ar: 'إكس — taxi (سيارة أجرة)', en: 'taxi = taxi' },
+      { fr: 'Y', ar: 'إي غريك — yaourt (لبن)', en: 'yaourt = yoghurt' },
+      { fr: 'Z', ar: 'زيد — zéro (صفر)', en: 'zéro = zero' },
+    ],
+    grammar: 'تتكون الأبجدية الفرنسية من 26 حرفاً. أسماء الحروف لا تساوي دائماً أصواتها داخل الكلمات. حروف العلة الأساسية هي A, E, I, O, U وY قد يعمل حرف علة. C تُنطق /k/ غالباً قبل a, o, u مثل café، وتُنطق /s/ قبل e, i, y مثل cinéma. G تُنطق مثل g في gare قبل a, o, u، ومثل ژ في girafe قبل e, i, y. H غالباً لا يُنطق، لكن قواعد الربط تختلف بين الكلمات. R صوت حلقي فرنسي؛ لا تقلق إذا كان صعباً في البداية. U الفرنسي ليس «و» العربية: قرّب الشفتين كما لو قلت «و» وحاول نطق «إي». E وEU وON وAN وIN قد تمثل أصواتاً مختلفة؛ سنتعلمها بالتدريج. الحروف المكتوبة في آخر كثير من الكلمات لا تُنطق، مثل s في vous وt في petit، لكن توجد استثناءات. أمثلة: Bonjour (بونجور تقريباً) = مرحباً؛ Merci (ميرسي) = شكراً؛ Je m’appelle Karim (ژُ مابيل كريم تقريباً) = اسمي كريم؛ J’habite à Nancy (ژابيت آ نانسي) = أسكن في نانسي. الكتابة العربية تقريبية فقط؛ استمع إلى زر النطق الفرنسي وكرّر بصوت عالٍ.',
+    questions: [
+      { q: 'كم عدد حروف الأبجدية الفرنسية؟', options: ['24', '26', '28'], answer: 1, explain: 'الأبجدية الفرنسية تتكون من 26 حرفاً.' },
+      { q: 'كيف يُنطق C غالباً في كلمة café؟', options: ['س', 'ك', 'ش'], answer: 1, explain: 'قبل a يُنطق C غالباً /k/: café.' },
+      { q: 'أي حرف فرنسي قد يكون صعباً لأنه ليس مثل «و» العربية؟', options: ['U', 'M', 'T'], answer: 0, explain: 'صوت U الفرنسي يحتاج تدوير الشفتين مع محاولة نطق «إي».' },
+      { q: 'أي عبارة تعني «شكراً»؟', options: ['Bonjour', 'Merci', 'Bonsoir'], answer: 1, explain: 'Merci تعني شكراً.' }
+    ],
+  },
+  {
+    id: 'a1-01',
+    level: 'A1',
+    title: 'التعارف وتقديم النفس',
+    fr: 'Se présenter',
+    time: '20 دقيقة',
+    words: [
+      { fr: 'Bonjour', ar: 'مرحباً', en: 'Hello' },
+      { fr: 'Je m’appelle…', ar: 'اسمي…', en: 'My name is…' },
+      {
+        fr: 'Comment allez-vous ?',
+        ar: 'كيف حالك؟ (رسمي)',
+        en: 'How are you? (formal)',
+      },
+      { fr: 'Enchanté(e)', ar: 'تشرفت بلقائك', en: 'Nice to meet you' },
+      { fr: 'Merci', ar: 'شكراً', en: 'Thank you' },
+    ],
+    grammar:
+      'الفعل s’appeler في المضارع: Je m’appelle, tu t’appelles, il/elle s’appelle.',
+    questions: [
+      {
+        q: 'ما معنى Bonjour؟',
+        options: ['إلى اللقاء', 'مرحباً', 'شكراً'],
+        answer: 1,
+        explain: 'Bonjour تعني مرحباً أو صباح الخير.',
+      },
+      {
+        q: 'أكمل: Je ___ Karim.',
+        options: ['s’appelle', 'm’appelle', 't’appelles'],
+        answer: 1,
+        explain: 'مع Je نستخدم m’appelle: Je m’appelle Karim.',
+      },
+      {
+        q: 'ما معنى Merci؟',
+        options: ['شكراً', 'عفواً', 'من فضلك'],
+        answer: 0,
+        explain: 'Merci تعني شكراً.',
+      },
+    ],
+  },
+  {
+    id: 'a1-02',
+    level: 'A1',
+    title: 'الضمائر وأفعال المجموعة الأولى',
+    fr: 'Pronoms et verbes en -er',
+    time: '25 دقيقة',
+    words: [
+      { fr: 'je', ar: 'أنا', en: 'I' },
+      { fr: 'tu', ar: 'أنتَ/أنتِ', en: 'you (singular)' },
+      { fr: 'parler', ar: 'يتحدث', en: 'to speak' },
+      { fr: 'habiter', ar: 'يسكن', en: 'to live' },
+      { fr: 'étudier', ar: 'يدرس', en: 'to study' },
+    ],
+    grammar:
+      'أفعال -er: je parle, tu parles, il parle, nous parlons, vous parlez, ils parlent.',
+    questions: [
+      {
+        q: 'اختر التصريف الصحيح: Nous ___ français.',
+        options: ['parle', 'parlons', 'parlez'],
+        answer: 1,
+        explain: 'مع nous تكون النهاية -ons: nous parlons.',
+      },
+      {
+        q: 'ما معنى habiter؟',
+        options: ['يسكن', 'يأكل', 'يعمل'],
+        answer: 0,
+        explain: 'Habiter تعني يسكن أو يعيش في مكان.',
+      },
+      {
+        q: 'أي ضمير يعني «نحن»؟',
+        options: ['vous', 'ils', 'nous'],
+        answer: 2,
+        explain: 'Nous تعني نحن.',
+      },
+    ],
+  },
+  {
+    id: 'a1-03',
+    level: 'A1',
+    title: 'أدوات التعريف والجنس والعدد',
+    fr: 'Articles, genre et nombre',
+    time: '25 دقيقة',
+    words: [
+      { fr: 'le livre', ar: 'الكتاب', en: 'the book' },
+      { fr: 'la maison', ar: 'المنزل', en: 'the house' },
+      { fr: 'les étudiants', ar: 'الطلاب', en: 'the students' },
+      { fr: 'un ami', ar: 'صديق', en: 'a friend' },
+      { fr: 'une amie', ar: 'صديقة', en: 'a female friend' },
+    ],
+    grammar:
+      'أدوات التعريف: le للمذكر المفرد، la للمؤنث المفرد، l’ قبل حرف صوتي، les للجمع.',
+    questions: [
+      {
+        q: 'اختر الأداة الصحيحة: ___ maison',
+        options: ['le', 'la', 'les'],
+        answer: 1,
+        explain: 'Maison مؤنث مفرد، لذلك نقول la maison.',
+      },
+      {
+        q: 'ما أداة الجمع المعرفة؟',
+        options: ['les', 'la', 'un'],
+        answer: 0,
+        explain: 'Les تُستخدم مع الأسماء المعرفة في الجمع.',
+      },
+      {
+        q: 'اختر الصحيح: ___ étudiant',
+        options: ['la', 'l’', 'les'],
+        answer: 1,
+        explain: 'نستخدم l’ قبل الكلمة التي تبدأ بحرف صوتي: l’étudiant.',
+      },
+    ],
+  },
+  {
+    id: 'a1-04',
+    level: 'A1',
+    title: 'الأسرة والأرقام والمعلومات الشخصية',
+    fr: 'Famille et informations personnelles',
+    time: '20 دقيقة',
+    words: [
+      { fr: 'la famille', ar: 'الأسرة', en: 'family' },
+      { fr: 'le père', ar: 'الأب', en: 'father' },
+      { fr: 'la mère', ar: 'الأم', en: 'mother' },
+      {
+        fr: 'J’ai trente ans',
+        ar: 'عمري ثلاثون سنة',
+        en: 'I am thirty years old',
+      },
+      { fr: 'l’adresse', ar: 'العنوان', en: 'address' },
+    ],
+    grammar:
+      'للتعبير عن العمر نستخدم avoir: J’ai 30 ans. لا نستخدم être في هذا التعبير.',
+    questions: [
+      {
+        q: 'كيف تقول «عمري عشرون سنة»؟',
+        options: ['Je suis vingt ans', 'J’ai vingt ans', 'Je vingt ans'],
+        answer: 1,
+        explain: 'التعبير عن العمر بالفرنسية يستخدم avoir: J’ai vingt ans.',
+      },
+      {
+        q: 'ما معنى la mère؟',
+        options: ['الأخت', 'الأم', 'الابنة'],
+        answer: 1,
+        explain: 'La mère تعني الأم.',
+      },
+      {
+        q: 'ما معنى l’adresse؟',
+        options: ['العنوان', 'العمر', 'الاسم'],
+        answer: 0,
+        explain: 'L’adresse تعني العنوان.',
+      },
+    ],
+  },
+  {
+    id: 'a1-05',
+    level: 'A1',
+    title: 'المدينة والأماكن والاتجاهات',
+    fr: 'La ville et les lieux',
+    time: '30 دقيقة',
+    words: [
+      { fr: 'la ville', ar: 'المدينة', en: 'the city' },
+      { fr: 'la rue', ar: 'الشارع', en: 'the street' },
+      { fr: 'la gare', ar: 'محطة القطار', en: 'the train station' },
+      { fr: 'à gauche', ar: 'إلى اليسار', en: 'to the left' },
+      { fr: 'à droite', ar: 'إلى اليمين', en: 'to the right' },
+      { fr: 'tout droit', ar: 'إلى الأمام مباشرة', en: 'straight ahead' },
+    ],
+    grammar: 'للسؤال عن مكان نقول Où est… ? (أين…؟). لتحديد الموقع: à gauche (يساراً)، à droite (يميناً)، tout droit (مباشرة). مثال: La gare est à droite. = المحطة على اليمين.',
+    questions: [
+      { q: 'كيف تسأل «أين المحطة؟»', options: ['Qui est la gare ?', 'Où est la gare ?', 'Quand est la gare ?'], answer: 1, explain: 'Où est la gare ? تعني أين المحطة؟' },
+      { q: 'ما معنى à gauche؟', options: ['إلى اليمين', 'إلى اليسار', 'إلى الأمام'], answer: 1, explain: 'À gauche تعني إلى اليسار.' },
+      { q: 'أكمل: Continuez ___ droit.', options: ['tout', 'très', 'tous'], answer: 0, explain: 'التعبير الصحيح لإعطاء الاتجاه هو tout droit.' },
+    ],
+  },
+  {
+    id: 'a1-06',
+    level: 'A1',
+    title: 'الطعام والشراب والطلب في المقهى',
+    fr: 'Les aliments et au café',
+    time: '30 دقيقة',
+    words: [
+      { fr: 'le pain', ar: 'الخبز', en: 'bread' },
+      { fr: 'l’eau', ar: 'الماء', en: 'water' },
+      { fr: 'un café', ar: 'قهوة', en: 'a coffee' },
+      { fr: 'je voudrais', ar: 'أودّ / أريد بأدب', en: 'I would like' },
+      { fr: 'l’addition', ar: 'الفاتورة', en: 'the bill' },
+      { fr: 's’il vous plaît', ar: 'من فضلك (رسمي)', en: 'please' },
+    ],
+    grammar: 'للطلب بأدب نستخدم Je voudrais… (أودّ…). مثال: Je voudrais un café, s’il vous plaît. = أودّ قهوة من فضلك. ويمكن السؤال عن السعر: C’est combien ? = كم السعر؟',
+    questions: [
+      { q: 'ما العبارة الأكثر تهذيباً لطلب قهوة؟', options: ['Donne café !', 'Je voudrais un café, s’il vous plaît.', 'Je suis café.'], answer: 1, explain: 'Je voudrais… مع s’il vous plaît صيغة مهذبة للطلب.' },
+      { q: 'ما معنى l’addition؟', options: ['القائمة', 'الفاتورة', 'المطبخ'], answer: 1, explain: 'L’addition تعني الفاتورة في المطعم أو المقهى.' },
+      { q: 'كيف تقول «الماء من فضلك»؟', options: ['De l’eau, s’il vous plaît.', 'Je m’appelle eau.', 'Où eau ?'], answer: 0, explain: 'De l’eau, s’il vous plaît تعني ماءً من فضلك.' },
+    ],
+  },
+  {
+    id: 'a1-07',
+    level: 'A1',
+    title: 'الوقت والأيام والمواعيد',
+    fr: 'L’heure, les jours et les rendez-vous',
+    time: '30 دقيقة',
+    words: [
+      { fr: 'aujourd’hui', ar: 'اليوم', en: 'today' },
+      { fr: 'demain', ar: 'غداً', en: 'tomorrow' },
+      { fr: 'lundi', ar: 'الاثنين', en: 'Monday' },
+      { fr: 'à huit heures', ar: 'في الساعة الثامنة', en: 'at eight o’clock' },
+      { fr: 'le matin', ar: 'في الصباح', en: 'in the morning' },
+      { fr: 'un rendez-vous', ar: 'موعد', en: 'an appointment' },
+    ],
+    grammar: 'لذكر وقت الحدث نستخدم à مع الساعة: à huit heures (في الثامنة). السؤال عن الوقت: Quelle heure est-il ? والسؤال عن اليوم: Quel jour sommes-nous ?',
+    questions: [
+      { q: 'ما معنى demain؟', options: ['أمس', 'اليوم', 'غداً'], answer: 2, explain: 'Demain تعني غداً.' },
+      { q: 'أكمل: Le rendez-vous est ___ neuf heures.', options: ['à', 'de', 'en'], answer: 0, explain: 'نستخدم à قبل الساعة المحددة: à neuf heures.' },
+      { q: 'كيف تسأل «كم الساعة؟»', options: ['Quel âge as-tu ?', 'Quelle heure est-il ?', 'Où habites-tu ?'], answer: 1, explain: 'Quelle heure est-il ? تعني كم الساعة؟' },
+    ],
+  },
+  {
+    id: 'a1-08',
+    level: 'A1',
+    title: 'التسوق والملابس والأسعار',
+    fr: 'Les achats, les vêtements et les prix',
+    time: '30 دقيقة',
+    words: [
+      { fr: 'combien', ar: 'كم / بكم', en: 'how much / how many' },
+      { fr: 'cher / chère', ar: 'غالٍ / غالية', en: 'expensive' },
+      { fr: 'la taille', ar: 'المقاس', en: 'size' },
+      { fr: 'un pantalon', ar: 'بنطال', en: 'trousers' },
+      { fr: 'une chemise', ar: 'قميص', en: 'a shirt' },
+      { fr: 'je prends', ar: 'سآخذ / أختار', en: 'I’ll take' },
+    ],
+    grammar: 'للسؤال عن السعر: Ça coûte combien ? أو C’est combien ? وللسؤال عن المقاس: Vous avez quelle taille ? مثال: Je prends cette chemise. = سأخذ هذا القميص.',
+    questions: [
+      { q: 'كيف تسأل عن السعر؟', options: ['Ça coûte combien ?', 'Comment tu t’appelles ?', 'Quel jour ?'], answer: 0, explain: 'Ça coûte combien ? تعني كم ثمنه؟' },
+      { q: 'ما معنى la taille في سياق الملابس؟', options: ['اللون', 'المقاس', 'السعر'], answer: 1, explain: 'La taille تعني المقاس.' },
+      { q: 'ما معنى cher؟', options: ['رخيص', 'واسع', 'غالٍ'], answer: 2, explain: 'Cher تعني غالٍ، و chère للمؤنث.' },
+    ],
+  },
+  {
+    id: 'a2-01',
+    level: 'A2',
+    title: 'الحياة اليومية والروتين',
+    fr: 'La routine quotidienne',
+    time: '30 دقيقة',
+    words: [
+      { fr: 'se réveiller', ar: 'يستيقظ', en: 'to wake up' },
+      { fr: 'le matin', ar: 'الصباح', en: 'morning' },
+      { fr: 'ensuite', ar: 'بعد ذلك', en: 'then' },
+      { fr: 'souvent', ar: 'غالباً', en: 'often' },
+      { fr: 'le travail', ar: 'العمل', en: 'work' },
+    ],
+    grammar: 'تُبنى الجملة اليومية غالباً حول فعل مصرف وظرف أو رابط زمني. مع الفعل الانعكاسي نضع الضمير الانعكاسي قبل الفعل: je me réveille، tu te lèves، il se prépare. ظروف التكرار مثل souvent وparfois وrarement تأتي عادة بعد الفعل المصرف: Je travaille souvent. لترتيب الروتين نستعمل d’abord، ensuite، puis، enfin. للتعبير عن الوقت: à sept heures، le matin، l’après-midi. انتبه إلى اختلاف الفعل الانعكاسي عن الفعل العادي: Je réveille mon fils (أوقظ ابني)، لكن Je me réveille (أستيقظ).',
+    objective: 'وصف يومك من الاستيقاظ إلى النوم، وذكر العادات ومواعيد العمل أو الدراسة باستخدام الأفعال الانعكاسية وروابط الترتيب.',
+    dialogue: 'Nadia : À quelle heure tu te réveilles ?\\nKarim : Je me réveille à six heures et demie. Ensuite, je prends mon petit-déjeuner.\\nNadia : Tu travailles le matin ?\\nKarim : Oui, je commence à huit heures. Je rentre souvent à dix-huit heures.',
+    translation: 'نادية: في أي ساعة تستيقظ؟\\nكريم: أستيقظ في السادسة والنصف. بعد ذلك أتناول فطوري.\\nنادية: هل تعمل في الصباح؟\\nكريم: نعم، أبدأ الساعة الثامنة. أعود غالباً في السادسة مساءً.',
+    pronunciation: 'انتبه إلى وصل الضمير بالفعل في je me réveille وtu te lèves. تدرب على نطق heure وdemi(e)، ولا تنطق الحروف النهائية المكتوبة دون سماع نموذج.',
+    practice: ['اكتب برنامج يومك من الصباح إلى المساء مستخدماً d’abord وensuite وpuis وenfin.', 'كوّن خمس جمل بأفعال انعكاسية: se lever، se laver، s’habiller، se préparer، se coucher.', 'سجّل وصفاً صوتياً مدته دقيقة عن روتينك، ثم استمع وتحقق من ترتيب الكلمات.'],
+    questions: [
+      {
+        q: 'ما معنى souvent؟',
+        options: ['نادراً', 'غالباً', 'أمس'],
+        answer: 1,
+        explain: 'Souvent تعني غالباً أو كثيراً.',
+      },
+      {
+        q: 'أكمل: Je ___ à sept heures.',
+        options: ['me réveille', 'réveilles me', 'réveille me'],
+        answer: 0,
+        explain: 'الفعل الانعكاسي: je me réveille.',
+      },
+      {
+        q: 'ما معنى ensuite؟',
+        options: ['قبل', 'بعد ذلك', 'غداً'],
+        answer: 1,
+        explain: 'Ensuite تعني بعد ذلك.',
+      },
+    ],
+  },
+  {
+    id: 'a1-09',
+    level: 'A1',
+    title: 'الضمائر الشخصية وفعل avoir وصفات الملكية',
+    fr: 'Pronoms personnels, verbe avoir et adjectifs possessifs',
+    time: '45 دقيقة',
+    words: [
+      { fr: 'Je / Tu / Il / Elle', ar: 'أنا / أنت / هو / هي', en: 'I / you / he / she' },
+      { fr: 'Nous / Vous / Ils / Elles', ar: 'نحن / أنتم أو حضرتك / هم / هنّ', en: 'we / you / they' },
+      { fr: 'J’ai un frère.', ar: 'لديّ أخ.', en: 'I have a brother.' },
+      { fr: 'Mon père', ar: 'أبي', en: 'my father' },
+      { fr: 'Ma mère', ar: 'أمي', en: 'my mother' },
+      { fr: 'Mes enfants', ar: 'أطفالي', en: 'my children' },
+      { fr: 'Ton frère / Ta sœur / Tes amis', ar: 'أخوك / أختك / أصدقاؤك', en: 'your brother / sister / friends' },
+      { fr: 'Notre famille', ar: 'عائلتنا', en: 'our family' },
+      { fr: 'Votre adresse', ar: 'عنوانكم / عنوان حضرتك', en: 'your address' },
+      { fr: 'Leur maison / Leurs enfants', ar: 'منزلهم / أطفالهم', en: 'their house / children' },
+      { fr: 'Je n’ai pas de frère.', ar: 'ليس لديّ أخ.', en: 'I do not have a brother.' },
+      { fr: 'Est-ce que tu as une sœur ?', ar: 'هل لديك أخت؟', en: 'Do you have a sister?' },
+    ],
+    grammar: 'الضمائر الشخصية: Je (أنا)، Tu (أنت بصورة غير رسمية)، Il (هو)، Elle (هي)، Nous (نحن)، Vous (أنتم أو حضرتك باحترام)، Ils (هم لمجموعة ذكور أو مختلطة)، Elles (هنّ لمجموعة إناث). يأتي الضمير عادةً قبل الفعل: Je parle français. فعل avoir في المضارع: J’ai، tu as، il/elle a، nous avons، vous avez، ils/elles ont. نستخدمه للملكية وللعمر: J’ai un livre (لدي كتاب)، J’ai 30 ans (عمري 30 سنة). قبل حرف صوتي تصبح Je اختصاراً J’: J’ai، J’aime، J’habite. النفي: الضمير + ne/n’ + avoir + pas؛ مثال Je n’ai pas de frère. السؤال: Tu as un frère ? أو Est-ce que tu as un frère ? صفات الملكية تعتمد على جنس الاسم المملوك وعدده: Je → mon (مذكر)، ma (مؤنث)، mes (جمع)؛ Tu → ton, ta, tes؛ Il/Elle → son, sa, ses؛ Nous → notre, nos؛ Vous → votre, vos؛ Ils/Elles → leur, leurs. أمثلة: mon livre (كتابي)، ma mère (أمي)، mes parents (والداي)، ton père (أبوك)، ta sœur (أختك)، ses enfants (أطفاله/أطفالها)، notre maison (منزلنا)، votre adresse (عنوانكم)، leurs amis (أصدقاؤهم). Son/Sa/Ses تحدد جنس وعدد الاسم المملوك لا جنس المالك. مع الاسم المؤنث المفرد الذي يبدأ بحرف صوتي أو h صامت نستخدم غالباً mon/ton/son: mon amie، ton école، son histoire. الفرق المهم: Tu as un frère = لديك أخ (فعل)، Ton frère est étudiant = أخوك طالب (صفة ملكية)، Ta sœur est étudiante (اسم مؤنث)، Tes frères sont étudiants (جمع).',
+    questions: [
+      { q: 'J’ai un frère. C’est ___ frère.', options: ['mon', 'ma', 'mes'], answer: 0, explain: 'Frère اسم مذكر مفرد، لذلك نقول mon frère.' },
+      { q: 'Tu as une sœur. C’est ___ sœur.', options: ['ton', 'ta', 'tes'], answer: 1, explain: 'Sœur اسم مؤنث مفرد، لذلك نقول ta sœur.' },
+      { q: 'Il aime ___ mère.', options: ['son', 'sa', 'ses'], answer: 1, explain: 'Mère اسم مؤنث مفرد؛ نستخدم sa سواء كان المالك هو أو هي.' },
+      { q: 'Nous avons des enfants. Ce sont ___ enfants.', options: ['notre', 'nos', 'notres'], answer: 1, explain: 'Enfants جمع، لذلك نستخدم nos. لا نضيف s إلى notre.' },
+      { q: '___ as un livre.', options: ['Tu', 'Ton', 'Ta'], answer: 0, explain: 'Tu ضمير شخصي يأتي قبل الفعل as. أما ton/ta فتأتيان قبل الاسم.' },
+      { q: 'Vous avez une maison. C’est ___ maison.', options: ['vos', 'votre', 'votres'], answer: 1, explain: 'Maison مفرد؛ نستخدم votre للمذكر والمؤنث المفرد.' },
+      { q: 'Marie a ___ amie.', options: ['sa', 'son', 'ses'], answer: 1, explain: 'Amie مؤنث يبدأ بحرف صوتي؛ نستخدم son amie لتسهيل النطق.' },
+      { q: 'Ils ont deux enfants. Ce sont ___ enfants.', options: ['leur', 'leurs', 'leur’s'], answer: 1, explain: 'Enfants جمع، لذلك نكتب leurs enfants.' },
+    ],
+  }, ];
+
+const EXTENDED_LESSON_DATA = [
+  // A2 — gérer les situations courantes avec davantage d'autonomie
+  {id:'a2-02',level:'A2',title:'السفر والتنقل وحجز الإقامة',fr:'Voyager, se déplacer et réserver',time:'50 دقيقة',objective:'التخطيط لرحلة، السؤال عن المواعيد والأسعار، شراء تذكرة، وحجز غرفة.',grammar:'للسؤال عن وسيلة النقل: Comment aller à… ? وللاستفسار عن موعد: À quelle heure part le train ? نستخدم depuis للتعبير عن نقطة الانطلاق، jusqu’à للوجهة النهائية، وpendant للمدة. في الفندق: Je voudrais réserver une chambre pour deux nuits. لاحظ الفرق بين aller en train (بالقطار) وaller à pied (مشياً).',words:[['un billet','تذكرة','ticket'],['un aller-retour','ذهاب وإياب','round trip'],['un quai','رصيف المحطة','platform'],['une réservation','حجز','reservation'],['une chambre double','غرفة مزدوجة','double room'],['retardé','متأخر','delayed'],['le départ','المغادرة','departure']],questions:[['Comment demander un billet aller-retour ?',['Je voudrais un aller-retour.','Je suis en retard.','Je ferme la porte.'],0,'aller-retour تعني تذكرة ذهاب وإياب.'],['Le train part à 9 h. Où attend-on ?',['À la pharmacie','Sur le quai','Dans la cuisine'],1,'ننتظر القطار على رصيف المحطة: sur le quai.'],['ما معنى une réservation؟',['فاتورة','حجز','حقيبة'],1,'réservation تعني حجزاً، مثل حجز غرفة.'],['أكمل: Je voudrais réserver ___ chambre.',['un','une','des'],1,'chambre اسم مؤنث مفرد؛ نستخدم une.'],['À quelle heure part le train ? يسأل عن:',['سعر التذكرة','موعد المغادرة','رقم الغرفة'],1,'part من partir أي يغادر؛ السؤال عن وقت المغادرة.']],dialogue:'Voyageur : Bonjour, je voudrais un billet aller-retour pour Lyon.\nAgent : Pour aujourd’hui ?\nVoyageur : Oui, si possible vers dix heures.\nAgent : Le train part à 10 h 12, quai trois.\nVoyageur : Merci. J’ai aussi une réservation à l’hôtel.',translation:'المسافر: مرحباً، أريد تذكرة ذهاب وإياب إلى ليون.\nالموظف: لليوم؟\nالمسافر: نعم، إن أمكن قرابة العاشرة.\nالموظف: القطار يغادر الساعة 10:12 من الرصيف الثالث.\nالمسافر: شكراً. لدي أيضاً حجز في الفندق.',pronunciation:'انتبه إلى نطق billet وvoyageur وaujourd’hui. في الأعداد والوقت اقرأ الساعة كاملة ثم أعدها دون تقطيع.',practice:['ابحث في جدول قطارات افتراضي عن وقت المغادرة والوصول.','مثّل حواراً لشراء تذكرة ذهاب وإياب.','اكتب رسالة قصيرة إلى فندق تطلب فيها غرفة لليلتين وتستفسر عن الإفطار.']},
+  {id:'a2-03',level:'A2',title:'الصحة والجسم وحجز موعد طبي',fr:'La santé et prendre rendez-vous',time:'50 دقيقة',objective:'وصف أعراض بسيطة، تحديد موعد طبي، وفهم تعليمات صيدلية أو عيادة.',grammar:'للتعبير عن الألم نقول J’ai mal à la tête / au dos / aux dents. يتغير حرف الجر بحسب أداة الاسم: à + le = au، وà + les = aux. لوصف الحالة: Je suis fatigué(e), j’ai de la fièvre. للسؤال عن المدة: Depuis quand ? وللنصيحة نستعمل il faut + infinitif: Il faut vous reposer. هذه عبارات لغوية تعليمية وليست بديلاً عن استشارة طبية.',words:[['un rendez-vous','موعد','appointment'],['un médecin','طبيب','doctor'],['une ordonnance','وصفة طبية','prescription'],['la fièvre','حمّى','fever'],['la douleur','ألم','pain'],['se reposer','يستريح','to rest'],['la pharmacie','صيدلية','pharmacy']],questions:[['كيف تقول «أشعر بألم في رأسي»؟',['J’ai mal à la tête.','Je vais à la gare.','J’ai faim.'],0,'التركيب هو avoir mal à + جزء الجسم.'],['Il faut vous reposer تعني:',['يجب أن تستريح','يجب أن تسافر','يجب أن تدفع'],0,'il faut + مصدر للتعبير عن ضرورة أو نصيحة.'],['ما معنى ordonnance؟',['موعد','وصفة طبية','تذكرة'],1,'ordonnance هي الوصفة الطبية.'],['à + le تصبح:',['àla','au','aux'],1,'في الفرنسية يحدث اندماج à + le = au.'],['Depuis quand avez-vous mal ? يسأل عن:',['مكان الألم','وقت بداية الألم','اسم الطبيب'],1,'Depuis quand تعني منذ متى.']],dialogue:'Patient : Bonjour, je voudrais prendre un rendez-vous.\nSecrétaire : Quel est le problème ?\nPatient : J’ai mal à la gorge depuis hier et j’ai un peu de fièvre.\nSecrétaire : Le médecin peut vous recevoir à quinze heures.\nPatient : Très bien, merci.',translation:'المريض: مرحباً، أود حجز موعد.\nالسكرتيرة: ما المشكلة؟\nالمريض: أعاني من ألم في الحلق منذ أمس ولدي حمّى خفيفة.\nالسكرتيرة: يستطيع الطبيب استقبالك الساعة الثالثة.\nالمريض: جيد جداً، شكراً.',pronunciation:'تدرّب على الفرق بين gorge وfièvre وmédecin. لا تنطق الحروف النهائية في rendez-vous نطقاً منفصلاً.',practice:['اكتب خمس جمل تصف أعراضاً افتراضية باستخدام J’ai mal…','مثّل مكالمة لحجز موعد طبي.','حوّل نص الحوار إلى رسالة قصيرة تطلب فيها موعداً.']},
+  {id:'a2-04',level:'A2',title:'التحدث عن الماضي والتجارب',fr:'Raconter au passé composé',time:'55 دقيقة',objective:'رواية حدث انتهى، الحديث عن عطلة أو تجربة، وترتيب الأحداث زمنياً.',grammar:'يتكوّن passé composé غالباً من avoir أو être في المضارع + participe passé. أمثلة: J’ai visité Paris. Nous avons mangé au restaurant. مع مجموعة من أفعال الحركة وبعض الأفعال الانعكاسية نستخدم être: Elle est arrivée. عند استعمال être يتفق اسم المفعول غالباً مع الفاعل: Elles sont parties. كلمات الترتيب: d’abord، ensuite، puis، enfin. لا تخلط بين الحاضر والماضي عند سرد الأحداث.',words:[['hier','أمس','yesterday'],['la semaine dernière','الأسبوع الماضي','last week'],['j’ai visité','زرتُ','I visited'],['nous sommes allés','ذهبنا','we went'],['ensuite','بعد ذلك','then'],['une expérience','تجربة','experience'],['inoubliable','لا يُنسى','unforgettable']],questions:[['اختر الماضي الصحيح: Hier, je ___ un musée.',['visite','ai visité','vais visiter'],1,'حدث انتهى أمس؛ نستخدم passé composé: j’ai visité.'],['Elle ___ arrivée à huit heures.',['est','a','va'],0,'arriver من أفعال الحركة التي تستعمل être في passé composé.'],['ما معنى la semaine dernière؟',['الأسبوع القادم','الأسبوع الماضي','كل أسبوع'],1,'dernière تعني الماضي/الأخير بحسب السياق.'],['أي رابط يعني «أخيراً»؟',['d’abord','enfin','pendant'],1,'enfin تُستخدم لعرض الخطوة الأخيرة.'],['مع être، اسم المفعول مع Elles يكون غالباً:',['مؤنث جمع','مذكر مفرد دائماً','بلا اتفاق'],0,'Elles sont parties: نضيف -es للمؤنث الجمع.']],dialogue:'Nadia : Qu’est-ce que tu as fait le week-end dernier ?\nKarim : Samedi, j’ai visité un musée. Ensuite, nous avons déjeuné en ville.\nNadia : Et dimanche ?\nKarim : Nous sommes allés au parc avec des amis. C’était très agréable.',translation:'نادية: ماذا فعلت في عطلة نهاية الأسبوع الماضية؟\nكريم: يوم السبت زرت متحفاً. بعد ذلك تناولنا الغداء في المدينة.\nنادية: وماذا عن الأحد؟\nكريم: ذهبنا إلى الحديقة مع أصدقاء. كان ذلك ممتعاً جداً.',pronunciation:'في passé composé اربط الفعل المساعد باسم المفعول بسلاسة: j’ai visité، nous sommes allés. انتبه إلى أن بعض النهايات مكتوبة ولا تُسمع.',practice:['اكتب فقرة من 6 جمل عن عطلة سابقة مستخدماً passé composé.','ضع الأحداث في ترتيب: d’abord, ensuite, puis, enfin.','سجّل دقيقة واحدة تتحدث فيها عن تجربة حقيقية أو افتراضية.']},
+  {id:'a2-05',level:'A2',title:'الخطط المستقبلية والمقارنة والضمائر',fr:'Projets, comparaisons et pronoms',time:'55 دقيقة',objective:'شرح خطط قريبة، المقارنة بين الأشياء، وتجنب تكرار الأسماء باستخدام الضمائر.',grammar:'المستقبل القريب يتكون من aller بالمضارع + infinitif: Je vais voyager. للمقارنة: plus… que (أكثر من)، moins… que (أقل من)، aussi… que (بقدر). أمثلة: Le train est plus rapide que le bus. ضمائر المفعول المباشر me, te, le, la, nous, vous, les تأتي قبل الفعل: Je le connais. لا تخلط بينها وبين ضمائر الفاعل.',words:[['bientôt','قريباً','soon'],['prévoir','يخطط / يتوقع','to plan'],['un projet','مشروع / خطة','project'],['plus rapide que','أسرع من','faster than'],['moins cher que','أرخص من','cheaper than'],['le choisir','يختاره','to choose it'],['la semaine prochaine','الأسبوع المقبل','next week']],questions:[['اختر المستقبل القريب: Demain, nous ___ partir.',['allons','avons','sommes'],0,'aller في المضارع + المصدر: nous allons partir.'],['Le train est ___ rapide que le bus.',['plus','très de','beaucoup que'],0,'للمقارنة الإيجابية نستعمل plus… que.'],['Je connais ce livre. Je ___ connais.',['la','le','les'],1,'livre مذكر مفرد؛ ضمير المفعول المباشر هو le.'],['ما معنى la semaine prochaine؟',['الأسبوع الماضي','الأسبوع المقبل','الأسبوع الحالي'],1,'prochaine تعني القادم/المقبل.'],['أي جملة تعني «سأزور عائلتي»؟',['Je vais rendre visite à ma famille.','J’ai rendu visite hier.','Je visite souvent.'],0,'vais + infinitif يعبّر عن المستقبل القريب.']],dialogue:'A : Quels sont tes projets pour les vacances ?\nB : Je vais visiter ma famille la semaine prochaine.\nA : Tu prends le train ?\nB : Oui, il est plus rapide que le bus et moins cher que l’avion.',translation:'أ: ما خططك للعطلة؟\nب: سأزور أسرتي الأسبوع المقبل.\nأ: هل ستأخذ القطار؟\nب: نعم، فهو أسرع من الحافلة وأرخص من الطائرة.',pronunciation:'اربط vais بالمصدر بعده دون توقف: je vais visiter. في المقارنة حافظ على سماع que حتى إن نُطقت بخفة.',practice:['اكتب ثلاث خطط للأسبوع القادم باستعمال aller + infinitif.','قارن بين القطار والحافلة والطائرة بثلاث جمل.','استبدل الاسم بضمير مفعول في خمس جمل.']},
+  {id:'a2-06',level:'A2',title:'السكن والعمل والمراسلات اليومية',fr:'Logement, travail et messages pratiques',time:'55 دقيقة',objective:'وصف المسكن والعمل، فهم إعلان بسيط، وكتابة رسالة قصيرة لطلب معلومات أو الإبلاغ عن مشكلة.',grammar:'لوصف المكان نستخدم il y a (يوجد)، c’est (إنه/هذا)، se trouver (يقع). حروف المكان: au-dessus de، en dessous de، près de، loin de، entre. في الرسالة المهذبة: Je vous écris au sujet de… / Pourriez-vous m’indiquer…? وللسبب: parce que. فرّق بين parce que (لأن) وpour (من أجل).',words:[['un appartement','شقة','apartment'],['un loyer','إيجار','rent'],['une annonce','إعلان','advertisement'],['un propriétaire','مالك العقار','landlord'],['un emploi','وظيفة','job'],['un entretien','مقابلة','interview'],['une panne','عطل','breakdown']],questions:[['ما معنى le loyer؟',['الإيجار','الراتب','المقابلة'],0,'loyer هو المبلغ المدفوع لاستئجار مسكن.'],['Il y a une pharmacie près de chez moi تعني:',['توجد صيدلية قرب منزلي','أعمل في صيدلية','الصيدلية بعيدة'],0,'il y a تعني يوجد، près de تعني بالقرب من.'],['كيف تبدأ رسالة مهذبة لطلب معلومات؟',['Pourriez-vous m’indiquer… ?','Donne-moi ça !','Salut, dépêche-toi !'],0,'Pourriez-vous صيغة مهذبة لطلب المعلومة.'],['ما معنى un entretien d’embauche؟',['مقابلة عمل','إعلان سكن','عقد إيجار'],0,'entretien d’embauche تعني مقابلة توظيف.'],['parce que تعني:',['رغم أن','لأن','قبل أن'],1,'parce que تقدم سبباً.']],dialogue:'Locataire : Bonjour, je vous écris au sujet du chauffage. Il ne fonctionne plus depuis hier.\nPropriétaire : Merci de m’avoir prévenu. Je vais contacter un technicien.\nLocataire : Pourriez-vous me dire quand il viendra ?\nPropriétaire : Demain matin, si possible.',translation:'المستأجر: مرحباً، أكتب إليكم بخصوص التدفئة. إنها لا تعمل منذ أمس.\nالمالك: شكراً لإبلاغي. سأتصل بفني.\nالمستأجر: هل يمكنكم إخباري متى سيأتي؟\nالمالك: صباح الغد إن أمكن.',pronunciation:'تدرّب على نطق pourriez-vous وchauffage وfonctionne. في الرسائل اقرأ الجملة كاملة بنبرة مهذبة.',practice:['اكتب وصفاً لشقتك في 5 جمل.','اكتب رسالة إلى مالك المنزل عن عطل يحتاج إلى إصلاح.','حضّر إجابات قصيرة عن عملك أو دراستك ومواعيدك.']},
+
+  // B1 — raconter, expliquer et défendre une opinion
+  {id:'b1-01',level:'B1',title:'السرد والتجارب: الماضي المركب والناقص',fr:'Récits et expériences : passé composé et imparfait',time:'60 دقيقة',objective:'رواية تجربة متكاملة والتمييز بين الحدث المحدد والخلفية أو العادة الماضية.',grammar:'يُستخدم passé composé لحدث محدد ومكتمل: Hier, j’ai rencontré Paul. ويُستخدم imparfait لوصف الخلفية أو العادة أو حالة مستمرة: Il faisait froid et je marchais. قد يجتمعان: Je marchais quand le téléphone a sonné. كلمات مساعدة: pendant que، soudain، autrefois، chaque été. لا تعتمد على كلمة زمن واحدة؛ انظر إلى وظيفة الفعل في القصة.',words:[['autrefois','في الماضي / سابقاً','formerly'],['pendant que','بينما','while'],['soudain','فجأة','suddenly'],['un souvenir','ذكرى','memory'],['se produire','يحدث','to happen'],['à cette époque','في تلك الفترة','at that time'],['finalement','في النهاية','eventually']],questions:[['Il ___ quand le téléphone a sonné.',['dormait','a dormi','dormira'],0,'النوم كان خلفية مستمرة؛ imparfait: dormait.'],['Soudain, la porte ___.',['s’ouvrait toujours','s’est ouverte','s’ouvrira'],1,'حدث مفاجئ ومحدد؛ passé composé.'],['ما وظيفة imparfait غالباً في السرد؟',['وصف الخلفية والعادات','التعبير عن أمر مستقبلي فقط','تسمية الأشياء'],0,'imparfait يصف الحالة أو العادة في الماضي.'],['Pendant que تعني:',['بعد أن','بينما','رغم ذلك'],1,'pendant que تربط حدثين متزامنين.'],['اختر الجملة الصحيحة:',['Quand j’étais petit, je jouais souvent ici.','Quand j’ai petit, je joue ici.','Quand petit, je jouer ici.'],0,'العادة المتكررة في الماضي تستعمل imparfait.']],dialogue:'Mina : Tu te souviens de ton premier jour en France ?\nOmar : Oui ! Il pleuvait et je ne connaissais personne. Je cherchais l’adresse de mon logement quand une dame m’a aidé.\nMina : Quelle belle rencontre !\nOmar : Oui, je m’en souviens encore.',translation:'مينا: هل تتذكر يومك الأول في فرنسا؟\nعمر: نعم! كان المطر يهطل ولم أكن أعرف أحداً. كنت أبحث عن عنوان سكني عندما ساعدتني سيدة.\nمينا: يا لها من مقابلة جميلة!\nعمر: نعم، ما زلت أتذكرها.',pronunciation:'في السرد اقرأ imparfait بإيقاع مستمر، ثم أبرز الحدث المفاجئ في passé composé بنبرة أوضح.',practice:['اكتب قصة من 100 كلمة عن موقف غير متوقع.','ضع خطاً تحت أوصاف الخلفية ودائرة حول الأحداث المكتملة.','احكِ القصة شفهياً لمدة دقيقة ونصف.']},
+  {id:'b1-02',level:'B1',title:'إبداء الرأي والحجة والاعتراض',fr:'Exprimer et défendre son opinion',time:'60 دقيقة',objective:'عرض موقف واضح، تقديم أسباب وأمثلة، الاعتراف برأي مخالف والرد عليه بأدب.',grammar:'لبناء حجة: À mon avis، je pense que، il me semble que. لتقديم سبب: parce que، puisque، en effet. لإضافة فكرة: de plus، par ailleurs. للمقابلة: cependant، pourtant، en revanche. للاعتراض المهذب: Je comprends votre point de vue, toutefois… رتّب الفقرة: موقف، سبب، مثال، خلاصة. بعد je pense que نستخدم غالباً indicatif، أما تعبيرات الشك أو الإرادة فقد تستدعي subjonctif في مستويات أعلى.',words:[['à mon avis','في رأيي','in my opinion'],['un argument','حجة','argument'],['cependant','ومع ذلك','however'],['en revanche','في المقابل','on the other hand'],['un avantage','ميزة','advantage'],['un inconvénient','عيب','disadvantage'],['convaincre','يقنع','to convince']],questions:[['أي رابط يقدم تعارضاً؟',['de plus','cependant','par exemple'],1,'cependant يقدم فكرة مخالفة أو تحفظاً.'],['ما الترتيب الأنسب لفقرة حجاجية؟',['رأي ثم سبب ثم مثال','أمثلة بلا فكرة','خاتمة ثم عنوان فقط'],0,'الفقرة الواضحة تبدأ بموقف وتدعمه بسبب ومثال.'],['en revanche تعني:',['بالإضافة إلى','في المقابل','لذلك'],1,'en revanche تستخدم للمقارنة أو المقابلة.'],['أي صيغة اعتراض مهذبة؟',['Vous avez tort !','Je comprends votre point de vue, toutefois…','Tais-toi !'],1,'العبارة تعترف برأي الآخر ثم تقدم تحفظاً.'],['un inconvénient هو:',['ميزة','عيب','اقتراح'],1,'inconvénient تعني جانباً سلبياً أو عيباً.']],dialogue:'A : À mon avis, les transports publics devraient être moins chers.\nB : Je comprends votre point de vue. Cependant, il faut aussi financer leur entretien.\nA : C’est vrai. En revanche, des tarifs réduits pourraient encourager davantage de personnes à les utiliser.\nB : Je suis d’accord sur ce point.',translation:'أ: في رأيي ينبغي أن تكون وسائل النقل العام أقل كلفة.\nب: أفهم وجهة نظرك. ومع ذلك، يجب أيضاً تمويل صيانتها.\nأ: هذا صحيح. في المقابل، قد تشجع التعرفة المخفضة مزيداً من الناس على استخدامها.\nب: أتفق معك في هذه النقطة.',pronunciation:'استخدم نبرة هادئة عند تقديم الرأي المخالف، واربط أدوات الخطاب بما يليها دون توقف طويل.',practice:['اكتب فقرة من 120 كلمة حول العمل عن بُعد مع ميزتين وعيب.','سجّل رأيك في موضوع اجتماعي مع سببين ومثال.','أعد صياغة اعتراض مباشر ليصبح مهذباً.']},
+  {id:'b1-03',level:'B1',title:'الأخبار والإعلام والتحقق من المعلومات',fr:'Actualité, médias et vérification',time:'60 دقيقة',objective:'فهم الخبر، التمييز بين الواقعة والرأي، وتلخيص مضمون تقرير قصير.',grammar:'في تلخيص الخبر استخدم: selon le journaliste، d’après le reportage، l’article affirme que. للتعبير عن الاحتمال: il semble que، probablement، peut-être. للتمييز بين الخبر والرأي انتبه إلى الأفعال التقييمية مثل considérer، estimer، dénoncer. في نقل الكلام: Il explique que… وقد يتغير زمن الفعل بحسب سياق النقل. لا تكرر النص؛ أعد صياغة الفكرة بكلماتك.',words:[['un reportage','تقرير صحفي','report'],['une source','مصدر','source'],['une enquête','تحقيق','investigation'],['fiable','موثوق','reliable'],['une rumeur','إشاعة','rumour'],['témoigner','يدلي بشهادة','to testify'],['vérifier','يتحقق','to verify']],questions:[['ما معنى une source fiable؟',['مصدر موثوق','إشاعة مجهولة','عنوان صحفي'],0,'fiable تعني موثوقاً.'],['أي عبارة تقدم مصدر المعلومة؟',['Selon le journaliste…','Je voudrais…','À demain…'],0,'Selon le journaliste تعني وفقاً للصحفي.'],['ما معنى une rumeur؟',['تحقيق','إشاعة','مقابلة'],1,'rumeur تعني إشاعة أو خبراً غير مؤكد.'],['ما أفضل خطوة قبل مشاركة خبر؟',['مشاركته فوراً','التحقق من المصدر والتاريخ','تغيير العنوان'],1,'التحقق من المصدر والسياق والتاريخ يقلل نشر معلومات مضللة.'],['للتلخيص الجيد ينبغي:',['نسخ كل الجمل','إعادة صياغة الفكرة الأساسية','إضافة رأي غير موجود'],1,'التلخيص ينقل الفكرة الأساسية بكلمات موجزة.']],dialogue:'Journaliste : Une nouvelle enquête montre que les habitants utilisent davantage le vélo.\nTémoin : Je le constate aussi dans mon quartier.\nJournaliste : Les chercheurs précisent toutefois que les chiffres varient selon les villes.\nTémoin : Il faut donc vérifier les données avant de tirer une conclusion.',translation:'الصحفي: يُظهر تحقيق جديد أن السكان يستخدمون الدراجة أكثر.\nالشاهد: ألاحظ ذلك أيضاً في حيي.\nالصحفي: يوضح الباحثون مع ذلك أن الأرقام تختلف بحسب المدن.\nالشاهد: لذلك ينبغي التحقق من البيانات قبل استخلاص نتيجة.',pronunciation:'عند قراءة خبر، اجعل النبرة محايدة. ميّز بين عبارات نقل المصدر ورأي المتحدث.',practice:['اقرأ خبراً قصيراً وحدد المصدر والتاريخ والواقعة والرأي.','اكتب ملخصاً من 80 كلمة دون نسخ الجمل الأصلية.','اشرح شفهياً كيف تتحقق من خبر قبل مشاركته.']},
+  {id:'b1-04',level:'B1',title:'العمل والدراسة والإجراءات الإدارية',fr:'Travail, études et démarches administratives',time:'60 دقيقة',objective:'التواصل في بيئة العمل أو الجامعة، فهم تعليمات إدارية، وكتابة طلب رسمي واضح.',grammar:'تستخدم صيغة الشرط المهذب conditionnel présent في الطلب: Je souhaiterais obtenir…، Pourriez-vous m’envoyer…? الرسالة الرسمية تتضمن objet، formule d’appel، سبب المراسلة، الطلب، formule de politesse. للتعبير عن الالتزام: devoir، être tenu de. لشرح الغرض: afin de + infinitif. حافظ على أسلوب مهذب ومباشر، وتجنب الاختصارات العامية.',words:[['une candidature','طلب ترشح','application'],['un CV','سيرة ذاتية','CV'],['un justificatif','وثيقة إثبات','proof document'],['un dossier','ملف','file'],['un délai','مهلة','deadline'],['un entretien','مقابلة','interview'],['veuillez trouver','يرجى الاطلاع على','please find attached']],questions:[['أي صيغة أكثر تهذيباً في البريد الرسمي؟',['Envoie-moi ça.','Pourriez-vous m’indiquer le délai ?','File-moi le document.'],1,'Pourriez-vous صيغة شرطية مهذبة.'],['ما معنى un justificatif؟',['وثيقة إثبات','موعد قطار','إعلان'],0,'justificatif وثيقة تدعم أو تثبت معلومة.'],['ما وظيفة objet في الرسالة؟',['عنوان الموضوع','التوقيع فقط','التحية'],0,'objet يوضح موضوع الرسالة.'],['afin de + infinitif تعني غالباً:',['من أجل أن','رغم أن','بعد أن'],0,'afin de يعبّر عن الغاية.'],['un délai هو:',['مهلة زمنية','سيرة ذاتية','راتب'],0,'délai تعني مدة أو مهلة محددة.']],dialogue:'Étudiante : Bonjour Madame, je souhaiterais connaître le délai de traitement de mon dossier.\nEmployée : Votre demande est complète. Vous recevrez une réponse sous deux semaines.\nÉtudiante : Pourriez-vous me confirmer cela par courriel ?\nEmployée : Bien sûr, veuillez vérifier votre boîte de réception.',translation:'الطالبة: مرحباً سيدتي، أود معرفة مدة معالجة ملفي.\nالموظفة: طلبك مكتمل. ستتلقين رداً خلال أسبوعين.\nالطالبة: هل يمكنكم تأكيد ذلك عبر البريد الإلكتروني؟\nالموظفة: بالتأكيد، يرجى تفقد صندوق الوارد.',pronunciation:'في البريد الرسمي اقرأ بوضوح وبسرعة معتدلة، وأبرز الصيغ المهذبة مثل souhaiterais وpourriez-vous.',practice:['اكتب رسالة رسمية من 120 كلمة تطلب فيها معلومات عن ملف إداري.','حضّر تعريفاً مهنياً بنفسك لمدة دقيقة.','استخرج من إعلان وظيفة الشروط والمهلة والوثائق المطلوبة.']},
+  {id:'b1-05',level:'B1',title:'البيئة والمجتمع والمشاركة المدنية',fr:'Environnement, société et citoyenneté',time:'60 دقيقة',objective:'مناقشة قضية بيئية أو اجتماعية، شرح الأسباب والنتائج، واقتراح حلول قابلة للتطبيق.',grammar:'للسبب: à cause de (غالباً سبب سلبي)، grâce à (سبب إيجابي)، en raison de. للنتيجة: donc، par conséquent، c’est pourquoi. للاقتراح: il faudrait + infinitif، on pourrait + infinitif. للشرط الواقعي: si + présent، futur: Si nous réduisons les déchets, nous protégerons les ressources. ميّز بين الاقتراح والالتزام: il faudrait أقل إلزاماً من il faut.',words:[['les déchets','النفايات','waste'],['le gaspillage','الهدر','wastefulness'],['une ressource','مورد','resource'],['réduire','يقلل','to reduce'],['sensibiliser','يوعي','to raise awareness'],['un citoyen','مواطن','citizen'],['par conséquent','وبناءً على ذلك','therefore']],questions:[['grâce à تقدم عادةً:',['سبباً إيجابياً','سبباً سلبياً حصراً','سؤالاً'],0,'grâce à تقدم سبباً ذا أثر إيجابي.'],['ما معنى le gaspillage؟',['إعادة التدوير','الهدر','التوعية'],1,'gaspillage هو تبذير الموارد أو الطعام.'],['أي صيغة تقدم اقتراحاً؟',['Il faudrait créer une piste cyclable.','Il a créé hier.','Il crée toujours.'],0,'il faudrait + مصدر صيغة اقتراح مهذب.'],['Si nous réduisons les déchets, nous ___ les ressources.',['protégerons','avons protégé','protégeons hier'],0,'si + présent يتبعه futur في النتيجة المحتملة.'],['par conséquent تعني:',['مع ذلك','وبالتالي','على الرغم من'],1,'par conséquent أداة نتيجة.']],dialogue:'A : Notre quartier produit beaucoup de déchets.\nB : On pourrait installer davantage de points de tri.\nA : Oui, et il faudrait sensibiliser les habitants.\nB : Par conséquent, la mairie et les associations devraient travailler ensemble.',translation:'أ: ينتج حيّنا الكثير من النفايات.\nب: يمكننا تركيب مزيد من نقاط الفرز.\nأ: نعم، وينبغي توعية السكان.\nب: وبناءً على ذلك، ينبغي أن تعمل البلدية والجمعيات معاً.',pronunciation:'أبرز أدوات السبب والنتيجة في حديثك كي يفهم المستمع تسلسل الحجة.',practice:['اكتب اقتراحين لتقليل النفايات في الحي.','قدّم عرضاً شفهياً مدته دقيقتان عن مشكلة بيئية.','استخدم سبباً ونتيجة وشرطاً في فقرة واحدة.']},
+  {id:'b1-06',level:'B1',title:'صيغة الاحتمال والرغبة (subjonctif)',fr:'Souhaits, nécessité et émotions : le subjonctif présent',time:'60 دقيقة',objective:'التعبير عن الضرورة والرغبة والمشاعر تجاه أفعال الآخرين باستخدام subjonctif présent في المواقف اليومية.',grammar:'يُبنى subjonctif présent غالباً من جذر ils في présent مع النهايات ‑e، ‑es، ‑e، ‑ions، ‑iez، ‑ent: ils parlent → que je parle، ils finissent → que je finisse. يأتي بعد que في تعبيرات الضرورة: il faut que، il est important que؛ والرغبة: je veux que، je souhaite que؛ والمشاعر: je suis content que، j’ai peur que. أفعال شاذة مهمة: être → que je sois، avoir → que j’aie، aller → que j’aille، faire → que je fasse، pouvoir → que je puisse، savoir → que je sache. إذا كان الفاعل نفسه في الجملتين نستخدم المصدر: Je veux partir (وليس Je veux que je parte).',words:[['il faut que','يجب أن','it is necessary that'],['souhaiter','يتمنى','to wish'],['avoir peur que','يخشى أن','to be afraid that'],['être ravi que','يسعده أن','to be delighted that'],['il est essentiel que','من الضروري أن','it is essential that'],['exiger','يشترط / يطالب','to demand'],['regretter','يأسف','to regret']],questions:[['Il faut que tu ___ ce formulaire avant vendredi.',['remplis','remplisses','rempliras'],1,'بعد il faut que نستخدم subjonctif: que tu remplisses.'],['Je suis content que vous ___ là.',['êtes','serez','soyez'],2,'التعبير عن شعور + que يستدعي subjonctif؛ être → que vous soyez.'],['Je veux ___ en France l’année prochaine.',['que j’étudie','étudier','que j’étudierai'],1,'الفاعل واحد في الجملتين، لذا نستخدم المصدر: Je veux étudier.'],['صيغة subjonctif للفعل faire مع je هي:',['que je fais','que je ferai','que je fasse'],2,'faire شاذ في subjonctif: que je fasse.'],['أي جملة صحيحة؟',['J’ai peur qu’il pleuve demain.','J’ai peur qu’il pleut demain.','J’ai peur qu’il pleuvra demain.'],0,'avoir peur que يتبعه subjonctif: qu’il pleuve.']],dialogue:'Léa : Il faut que nous finissions le projet avant lundi.\nKarim : Oui, mais je voudrais que chacun sache exactement ce qu’il doit faire.\nLéa : D’accord. Je suis ravie que tu prennes l’organisation en main.\nKarim : Alors il est important que tout le monde soit présent demain matin.',translation:'ليا: يجب أن ننهي المشروع قبل الإثنين.\nكريم: نعم، لكنني أريد أن يعرف كل واحد بالضبط ما عليه فعله.\nليا: حسناً. يسعدني أن تتولى التنظيم بنفسك.\nكريم: إذن من المهم أن يحضر الجميع صباح الغد.',pronunciation:'ميّز سماعياً بين que tu finis وque tu finisses: صوت ‑ss‑ يكشف subjonctif. وكذلك بين il sait وqu’il sache.',practice:['اكتب خمس نصائح لصديق يبدأ الدراسة في فرنسا تبدأ بـ Il faut que أو Il est important que.','عبّر عن ثلاثة مشاعر تجاه أخبار حديثة: Je suis content que… / Je regrette que…','حوّل جملاً بفاعلين مختلفين إلى جمل بفاعل واحد باستخدام المصدر.']},
+  {id:'b1-07',level:'B1',title:'ربط الجمل بدقة: qui، que، où، dont والضميران y وen',fr:'Relier ses idées : pronoms relatifs et pronoms y / en',time:'60 دقيقة',objective:'بناء جمل مركبة واضحة بالضمائر الموصولة، وتجنّب التكرار باستخدام الضميرين y وen.',grammar:'qui يحل محل الفاعل: le livre qui est sur la table. que يحل محل المفعول المباشر: le livre que je lis. où للمكان أو الزمان: la ville où j’habite، le jour où je suis arrivé. dont يحل محل اسم مسبوق بـ de: le film dont je parle (parler de)، l’ami dont le frère est médecin. الضمير y يحل محل مكان أو شيء مسبوق بـ à: Je vais à Lyon → J’y vais؛ Je pense à mon examen → J’y pense. الضمير en يحل محل اسم مسبوق بـ de أو كمية: Je viens de Paris → J’en viens؛ J’ai trois livres → J’en ai trois. مع الأشخاص بعد penser à نقول Je pense à lui / à elle وليس y.',words:[['dont','الذي … منه / عنه','whose / of which'],['avoir besoin de','يحتاج إلى','to need'],['se souvenir de','يتذكر','to remember'],['tenir à','يتمسك بـ / يحرص على','to care about'],['un lieu','مكان','place'],['quant à','أما بالنسبة لـ','as for'],['s’occuper de','يهتم بـ / يتولى','to take care of']],questions:[['C’est le quartier ___ j’ai grandi.',['que','où','dont'],1,'où للمكان: le quartier où j’ai grandi.'],['Voici le document ___ tu as besoin.',['que','qui','dont'],2,'avoir besoin de → dont.'],['La femme ___ parle avec le directeur est ma collègue.',['qui','que','où'],0,'qui يحل محل الفاعل: هي التي تتكلم.'],['Tu vas à la bibliothèque ? — Oui, j’___ vais cet après-midi.',['en','y','le'],1,'à + مكان → y.'],['Tu as des frères ? — Oui, j’___ ai deux.',['y','les','en'],2,'مع الكمية نستخدم en: J’en ai deux.']],dialogue:'Sara : Tu connais le café dont Paul nous a parlé ?\nNabil : Oui, c’est celui qui se trouve près de la gare. J’y vais souvent.\nSara : Ils ont encore ces gâteaux que tout le monde adore ?\nNabil : Oui, et j’en achète toujours deux : un pour moi, un pour ma sœur !',translation:'سارة: هل تعرف المقهى الذي حدّثنا عنه بول؟\nنبيل: نعم، إنه الذي يقع قرب المحطة. أذهب إليه كثيراً.\nسارة: هل ما زالت لديهم تلك الحلويات التي يحبها الجميع؟\nنبيل: نعم، وأشتري منها دائماً اثنتين: واحدة لي وواحدة لأختي!',pronunciation:'انتبه للربط الصوتي: j’en ai تُنطق [ʒɑ̃.ne]، وon y va تُنطق [ɔ̃.ni.va].',practice:['صِف مدينتك في خمس جمل تستخدم فيها qui وque وoù وdont.','أجب عن عشرة أسئلة قصيرة باستخدام y أو en بدل تكرار الاسم.','اكتب فقرة عن شخص مهم في حياتك مستخدماً dont مرتين على الأقل.']},
+  {id:'b1-08',level:'B1',title:'الشكوى وحل المشكلات: plus-que-parfait',fr:'Réclamer et résoudre un problème : le plus-que-parfait',time:'60 دقيقة',objective:'شرح مشكلة حدثت وترتيب الوقائع زمنياً، ثم تقديم شكوى مهذبة وطلب حل أو تعويض.',grammar:'يعبّر plus-que-parfait عن حدث وقع قبل حدث آخر في الماضي. يتكوّن من avoir أو être في imparfait + participe passé: J’avais commandé un téléphone, mais j’ai reçu un autre modèle. Quand je suis arrivé, le train était déjà parti. تنطبق قواعد اختيار être والتطابق كما في passé composé. في رسالة الشكوى: اذكر الوقائع بالترتيب، ثم المشكلة، ثم الطلب: Je vous serais reconnaissant(e) de bien vouloir me rembourser. عبارات مفيدة: malgré mes appels، à ce jour، je reste dans l’attente de votre réponse.',words:[['une réclamation','شكوى / مطالبة','complaint'],['un remboursement','استرداد المبلغ','refund'],['défectueux','معيب','faulty'],['une commande','طلبية','order'],['le service client','خدمة العملاء','customer service'],['un dédommagement','تعويض','compensation'],['à ce jour','حتى اليوم','to date']],questions:[['Quand je suis arrivé à la gare, le train ___ déjà ___.',['est / parti','était / parti','avait / parti'],1,'partir يأخذ être، والمغادرة سبقت وصولي: était parti.'],['J’___ un colis le 3 mai, mais je ne l’ai jamais reçu.',['avais commandé','commanderai','commande'],0,'الطلب سبق عدم الاستلام: plus-que-parfait.'],['ما معنى un remboursement؟',['تعويض معنوي','استرداد المبلغ','فاتورة جديدة'],1,'remboursement هو إرجاع المال المدفوع.'],['أي عبارة مناسبة لختام رسالة شكوى؟',['Je reste dans l’attente de votre réponse.','Salut, à plus !','C’est nul !'],0,'عبارة رسمية مهذبة تطلب الرد.'],['يتكوّن plus-que-parfait من:',['être/avoir في présent + participe passé','être/avoir في imparfait + participe passé','aller + infinitif'],1,'الفعل المساعد في imparfait ثم participe passé.']],dialogue:'Client : Bonjour, j’avais commandé un ordinateur il y a trois semaines, mais l’écran est arrivé cassé.\nConseillère : Je suis désolée. Aviez-vous signalé le problème au livreur ?\nClient : Non, je n’avais pas encore ouvert le carton quand il est reparti.\nConseillère : Je comprends. Nous allons vous envoyer un nouvel appareil ou vous rembourser, comme vous préférez.',translation:'العميل: مرحباً، كنت قد طلبت حاسوباً منذ ثلاثة أسابيع، لكن الشاشة وصلت مكسورة.\nالموظفة: آسفة. هل كنت قد أبلغت عامل التوصيل بالمشكلة؟\nالعميل: لا، لم أكن قد فتحت الصندوق بعد عندما غادر.\nالموظفة: أفهم. سنرسل لك جهازاً جديداً أو نعيد لك المبلغ، كما تفضّل.',pronunciation:'في الشكوى الشفهية حافظ على نبرة هادئة وحازمة. لاحظ الربط في il était [i.le.tɛ] وnous avions [nu.za.vjɔ̃].',practice:['اكتب رسالة شكوى من 130 كلمة عن طلبية وصلت متأخرة أو معيبة.','رتّب خمسة أحداث ماضية ثم اربطها بجمل تستخدم plus-que-parfait.','مثّل مكالمة مع خدمة العملاء لمدة دقيقتين.']},
+  {id:'b1-09',level:'B1',title:'نقل الكلام: الخطاب غير المباشر وتوافق الأزمنة',fr:'Rapporter des paroles : le discours indirect',time:'60 دقيقة',objective:'نقل ما قاله شخص آخر أو سأله بدقة، في الحاضر وفي الماضي، مع تغيير الضمائر والأزمنة والظروف.',grammar:'في الخطاب غير المباشر نستخدم فعلاً مقدِّماً: dire que، expliquer que، demander si، vouloir savoir ce que. السؤال بنعم/لا يصبح si: «Tu viens ?» → Il demande si je viens. Qu’est-ce que يصبح ce que، وQu’est-ce qui يصبح ce qui. الأمر يصبح de + infinitif: «Attendez !» → Il nous dit d’attendre. إذا كان الفعل المقدِّم في الماضي تتغير الأزمنة: présent → imparfait، passé composé → plus-que-parfait، futur → conditionnel: «Je viendrai» → Il a dit qu’il viendrait. وتتغير الظروف: demain → le lendemain، hier → la veille، ici → là.',words:[['affirmer','يؤكد','to state'],['demander si','يسأل إن كان','to ask whether'],['répondre que','يجيب بأن','to answer that'],['le lendemain','في اليوم التالي','the next day'],['la veille','في اليوم السابق','the day before'],['préciser','يوضّح','to specify'],['ajouter','يضيف','to add']],questions:[['«Tu es libre ce soir ?» → Elle m’a demandé ___ libre ce soir-là.',['que j’étais','si j’étais','si je suis'],1,'سؤال نعم/لا يصبح si، والفعل المقدِّم ماضٍ: présent → imparfait.'],['«Je partirai demain.» → Il a dit qu’il ___ le lendemain.',['partira','partirait','part'],1,'futur يصبح conditionnel présent بعد فعل مقدِّم في الماضي.'],['«Fermez la porte !» → Le professeur nous demande ___ la porte.',['de fermer','que fermons','si fermer'],0,'الأمر يصبح de + infinitif.'],['«Qu’est-ce que tu fais ?» → Il veut savoir ___ je fais.',['qu’est-ce que','ce que','que'],1,'qu’est-ce que تصبح ce que في الخطاب غير المباشر.'],['كلمة hier في كلام منقول بفعل ماضٍ تصبح غالباً:',['le lendemain','la veille','aujourd’hui'],1,'hier → la veille.']],dialogue:'Inès : Qu’est-ce que le directeur t’a dit ce matin ?\nYanis : Il m’a dit que la réunion était reportée et qu’elle aurait lieu le lendemain.\nInès : Il a précisé l’heure ?\nYanis : Oui, il a ajouté qu’il fallait arriver à neuf heures et il m’a demandé si je pouvais préparer la présentation.',translation:'إيناس: ماذا قال لك المدير هذا الصباح؟\nيانيس: قال لي إن الاجتماع تأجّل وإنه سيُعقد في اليوم التالي.\nإيناس: هل حدّد الساعة؟\nيانيس: نعم، أضاف أنه يجب الحضور في التاسعة، وسألني إن كنت أستطيع تحضير العرض.',pronunciation:'في الخطاب غير المباشر تختفي نبرة السؤال الصاعدة: Il demande si je viens تُقرأ بنبرة خبرية هابطة.',practice:['انقل حواراً قصيراً من خمسة أسطر إلى خطاب غير مباشر في الماضي.','اكتب رسالة لصديق تنقل فيها تعليمات أستاذك أو مديرك.','استمع إلى خبر قصير ثم أعد روايته شفهياً بعبارات il a annoncé que… / il a précisé que…']},
+  {id:'b1-10',level:'B1',title:'المشاريع والطموحات: المستقبل البسيط والـ gérondif',fr:'Projets et ambitions : futur simple et gérondif',time:'60 دقيقة',objective:'الحديث عن خطط مستقبلية وأهداف شخصية أو مهنية، وشرح الوسيلة أو التزامن باستخدام gérondif.',grammar:'futur proche (aller + infinitif) لخطة قريبة أو مؤكدة: Je vais m’inscrire demain. futur simple لمستقبل أبعد أو وعد أو توقع: Dans cinq ans, je travaillerai à l’étranger. يتكوّن futur simple من المصدر + ‑ai، ‑as، ‑a، ‑ons، ‑ez، ‑ont، مع جذور شاذة: être → ser‑، avoir → aur‑، aller → ir‑، faire → fer‑، pouvoir → pourr‑، venir → viendr‑. بعد quand وdès que للمستقبل نستخدم futur: Quand j’aurai mon diplôme, je chercherai un emploi. gérondif = en + جذر nous + ‑ant، ويعبّر عن الوسيلة أو التزامن: On apprend en pratiquant. Il écoute la radio en conduisant. شواذ: en étant، en ayant، en sachant.',words:[['un objectif','هدف','goal'],['une ambition','طموح','ambition'],['s’inscrire','يسجّل','to enrol'],['une formation','تدريب / دورة تكوينية','training'],['dès que','حالما','as soon as'],['réaliser un rêve','يحقق حلماً','to fulfil a dream'],['à long terme','على المدى البعيد','in the long term']],questions:[['Quand j’___ mon diplôme, je chercherai un emploi.',['ai','aurai','aurais'],1,'بعد quand للمستقبل نستخدم futur: quand j’aurai.'],['صيغة futur simple للفعل venir مع nous:',['nous venirons','nous viendrons','nous viendrions'],1,'جذر venir الشاذ: viendr‑ → nous viendrons.'],['On progresse ___ régulièrement.',['en pratiquant','en pratiquer','pratiquant en'],0,'gérondif = en + participe présent: en pratiquant.'],['أي جملة تعبّر عن خطة قريبة جداً؟',['Je vais appeler l’école ce soir.','J’appellerais l’école.','J’avais appelé l’école.'],0,'aller + infinitif لخطة قريبة.'],['صيغة gérondif للفعل savoir:',['en savant','en sachant','en savoir'],1,'savoir شاذ: en sachant.']],dialogue:'Conseillère : Quels sont vos objectifs pour les prochaines années ?\nAmira : D’abord, je vais suivre une formation en gestion. Ensuite, je travaillerai quelques années dans une entreprise.\nConseillère : Et à long terme ?\nAmira : Dès que j’aurai assez d’expérience, je créerai ma propre entreprise. J’apprends déjà beaucoup en faisant un stage.',translation:'المستشارة: ما أهدافك للسنوات القادمة؟\nأميرة: أولاً، سأتابع تدريباً في الإدارة. بعد ذلك، سأعمل بضع سنوات في شركة.\nالمستشارة: وعلى المدى البعيد؟\nأميرة: حالما تصبح لدي خبرة كافية، سأؤسس شركتي الخاصة. أنا أتعلم كثيراً من الآن من خلال تدريب عملي.',pronunciation:'ميّز بين je travaillerai بصوت [e] (futur) وje travaillerais بصوت [ɛ] (conditionnel). ولاحظ الصوت الأنفي في nous serons وils seront.',practice:['اكتب خطتك للسنوات الخمس القادمة في 120 كلمة مستخدماً futur simple وquand/dès que.','صف ثلاث طرق تتعلم بها الفرنسية باستخدام gérondif.','قدّم مشروعك المهني شفهياً كما في مقابلة توجيه لمدة دقيقتين.']},
+
+  // B2 — argumentation, synthesis and exam-oriented communication
+  {id:'b2-01',level:'B2',title:'بناء المقال الحجاجي والحجة المضادة',fr:'Construire un texte argumentatif',time:'70 دقيقة',objective:'كتابة مقال منظم يتضمن إشكالية وأطروحة وحججاً وأمثلة وحجة مضادة وخاتمة.',grammar:'ابدأ بمقدمة تقدم الموضوع والإشكالية، ثم أعلن موقفك. نظّم الفقرات بروابط دقيقة: tout d’abord، en outre، certes، néanmoins، dès lors، en définitive. اعرض الرأي المقابل بإنصاف: certains soutiennent que… ثم ناقشه: toutefois، cet argument doit être nuancé. تجنب تكرار parce que وmais. اربط كل حجة بمثال واقعي أو افتراضي واضح.',words:[['une problématique','إشكالية','problem statement'],['une thèse','أطروحة / موقف','thesis'],['un contre-argument','حجة مضادة','counterargument'],['nuancer','يدقّق / يخفف حدّة','to qualify'],['néanmoins','ومع ذلك','nevertheless'],['dès lors','من ثمّ','therefore'],['une mesure','إجراء','measure']],questions:[['ما وظيفة الإشكالية في المقدمة؟',['تحديد السؤال المركزي','تكرار الخاتمة','عرض قائمة مفردات'],0,'الإشكالية تصوغ القضية التي سيعالجها المقال.'],['certes… néanmoins يقدمان:',['تنازلاً ثم تحفظاً','سبباً ثم مثالاً فقط','ترتيباً زمنياً'],0,'certes يعترف بجانب، néanmoins يقدم التحفظ أو المقابل.'],['ما معنى nuancer une affirmation؟',['جعلها أكثر دقة وتوازناً','حذف كل الأدلة','تحويلها إلى سؤال'],0,'nuancer يعني تقييد العبارة وإظهار جوانبها وحدودها.'],['أي ترتيب أقوى للحجة؟',['رأي + سبب + دليل/مثال','خاتمة بلا موضوع','ثلاثة آراء متناقضة'],0,'الحجة المقنعة تحتاج سبباً مدعوماً بدليل أو مثال.'],['dès lors تعني:',['منذ الطفولة فقط','من ثمّ / بناءً على ذلك','على الرغم من'],1,'dès lors تربط الاستنتاج بما سبق.']],dialogue:'A : Certes, le télétravail offre une grande souplesse.\nB : Néanmoins, il peut affaiblir les échanges informels au sein des équipes.\nA : Cet inconvénient doit être nuancé : des réunions régulières peuvent maintenir le lien.\nB : Dès lors, un modèle hybride semble parfois préférable.',translation:'أ: صحيح أن العمل عن بُعد يوفر مرونة كبيرة.\nب: ومع ذلك، قد يضعف التبادل غير الرسمي داخل الفرق.\nأ: ينبغي وضع هذا العيب في سياقه؛ فالاجتماعات المنتظمة قد تحافظ على التواصل.\nب: ومن ثمّ، يبدو النموذج الهجين أفضل أحياناً.',pronunciation:'في النقاش الحجاجي استخدم وقفات قصيرة بين الحجة والمثال، وشدّد على أدوات التنازل والاستنتاج.',practice:['اكتب مقدمة وإشكالية لموضوع: هل ينبغي جعل النقل العام مجانياً؟','اكتب حجتين وحجة مضادة مع الرد عليها.','أنجز مقالاً من 250 كلمة وراجع الروابط المنطقية.']},
+  {id:'b2-02',level:'B2',title:'تحليل المقالات والتقارير والمصادر',fr:'Analyser articles, rapports et sources',time:'70 دقيقة',objective:'استخراج أطروحة الكاتب ونبرة النص والأدلة، ومقارنة مصدرين دون الخلط بين الوقائع والتفسيرات.',grammar:'لإسناد الرأي: l’auteur avance que، le rapport souligne que، selon les données. لعرض التحفظ: il convient toutefois de rappeler que. للتمييز بين الادعاء والدليل: cette affirmation s’appuie sur… / ne suffit pas à démontrer… عند التلخيص حافظ على المعنى ولا تضف حكماً شخصياً. استخدم discours indirect: le rapport indique que les résultats ont augmenté.',words:[['une étude','دراسة','study'],['un rapport','تقرير','report'],['un indicateur','مؤشر','indicator'],['une donnée','بيان / معطى','data point'],['souligner','يشدد على','to highlight'],['remettre en question','يشكك في','to question'],['une tendance','اتجاه','trend']],questions:[['l’auteur souligne que تعني:',['الكاتب يشدد على أن','الكاتب يعتذر عن','الكاتب يرفض القراءة'],0,'souligner que تعني إبراز أو التشديد على فكرة.'],['ما الذي يجعل الدليل أقوى؟',['مصدر واضح ومنهج وبيانات قابلة للفحص','عنوان مثير فقط','عدد علامات التعجب'],0,'موثوقية الدليل ترتبط بالمصدر والمنهج وإمكانية التحقق.'],['ما معنى remettre en question؟',['يؤكد دون نقاش','يشكك في / يعيد النظر في','يترجم حرفياً'],1,'remettre en question تعني مساءلة فكرة أو افتراض.'],['عند التلخيص يجب:',['إضافة رأي الكاتب إلى النص','الحفاظ على الفكرة دون تحريف','نسخ كل التفاصيل'],1,'التلخيص يعيد بناء الأفكار الأساسية بأمانة.'],['une tendance هي:',['اتجاه أو نمط عام','وثيقة هوية','مقابلة شخصية'],0,'tendance تشير إلى مسار أو نمط ظاهر في البيانات.']],dialogue:'Analyste : Le rapport souligne une hausse de la consommation énergétique.\nJournaliste : Cette tendance concerne-t-elle toutes les régions ?\nAnalyste : Non. Les données montrent des écarts importants. Il convient donc de remettre en question toute conclusion générale.',translation:'المحلل: يشدد التقرير على ارتفاع استهلاك الطاقة.\nالصحفي: هل يشمل هذا الاتجاه جميع المناطق؟\nالمحلل: لا. تظهر البيانات فروقاً مهمة. لذلك ينبغي التشكيك في أي استنتاج عام.',pronunciation:'اقرأ الجمل الطويلة على وحدات معنى، وأبرز الكلمات التي تنسب المعلومة إلى مصدرها مثل selon وd’après.',practice:['حلل مقالاً: الأطروحة، الأدلة، النبرة، وحدود الاستنتاج.','قارن بين مصدرين حول الموضوع نفسه في 150 كلمة.','اكتب ملخصاً محايداً من 100 كلمة.']},
+  {id:'b2-03',level:'B2',title:'التعبير عن الاحتمال والفرضية والسببية',fr:'Hypothèses, concession et causalité',time:'65 دقيقة',objective:'صياغة فرضيات، مناقشة نتائج محتملة، والتعبير بدقة عن الشك والسبب والنتيجة.',grammar:'الفرضية الواقعية: si + présent، futur. الفرضية غير الواقعية في الحاضر: si + imparfait، conditionnel présent: Si nous avions plus de temps, nous développerions le projet. لا نضع conditionnel مباشرة بعد si في هذا البناء. للتنازل: bien que + subjonctif، même si + indicatif. للسببية: faute de، en raison de، étant donné que. استخدم الصيغة التي تعكس درجة اليقين بدقة.',words:[['une hypothèse','فرضية','hypothesis'],['à condition que','بشرط أن','provided that'],['bien que','على الرغم من أن','although'],['faute de','بسبب عدم توفر','for lack of'],['éventuellement','ربما / عند الاقتضاء','possibly'],['une conséquence','نتيجة','consequence'],['supposer','يفترض','to suppose']],questions:[['Si nous avions le budget, nous ___ le projet.',['financerons','financerions','avons financé'],1,'si + imparfait يقابله conditionnel présent.'],['bien que يتبعه في الاستعمال المعياري:',['subjonctif','futur simple دائماً','infinitif دائماً'],0,'bien que يطلب subjonctif غالباً.'],['ما معنى faute de temps؟',['بسبب ضيق الوقت / لعدم توفر الوقت','بعد مرور الوقت','في الوقت نفسه'],0,'faute de تعني بسبب غياب أو نقص شيء.'],['أي جملة تعبّر عن شرط؟',['À condition que vous acceptiez…','Hier, il est parti.','Il fait beau.'],0,'à condition que تقدم شرطاً.'],['une conséquence تعني:',['سبب','نتيجة','افتراض'],1,'conséquence هي ما ينتج عن فعل أو سبب.']],dialogue:'A : Si la ville investissait davantage, elle pourrait améliorer le réseau.\nB : C’est possible, bien que les ressources soient limitées.\nA : À condition que les priorités soient clairement définies, l’investissement serait utile.\nB : Il faudrait également mesurer les conséquences.',translation:'أ: لو استثمرت المدينة أكثر، لاستطاعت تحسين الشبكة.\nب: هذا ممكن، رغم أن الموارد محدودة.\nأ: بشرط أن تُحدد الأولويات بوضوح، سيكون الاستثمار مفيداً.\nب: ينبغي أيضاً قياس النتائج.',pronunciation:'ميّز في النطق بين si وs’y، وحافظ على وضوح الروابط التي تحدد الشرط والتنازل.',practice:['اكتب ثلاث فرضيات واقعية وثلاثاً غير واقعية.','أكمل خمس جمل تبدأ بـ bien que وà condition que.','ناقش قراراً عاماً مع ذكر شرطين ونتيجتين محتملتين.']},
+  {id:'b2-04',level:'B2',title:'الكتابة الرسمية والتقارير المهنية',fr:'Écriture formelle et rapports professionnels',time:'70 دقيقة',objective:'إعداد رسالة رسمية أو تقرير موجز بأسلوب مهني، وعرض المشكلة والوقائع والتوصيات.',grammar:'التقرير المنظم يتضمن contexte، constat، analyse، recommandations. استخدم عناوين فرعية وروابط دقيقة. في الرسائل: Je me permets de vous contacter afin de…، Je vous saurais gré de…، Je vous prie de bien vouloir… تجنب العامية والمبالغة. في التوصيات استخدم il conviendrait de، il serait souhaitable de، afin de. راجع الاتفاقات وعلامات الترقيم قبل الإرسال.',words:[['un constat','ملاحظة / استنتاج واقعي','finding'],['une recommandation','توصية','recommendation'],['une échéance','موعد نهائي','deadline'],['un compte rendu','محضر / تقرير موجز','minutes/report'],['ci-joint','مرفق طيه','attached'],['mettre en œuvre','ينفذ','to implement'],['une démarche','إجراء / مسعى','procedure']],questions:[['ما معنى mettre en œuvre une mesure؟',['تنفيذ إجراء','تأجيل موعد','كتابة عنوان'],0,'mettre en œuvre تعني وضع الإجراء موضع التنفيذ.'],['أي عبارة مناسبة لرسالة رسمية؟',['Je vous saurais gré de…','Passe-moi ça.','Coucou !'],0,'Je vous saurais gré صيغة مهذبة ورسمية.'],['ما وظيفة recommandations في التقرير؟',['اقتراح إجراءات','عرض أسماء فقط','نسخ المقدمة'],0,'التوصيات تحدد ما ينبغي فعله استناداً إلى التحليل.'],['ci-joint تعني:',['مرفق طيه','في الأسبوع الماضي','على الفور'],0,'ci-joint تشير إلى مستند مرفق.'],['une échéance هي:',['موعد نهائي','مقدمة','نتيجة بحث'],0,'échéance تعني الأجل أو الموعد النهائي.']],dialogue:'Responsable : Avez-vous terminé le compte rendu ?\nChargée de projet : Oui. J’ai présenté le constat, puis trois recommandations.\nResponsable : Très bien. Pourriez-vous mettre en évidence les échéances ?\nChargée de projet : Bien sûr, le calendrier est joint au document.',translation:'المسؤول: هل أنهيت محضر الاجتماع؟\nمنسقة المشروع: نعم. عرضت الملاحظات ثم ثلاث توصيات.\nالمسؤول: جيد جداً. هل يمكنك إبراز المواعيد النهائية؟\nمنسقة المشروع: بالتأكيد، الجدول الزمني مرفق بالوثيقة.',pronunciation:'في العرض المهني استخدم نبرة ثابتة، وافصل بين عناوين التقرير ونقاطه الأساسية.',practice:['اكتب رسالة رسمية تطلب فيها توضيحاً بشأن إجراء إداري.','أعد تقريراً من 180 كلمة: سياق، ملاحظتان، ثلاث توصيات.','راجع النص بحثاً عن التكرار والعبارات العامية.']},
+  {id:'b2-05',level:'B2',title:'النقاش والمناظرة والعرض الشفهي',fr:'Débat, interaction et exposé oral',time:'70 دقيقة',objective:'تقديم عرض مترابط، إدارة الأسئلة، الرد على اعتراضات، وإعادة صياغة موقفك دون فقدان الدقة.',grammar:'لبداية العرض: la question que je voudrais aborder…، dans un premier temps. للانتقال: venons-en maintenant à…، cela m’amène à. لطلب التوضيح: Si je vous comprends bien…، pourriez-vous préciser…? لكسب الوقت: C’est une question pertinente. Je distinguerais deux aspects. اختم بتلخيص الموقف وفتح المجال للأسئلة. لا تقاطع؛ أعد صياغة سؤال المتحدث قبل الإجابة عند الحاجة.',words:[['prendre la parole','يتحدث / يأخذ الكلمة','to take the floor'],['un enjeu','رهان / قضية أساسية','key issue'],['rebondir','يتفاعل مع فكرة','to build on'],['préciser','يوضح','to clarify'],['une objection','اعتراض','objection'],['un point de vue','وجهة نظر','point of view'],['en conclusion','في الختام','in conclusion']],questions:[['Si je vous comprends bien… تستخدم من أجل:',['التأكد من فهم كلام الآخر','إنهاء الاجتماع فوراً','تغيير الموضوع دون رابط'],0,'تعيد صياغة الفكرة للتحقق من الفهم.'],['ما معنى prendre la parole؟',['أخذ الكلمة والتحدث','كتابة تقرير','حجز موعد'],0,'prendre la parole تعني بدء الكلام أو أخذ الدور.'],['أي رد مناسب على سؤال معقد؟',['C’est une question pertinente.','Je ne vous écoute pas.','N’importe quoi !'],0,'العبارة تمنحك وقتاً وتظهر احترام السؤال.'],['une objection تعني:',['اعتراض','مقدمة','خلاصة'],0,'objection هي اعتراض على فكرة أو حجة.'],['في خاتمة العرض ينبغي:',['تلخيص الرسالة الأساسية','إضافة موضوع جديد تماماً','قراءة المقدمة ثانية فقط'],0,'الخاتمة تجمع النقاط الأساسية وتغلق العرض.']],dialogue:'Intervenante : La question que je voudrais aborder concerne l’accès à la formation.\nParticipant : Si je vous comprends bien, vous proposez un accompagnement individualisé ?\nIntervenante : Exactement. Cela permettrait de répondre aux besoins de chaque participant.\nParticipant : C’est pertinent. Pourriez-vous préciser le calendrier ?',translation:'المتحدثة: القضية التي أود تناولها تتعلق بإمكانية الوصول إلى التدريب.\nالمشارك: إذا فهمتك جيداً، تقترحين مرافقة فردية؟\nالمتحدثة: بالضبط. سيسمح ذلك بالاستجابة لاحتياجات كل مشارك.\nالمشارك: هذا وجيه. هل يمكنك توضيح الجدول الزمني؟',pronunciation:'في العرض الشفهي اجعل النبرة تصاعدية عند السؤال وهادئة عند الخلاصة، وتجنب السرعة الزائدة.',practice:['حضّر عرضاً من 3 دقائق مع مقدمة وثلاث نقاط وخاتمة.','اطلب توضيحاً وأعد صياغة اعتراض في حوار تمثيلي.','سجّل العرض وأعد الاستماع مع ملاحظة السرعة والروابط.']},
+  {id:'b2-06',level:'B2',title:'الدقة في الصيغة: subjonctif أم indicatif؟',fr:'Subjonctif ou indicatif : nuances et conjonctions',time:'65 دقيقة',objective:'اختيار الصيغة المناسبة بعد أفعال الرأي والشك وأدوات الربط، والتعبير عن درجات اليقين بدقة.',grammar:'أفعال الرأي بصيغة الإثبات يتبعها indicatif: Je pense qu’il a raison. أما في النفي أو الاستفهام بالقلب فيغلب subjonctif: Je ne pense pas qu’il ait raison. Pensez-vous qu’il ait raison ? الشك والاحتمال: il est possible que، il se peut que، je doute que + subjonctif؛ أما il est probable que فيتبعه indicatif. أدوات تستدعي subjonctif: pour que، afin que، avant que، sans que، à moins que، bien que، quoique، à condition que، jusqu’à ce que. أدوات تستدعي indicatif: parce que، pendant que، alors que، même si، وكذلك après que في الاستعمال المعياري. مع avant que وà moins que قد يُضاف ne explétif في الأسلوب الرسمي: avant qu’il ne soit trop tard. subjonctif passé للحدث المنتهي: Je suis heureux que vous ayez réussi.',words:[['douter','يشكّ','to doubt'],['il se peut que','من الممكن أن','it may be that'],['à moins que','ما لم','unless'],['jusqu’à ce que','إلى أن','until'],['quoique','وإن كان / رغم أن','although'],['vraisemblable','مرجّح / معقول','likely'],['certes','صحيح أنّ','admittedly']],questions:[['Je ne crois pas que ce projet ___ réaliste.',['est','soit','sera'],1,'فعل رأي منفي → subjonctif: soit.'],['Il est probable que la réunion ___ annulée.',['soit','sera','soit été'],1,'il est probable que يتبعه indicatif عادةً: sera.'],['Nous partirons tôt, ___ il ne pleuve.',['à moins qu’','parce qu’','après qu’'],0,'à moins que + subjonctif، وne هنا ne explétif لا يعني النفي.'],['Après qu’il ___, nous avons commencé la réunion.',['soit arrivé','est arrivé','arrive'],1,'في الاستعمال المعياري après que يتبعه indicatif: est arrivé.'],['Je suis ravi que vous ___ le concours la semaine dernière.',['réussissiez','ayez réussi','avez réussi'],1,'شعور + حدث منتهٍ → subjonctif passé: ayez réussi.']],dialogue:'Directrice : Je ne suis pas sûre que le calendrier soit tenable.\nIngénieur : Il est vrai que nous avons pris du retard, mais je pense que nous pouvons le rattraper.\nDirectrice : À condition que l’équipe reçoive les ressources nécessaires, je suppose.\nIngénieur : Exactement. Il faudrait les obtenir avant que la phase de test ne commence.',translation:'المديرة: لست متأكدة من أن الجدول الزمني قابل للالتزام به.\nالمهندس: صحيح أننا تأخرنا، لكنني أعتقد أننا نستطيع تعويض التأخير.\nالمديرة: بشرط أن يحصل الفريق على الموارد اللازمة، كما أفترض.\nالمهندس: بالضبط. ينبغي الحصول عليها قبل أن تبدأ مرحلة الاختبار.',pronunciation:'ne explétif في avant que… ne لا يعني النفي ويُنطق خفيفاً. ميّز سماعياً بين qu’il ait [ki.lɛ] وqu’il a [ki.la].',practice:['اكتب عشر جمل تبدأ بـ je pense que / je ne pense pas que وقارن الصيغتين.','أكمل فقرة حجاجية مستخدماً pour que وbien que وà moins que.','حلّل ثلاث جمل من مقال صحفي وحدّد سبب استعمال subjonctif أو indicatif.']},
+  {id:'b2-07',level:'B2',title:'الأسلوب الكتابي: المبني للمجهول والتسمية (nominalisation)',fr:'Style écrit : voix passive et nominalisation',time:'65 دقيقة',objective:'كتابة جمل موضوعية وموجزة في التقارير والملخصات بتحويل الأفعال إلى أسماء واستخدام المبني للمجهول عند الحاجة.',grammar:'المبني للمجهول = être في زمن الفعل الأصلي + participe passé متطابق مع الفاعل: Le maire a inauguré la bibliothèque → La bibliothèque a été inaugurée par le maire. يُستخدم لإبراز النتيجة أو حين يكون الفاعل مجهولاً أو غير مهم. بدائل: on + فعل (On a fermé la route)، أو فعل ضميري بمعنى المجهول (Ce livre se vend bien). أما nominalisation فتحوّل الفعل أو الصفة إلى اسم لتكثيف الأسلوب: augmenter → l’augmentation، réduire → la réduction، décider → la décision، fermer → la fermeture، lent → la lenteur. مثال: Les prix ont fortement augmenté → Forte augmentation des prix. يكثر في العناوين والملخصات والتقارير؛ لا تفرط فيه كي لا يصبح النص ثقيلاً.',words:[['la mise en place','إرساء / تطبيق','implementation'],['l’adoption','اعتماد / إقرار','adoption'],['la baisse','الانخفاض','decrease'],['la hausse','الارتفاع','rise'],['le renforcement','التعزيز','strengthening'],['la suppression','الإلغاء','removal'],['être soumis à','يخضع لـ','to be subject to']],questions:[['Le projet ___ par le conseil municipal hier.',['a été approuvé','a approuvé','est approuvant'],0,'مبني للمجهول في passé composé: a été + participe passé.'],['الاسم المشتق من الفعل fermer:',['le fermage','la fermeture','le fermement'],1,'fermer → la fermeture.'],['أي عنوان صحفي يستخدم nominalisation؟',['Les loyers baissent à Paris.','Baisse des loyers à Paris','On baisse les loyers.'],1,'تحوّل الفعل baisser إلى الاسم la baisse.'],['Ces lois ___ par le Parlement l’année prochaine.',['seront votées','vont voter','seront voté'],0,'مجهول في futur: seront + participe متطابق (votées مؤنث جمع).'],['في جملة Ce produit se vend bien، الفعل:',['ضميري بمعنى المجهول','أمر','شرطي'],0,'se vendre هنا تعني يُباع.']],dialogue:'Rédactrice : Le titre est trop long : « Le gouvernement a décidé de réduire les impôts des familles ».\nJournaliste : On pourrait écrire : « Réduction des impôts pour les familles ».\nRédactrice : C’est mieux. Et dans le texte, précisez que la mesure a été adoptée hier soir.\nJournaliste : D’accord, et que sa mise en place est prévue pour janvier.',translation:'المحررة: العنوان طويل جداً: «قررت الحكومة تخفيض ضرائب العائلات».\nالصحفي: يمكن أن نكتب: «تخفيض الضرائب للعائلات».\nالمحررة: هذا أفضل. وفي النص، وضّح أن الإجراء أُقرّ مساء أمس.\nالصحفي: حسناً، وأن تطبيقه مقرر في يناير.',pronunciation:'عند قراءة العناوين الاسمية توقف قليلاً بين وحدات المعنى: «Réduction | des impôts | pour les familles».',practice:['حوّل عشرة عناوين فعلية إلى عناوين اسمية.','أعد كتابة فقرة من تقرير بالمبني للمجهول حين يكون الفاعل غير مهم.','لخّص خبراً من 200 كلمة في 60 كلمة بأسلوب اسمي موجز.']},
+  {id:'b2-08',level:'B2',title:'الندم واللوم والفرضيات الماضية: conditionnel passé',fr:'Regrets, reproches et hypothèses passées',time:'65 دقيقة',objective:'التعبير عن الندم والعتاب، وتخيّل نتائج مختلفة لماضٍ لم يحدث، ونقل معلومة غير مؤكدة بأسلوب صحفي.',grammar:'conditionnel passé = avoir أو être في conditionnel présent + participe passé: j’aurais aimé، elle serait venue. الفرضية غير الواقعية في الماضي: si + plus-que-parfait، ثم conditionnel passé: Si j’avais su, je serais venu plus tôt. الندم: J’aurais dû réviser davantage. اللوم: Tu aurais pu me prévenir ! المعلومة غير المؤكدة في الإعلام: L’incendie aurait fait trois blessés (حسب المعلومات المتوفرة). إذا كانت النتيجة في الحاضر نستخدم conditionnel présent: Si j’avais pris ce train, je serais à Paris maintenant.',words:[['regretter','يندم','to regret'],['un reproche','عتاب / لوم','reproach'],['prévenir','يُعلم مسبقاً / يحذّر','to warn'],['à ta place','لو كنت مكانك','if I were you'],['éviter','يتجنب','to avoid'],['un malentendu','سوء تفاهم','misunderstanding'],['selon nos informations','حسب معلوماتنا','according to our information']],questions:[['Si j’avais su, je ___ plus tôt.',['serais venu','viendrais','étais venu'],0,'si + plus-que-parfait → conditionnel passé: serais venu.'],['أي جملة تعبّر عن ندم؟',['J’aurais dû accepter cette offre.','J’accepterai cette offre.','J’accepte cette offre.'],0,'aurais dû + infinitif = كان ينبغي عليّ.'],['Tu ___ me prévenir que tu étais malade !',['aurais pu','pourras','pouvais avoir'],0,'aurais pu تعبّر عن اللوم: كان بإمكانك.'],['ما معنى «Le suspect aurait quitté le pays.»؟',['غادر البلد بالتأكيد','يُرجَّح أنه غادر البلد (معلومة غير مؤكدة)','سيغادر البلد'],1,'conditionnel في الإعلام يقدّم معلومة غير مؤكدة.'],['Si nous ___ ce train, nous serions déjà à Lyon.',['prenions','avions pris','aurions pris'],1,'شرط في الماضي ونتيجة في الحاضر: si + plus-que-parfait.']],dialogue:'Hugo : Tu aurais pu me dire que la réunion était annulée !\nCamille : Je suis désolée, j’aurais dû t’envoyer un message. Je pensais que Marc t’avait prévenu.\nHugo : Si j’avais su, je serais resté chez moi.\nCamille : Tu as raison. La prochaine fois, je préviendrai tout le monde moi-même pour éviter ce genre de malentendu.',translation:'هوغو: كان بإمكانك أن تخبريني بأن الاجتماع أُلغي!\nكامي: أنا آسفة، كان عليّ أن أرسل لك رسالة. ظننت أن مارك أبلغك.\nهوغو: لو كنت أعلم لبقيت في البيت.\nكامي: معك حق. في المرة القادمة سأبلغ الجميع بنفسي لتجنب هذا النوع من سوء التفاهم.',pronunciation:'ميّز بين j’aurai [ʒɔ.ʁe] (futur) وj’aurais [ʒɔ.ʁɛ] (conditionnel). في اللوم ترتفع النبرة على aurais pu.',practice:['اكتب خمسة أشياء كنت ستفعلها بشكل مختلف: J’aurais dû… / Si j’avais…','حوّل ثلاثة أخبار مؤكدة إلى أخبار غير مؤكدة باستخدام conditionnel الصحفي.','مثّل حواراً فيه عتاب واعتذار مع اقتراح حل.']},
+  {id:'b2-09',level:'B2',title:'مستويات اللغة والتعابير الاصطلاحية',fr:'Registres de langue et expressions idiomatiques',time:'60 دقيقة',objective:'التمييز بين اللغة العامية والمتداولة والراقية، واختيار المستوى المناسب للموقف، وفهم تعابير اصطلاحية شائعة.',grammar:'للفرنسية ثلاثة مستويات رئيسية. familier بين الأصدقاء: T’as vu ça ? J’ai pas le temps. un mec، une bagnole، bosser. courant في الحياة اليومية والعمل: Tu as vu ? Je n’ai pas le temps. un homme، une voiture، travailler. soutenu في الكتابة الرسمية والأدب: Avez-vous remarqué ? Je ne dispose pas du temps nécessaire. un individu، un véhicule، œuvrer. في المستوى العامي يُحذف ne من النفي وتُختصر tu إلى t’ ويُستعمل on بدل nous. في الكتابة الرسمية وفي امتحان DELF B2 التزم بالمستوى المتداول أو الراقي. التعابير الاصطلاحية لا تُترجم حرفياً: avoir le cafard = يشعر بالكآبة، poser un lapin = يُخلف موعداً، coûter les yeux de la tête = باهظ جداً، tomber dans les pommes = يُغمى عليه.',words:[['bosser (fam.)','يشتغل (عامي)','to work'],['un boulot (fam.)','شغل / وظيفة (عامي)','job'],['avoir le cafard','يشعر بالكآبة','to feel down'],['poser un lapin','يُخلف موعداً','to stand someone up'],['coûter les yeux de la tête','يكلّف ثروة','to cost an arm and a leg'],['avoir du pain sur la planche','لديه عمل كثير','to have a lot on one’s plate'],['ça vaut le coup','يستحق العناء','it’s worth it']],questions:[['أي جملة من المستوى الراقي (soutenu)؟',['J’ai pas compris.','Je n’ai pas compris.','Je n’ai point saisi votre propos.'],2,'Je n’ai point saisi votre propos أسلوب أدبي راقٍ.'],['Il m’a posé un lapin. تعني:',['أهداني أرنباً','أخلف موعده معي','طرح عليّ سؤالاً'],1,'poser un lapin = عدم الحضور إلى موعد متفق عليه.'],['المقابل المتداول لكلمة une bagnole:',['une voiture','un vélo','un camion'],0,'bagnole كلمة عامية تعني سيارة.'],['في رسالة رسمية لامتحان DELF B2 تكتب:',['Salut, je vous écris pour…','Madame, Monsieur, je me permets de vous écrire afin de…','Coucou, ça roule ?'],1,'الرسالة الرسمية تتطلب مستوى متداولاً أو راقياً.'],['J’ai du pain sur la planche. تعني:',['لدي عمل كثير','أنا جائع','اشتريت خبزاً'],0,'avoir du pain sur la planche = أمامي عمل كثير.']],dialogue:'Théo : Salut ! T’as l’air crevée, qu’est-ce qui se passe ?\nLina : J’ai trop de boulot cette semaine, j’ai vraiment du pain sur la planche.\nThéo : Et ton entretien d’hier ?\nLina : Là, j’ai dit : « Madame, je vous remercie de m’accorder cet entretien. » J’ai changé de registre en deux secondes !',translation:'تيو: مرحباً! تبدين منهكة، ماذا هناك؟\nلينا: عندي شغل كثير هذا الأسبوع، أمامي فعلاً عمل كثير.\nتيو: وماذا عن مقابلتك أمس؟\nلينا: هناك قلت: «سيدتي، أشكرك على منحي هذه المقابلة.» غيّرت مستوى اللغة في ثانيتين!',pronunciation:'في الكلام العامي تسقط أصوات كثيرة: je ne sais pas تُسمع [ʃɛ.pa]، وil y a تُسمع [ja]. افهمها عند الاستماع، لكن لا تستخدمها في الامتحان الشفهي الرسمي.',practice:['أعد كتابة رسالة نصية عامية بأسلوب متداول ثم بأسلوب رسمي.','اكتب قصة قصيرة تستخدم فيها ثلاثة تعابير اصطلاحية.','شاهد مقطعاً من مسلسل فرنسي واستخرج خمس عبارات عامية مع مقابلها المتداول.']},
+  {id:'b2-10',level:'B2',title:'العلوم والتقنية والأخلاقيات: الضمائر الموصولة المركّبة',fr:'Sciences, technologies et éthique : pronoms relatifs composés',time:'70 دقيقة',objective:'مناقشة قضية علمية أو تقنية وآثارها الأخلاقية، وبناء جمل مركبة دقيقة باستخدام lequel وauquel وduquel.',grammar:'بعد حرف جر نستخدم lequel / laquelle / lesquels / lesquelles للأشياء: l’outil avec lequel je travaille، la raison pour laquelle il a démissionné. مع à تندمج: auquel، à laquelle، auxquels، auxquelles: le projet auquel je participe. ومع de في عبارة حرف جر مركبة: duquel، de laquelle، desquels، desquelles: le bâtiment près duquel j’habite. للأشخاص بعد حرف الجر نستخدم qui عادةً: la collègue avec qui je travaille. ملاحظة: بعد de البسيطة نستخدم dont لا duquel: le livre dont je parle. عبارات مفيدة للنقاش العلمي: soulever une question éthique، les enjeux، le principe de précaution، les dérives possibles.',words:[['un enjeu éthique','قضية أخلاقية','ethical issue'],['l’intelligence artificielle','الذكاء الاصطناعي','artificial intelligence'],['les données personnelles','البيانات الشخصية','personal data'],['une dérive','انحراف / تجاوز','abuse / drift'],['le principe de précaution','مبدأ الحيطة','precautionary principle'],['encadrer','يُنظّم / يؤطّر','to regulate'],['une avancée','تقدّم','breakthrough']],questions:[['C’est la raison pour ___ j’ai changé d’avis.',['laquelle','lequel','quoi'],0,'raison مؤنث → pour laquelle.'],['Le projet ___ je participe est financé par l’Union européenne.',['dont','auquel','lequel'],1,'participer à + projet (مذكر) → auquel.'],['La collègue avec ___ je travaille est chercheuse.',['qui','que','dont'],0,'للأشخاص بعد حرف الجر نستخدم qui عادةً.'],['Le parc au milieu ___ se trouve le laboratoire est très grand.',['duquel','dont','auquel'],0,'au milieu de + parc (مذكر) → duquel.'],['ما معنى encadrer l’intelligence artificielle؟',['تنظيمها بقواعد واضحة','إيقافها تماماً','وضع إطار حول شاشة'],0,'encadrer هنا تعني وضع إطار تنظيمي وقواعد.']],dialogue:'Chercheuse : Les avancées en intelligence artificielle sont impressionnantes, mais elles soulèvent des questions auxquelles nous devons répondre.\nÉtudiant : Vous pensez aux données personnelles ?\nChercheuse : Oui, c’est un enjeu pour lequel il faut un cadre clair. Les outils avec lesquels nous travaillons doivent respecter la vie privée.\nÉtudiant : C’est la raison pour laquelle l’Europe a voulu encadrer ces technologies.',translation:'الباحثة: التقدم في الذكاء الاصطناعي مبهر، لكنه يطرح أسئلة يجب أن نجيب عنها.\nالطالب: هل تقصدين البيانات الشخصية؟\nالباحثة: نعم، إنها قضية تحتاج إلى إطار واضح. الأدوات التي نعمل بها يجب أن تحترم الحياة الخاصة.\nالطالب: لهذا السبب أرادت أوروبا تنظيم هذه التقنيات.',pronunciation:'auquel وauxquels يُنطقان بالطريقة نفسها [o.kɛl]؛ ميّز بينهما بالكتابة والسياق. في الجمل الطويلة توقّف قليلاً قبل الضمير الموصول.',practice:['اكتب ثماني جمل عن أدوات تقنية تستخدمها مستعملاً lequel وauquel وduquel.','اكتب فقرة من 180 كلمة عن مزايا الذكاء الاصطناعي ومخاطره.','ناقش شفهياً لمدة ثلاث دقائق: هل ينبغي تنظيم استعمال الذكاء الاصطناعي في المدارس؟']},
+
+  // C1 — précision, synthèse, nuance et communication avancée
+  {id:'c1-01',level:'C1',title:'الدقة اللغوية والسجل والأسلوب',fr:'Précision, registre et nuances',time:'75 دقيقة',objective:'اختيار السجل المناسب للمقام، وتعديل درجة الرسمية واليقين والتقييم بدقة.',grammar:'السجل الرسمي يتجنب التعبيرات الشفوية المختصرة ويستخدم تراكيب مثل il convient de، il apparaît que، au regard de. للتخفيف من القطع: tend à، semble indiquer، dans une certaine mesure. للتوكيد المدروس: force est de constater que. انتبه إلى الفروق بين familier، courant، soutenu، وإلى أن كلمة واحدة قد تحمل إيحاءً تقييمياً. راجع المتلازمات اللفظية collocations لا المفردات المنفردة فقط.',words:[['un registre soutenu','سجل لغوي رفيع / رسمي','formal register'],['une nuance','دقة / فارق دلالي','nuance'],['une formulation','صياغة','wording'],['atténuer','يخفف','to mitigate'],['péremptoire','جازم بصورة قاطعة','dogmatic'],['une connotation','إيحاء دلالي','connotation'],['à juste titre','عن حق / في محله','rightly']],questions:[['أي عبارة أكثر تحوطاً علمياً؟',['Cela prouve absolument que…','Les résultats semblent indiquer que…','Tout le monde sait que…'],1,'semble indiquer يخفف درجة الجزم ويعكس حدود الدليل.'],['ما معنى un registre soutenu؟',['سجل رسمي رفيع','لغة عامية','خطأ إملائي'],0,'registre soutenu هو مستوى لغوي رسمي أو رفيع.'],['atténuer une affirmation تعني:',['تخفيف حدتها','تكرارها','ترجمتها حرفياً'],0,'atténuer يعني جعل العبارة أقل حدة أو قطعية.'],['péremptoire تصف كلاماً:',['جازماً بصورة قاطعة','متردداً دائماً','شعرياً فقط'],0,'péremptoire تعني حاسماً أو قطعياً وقد تحمل نقداً.'],['ما المقصود بـ connotation؟',['الإيحاء الذي تحمله الكلمة','تصريف الفعل','زمن الجملة'],0,'connotation هي الدلالة الإيحائية أو الارتباط الثقافي للكلمة.']],dialogue:'A : Peut-on affirmer que cette réforme a échoué ?\nB : Une telle formulation me paraît péremptoire. Les premiers résultats semblent plutôt indiquer des effets contrastés.\nA : Vous proposez donc d’atténuer le jugement ?\nB : Oui, afin de tenir compte des nuances et du contexte.',translation:'أ: هل يمكن الجزم بأن هذا الإصلاح قد فشل؟\nب: تبدو لي هذه الصياغة قطعية أكثر من اللازم. فالنتائج الأولية تشير بالأحرى إلى آثار متباينة.\nأ: تقترح إذن تخفيف الحكم؟\nب: نعم، من أجل مراعاة الفروق الدقيقة والسياق.',pronunciation:'في المستوى المتقدم لا يكفي النطق الصحيح؛ اضبط التنغيم الذي يوضح التحفظ أو التأكيد، ولا تبتلع نهايات الكلمات.',practice:['أعد كتابة فقرة عامية بسجل رسمي.','استبدل ثلاثة أحكام قطعية بصياغات دقيقة متحفظة.','قارن الإيحاء بين كلمتين متقاربتين في المعنى.']},
+  {id:'c1-02',level:'C1',title:'فهم المحاضرات والخطاب الطويل',fr:'Comprendre conférences et discours longs',time:'75 دقيقة',objective:'متابعة عرض طويل، التقاط البنية والحجج الفرعية، وتدوين ملاحظات فعالة.',grammar:'أثناء الاستماع حدّد annonce du plan، transitions، exemples، reformulations، conclusion. انتبه إلى أدوات إعادة الصياغة: autrement dit، en d’autres termes، plus précisément. قد يضع المتحدث قيداً أو استثناءً بعد تعميم: cela étant، sous réserve de، à ceci près que. دوّن الكلمات المفتاحية والعلاقات لا كل كلمة. بعد الاستماع أعد بناء الخريطة الحجاجية من الذاكرة.',words:[['une conférence','محاضرة / مؤتمر','lecture/conference'],['un fil conducteur','خيط ناظم','guiding thread'],['une transition','انتقال','transition'],['reformuler','يعيد الصياغة','to rephrase'],['une réserve','تحفظ','reservation'],['un présupposé','افتراض مسبق','presupposition'],['en d’autres termes','بعبارة أخرى','in other words']],questions:[['autrement dit تستخدم من أجل:',['إعادة الصياغة','تقديم تاريخ','إنهاء الحوار'],0,'autrement dit تعني بعبارة أخرى.'],['ما المقصود بـ fil conducteur؟',['الفكرة أو الخيط الناظم','عنوان فرعي فقط','قائمة أسماء'],0,'fil conducteur هو الرابط الذي ينظم العرض.'],['sous réserve de تعني:',['مع مراعاة / بشرط','بالتأكيد دون شرط','قبل ذلك'],0,'تقدم تحفظاً أو شرطاً يقيّد العبارة.'],['أثناء محاضرة طويلة، الأفضل تدوين:',['كل كلمة حرفياً','الأفكار والعلاقات والأمثلة المحورية','الكلمات الأخيرة فقط'],1,'الملاحظات الفعالة تحفظ البنية والعلاقات لا التفريغ الحرفي.'],['un présupposé هو:',['افتراض مسبق','نتيجة نهائية','توصية تنفيذية'],0,'présupposé فكرة مفترضة قبل بناء الحجة.']],dialogue:'Conférencier : Je présenterai d’abord le contexte, puis les limites de notre méthode.\nAuditrice : En d’autres termes, les résultats doivent être interprétés avec prudence ?\nConférencier : Exactement. Cela étant, ils ouvrent plusieurs pistes de recherche.',translation:'المحاضر: سأعرض أولاً السياق، ثم حدود منهجنا.\nالمستمعة: بعبارة أخرى، ينبغي تفسير النتائج بحذر؟\nالمحاضر: بالضبط. ومع ذلك، فإنها تفتح عدة مسارات للبحث.',pronunciation:'استمع إلى العرض على دفعات، ثم أعد تشغيله مع التركيز على الانتقالات اللفظية وتغير نبرة المتحدث.',practice:['استمع إلى محاضرة من 5–8 دقائق واكتب مخططها.','لخّصها شفهياً في دقيقتين دون الرجوع إلى النص.','حدد ثلاثة تحفظات أو استثناءات أشار إليها المتحدث.']},
+  {id:'c1-03',level:'C1',title:'التحليل النقدي والبلاغة وبناء الخطاب',fr:'Analyse critique, rhétorique et discours',time:'75 دقيقة',objective:'تحليل الاستراتيجيات البلاغية، الافتراضات، اختيار المفردات، وكيفية توجيه الخطاب للجمهور.',grammar:'حلل ethos (مصداقية المتحدث)، logos (الحجة المنطقية)، pathos (الاستمالة الوجدانية). انتبه إلى الاستعارة والتكرار والتوازي والمقابلة والسؤال البلاغي. ميّز بين fait، interprétation، jugement de valeur. لا تكتفِ بتحديد الأداة؛ اشرح أثرها على الجمهور وحدودها. استخدم صيغاً تحليلية: l’orateur cherche à، ce procédé vise à، cette opposition met en relief.',words:[['un procédé rhétorique','أسلوب بلاغي','rhetorical device'],['une métaphore','استعارة','metaphor'],['une opposition','مقابلة / تضاد','contrast'],['un auditoire','جمهور مستمع','audience'],['une prémisse','مقدمة منطقية','premise'],['un jugement de valeur','حكم قيمي','value judgement'],['mettre en relief','يبرز','to highlight']],questions:[['ethos يشير إلى:',['مصداقية المتحدث','العاطفة فقط','ترتيب الزمن'],0,'ethos هو بناء صورة المصداقية والثقة.'],['ما وظيفة السؤال البلاغي غالباً؟',['توجيه التفكير دون طلب جواب مباشر','طلب معلومة عملية دائماً','إنهاء النص'],0,'السؤال البلاغي يثير التفكير أو يؤكد فكرة.'],['un jugement de valeur هو:',['حكم قيمي','بيان إحصائي','وصف مكاني'],0,'الحكم القيمي يتضمن تقييماً وليس واقعة محايدة فقط.'],['mettre en relief تعني:',['إبراز','إخفاء','إلغاء'],0,'التعبير يعني جعل فكرة بارزة.'],['التحليل النقدي الجيد يشرح:',['اسم الأسلوب فقط','الأسلوب وأثره وحدوده','رأي المحلل دون دليل'],1,'ينبغي ربط التقنية بأثرها في السياق والجمهور.']],dialogue:'Analyste : L’orateur répète le même slogan à la fin de chaque partie.\nCollègue : Ce procédé crée un effet de cohésion et renforce le message.\nAnalyste : Certes, mais il simplifie aussi une question complexe.\nCollègue : Il faut donc examiner à la fois son efficacité et ses limites.',translation:'المحلل: يكرر المتحدث الشعار نفسه في نهاية كل جزء.\nالزميل: يخلق هذا الأسلوب أثراً من التماسك ويعزز الرسالة.\nالمحلل: صحيح، لكنه يبسط أيضاً قضية معقدة.\nالزميل: لذلك يجب فحص فعاليته وحدوده معاً.',pronunciation:'في تحليل الخطاب اقرأ الاقتباس بنبرة المتحدث ثم عد إلى نبرة تحليلية محايدة عند شرح أثره.',practice:['حلل خطاباً قصيراً وحدد وسيلتين بلاغيتين وأثرهما.','اكتب فقرة تفرق بين الواقعة والحكم القيمي.','قدّم نقداً متوازناً لحجة مع بيان افتراضاتها.']},
+  {id:'c1-04',level:'C1',title:'التلخيص والتركيب وإعادة الصياغة',fr:'Synthèse, reformulation et médiation',time:'80 دقيقة',objective:'دمج معلومات من مصدرين أو أكثر، وإنتاج نص مستقل يوضح نقاط الاتفاق والاختلاف دون تحريف.',grammar:'في synthèse لا تلخص كل وثيقة منفصلة فحسب؛ نظّم الأفكار بحسب محاور مشتركة. استخدم les deux textes convergent sur…، tandis que، contrairement à، tous deux mettent en évidence. انسب الأفكار إلى مصادرها، وافصل صوت الكاتب عن صوت المصدر. أعد الصياغة بتغيير البنية والمنظور لا باستبدال كلمات سطحياً. اختم باستنتاج مركب لا يضيف معلومة غير موجودة.',words:[['une synthèse','تركيب / خلاصة مركبة','synthesis'],['converger','يتقارب','to converge'],['diverger','يختلف / يتباعد','to diverge'],['recouper','يتقاطع / يؤكد من مصدر آخر','to corroborate'],['une source primaire','مصدر أولي','primary source'],['restituer','ينقل بأمانة','to render'],['une contradiction','تناقض','contradiction']],questions:[['ما الفرق بين résumé وsynthèse؟',['synthèse تدمج محاور من مصادر متعددة','لا فرق مطلقاً','résumé يتطلب رأياً شخصياً'],0,'التركيب يدمج مصادر متعددة وفق محاور مشتركة.'],['les deux textes convergent تعني:',['النصان يتفقان أو يتقاربان','النصان متناقضان تماماً','النصان مجهولان'],0,'converger تعني التقارب في اتجاه أو فكرة.'],['إعادة الصياغة السليمة تتطلب:',['تغيير كلمات قليلة فقط','إعادة بناء الفكرة مع حفظ معناها ونسبتها','حذف المصدر'],1,'يجب إعادة بناء الجملة دون تحريف أو إخفاء المصدر.'],['une contradiction تعني:',['تناقض','تأييد','تلخيص'],0,'contradiction تعارض بين قولين أو نتيجتين.'],['عند دمج مصدرين يجب:',['تمييز ما يتفقان ويختلفان فيه','دمجهما وكأنهما مصدر واحد','إضافة وقائع غير موجودة'],0,'التركيب يعرض نقاط التقاطع والاختلاف بأمانة.']],dialogue:'Chercheuse : Les deux rapports convergent sur la nécessité d’améliorer l’accès aux services.\nCollègue : Toutefois, ils divergent quant aux moyens à privilégier.\nChercheuse : Il faut donc recouper leurs données et distinguer les constats des recommandations.\nCollègue : Cette synthèse permettra une conclusion plus nuancée.',translation:'الباحثة: يتقارب التقريران بشأن ضرورة تحسين الوصول إلى الخدمات.\nالزميل: لكنهما يختلفان حول الوسائل التي ينبغي إعطاؤها الأولوية.\nالباحثة: لذلك يجب مقارنة بياناتهما والتمييز بين الملاحظات والتوصيات.\nالزميل: سيسمح هذا التركيب بخلاصة أكثر دقة وتوازناً.',pronunciation:'عند عرض مصدرين، اجعل الانتقال بينهما مسموعاً عبر tandis que وtoutefois وen revanche.',practice:['اقرأ نصين قصيرين عن قضية واحدة واستخرج ثلاثة محاور مشتركة.','اكتب synthèse من 250–300 كلمة مع نسب الأفكار إلى مصادرها.','راجع النص للتأكد من عدم نسخ العبارات حرفياً أو تحريف موقف أي مصدر.']},
+  {id:'c1-05',level:'C1',title:'الكتابة الأكاديمية والتفاوض المهني',fr:'Écriture académique et négociation professionnelle',time:'80 دقيقة',objective:'صياغة تقرير أو مقترح بحثي متماسك، وإدارة تفاوض مهني يوازن بين المصالح والقيود.',grammar:'في الكتابة الأكاديمية عرّف المصطلحات، وضح المنهج والحدود، وافصل النتائج عن التفسير. استخدم il ressort de، les résultats suggèrent، cette étude se propose de. في التفاوض: dans la mesure où، sous réserve de، nous serions disposés à، trouver un terrain d’entente. عبّر عن التحفظ دون إغلاق الحوار، وحدد ما هو قابل للتفاوض وما يمثل شرطاً أساسياً.',words:[['un cadre méthodologique','إطار منهجي','methodological framework'],['une limite','حد / قيد','limitation'],['une hypothèse de recherche','فرضية بحث','research hypothesis'],['un terrain d’entente','نقطة اتفاق','common ground'],['une contre-proposition','مقترح مضاد','counterproposal'],['sous réserve de','مع مراعاة / بشرط','subject to'],['une retombée','أثر / انعكاس','impact / outcome']],questions:[['il ressort de l’analyse que تعني:',['يستنتج من التحليل أن','يُحذف من التحليل','يبدأ التحليل غداً'],0,'il ressort de تعبير استنتاجي رسمي.'],['un terrain d’entente هو:',['نقطة اتفاق مشتركة','مكان اجتماع فقط','خلاف نهائي'],0,'التعبير يعني أساساً أو نقطة يمكن للطرفين الاتفاق عليها.'],['ما الذي يجب توضيحه في المنهج الأكاديمي؟',['الإجراءات والحدود ومصادر البيانات','النتيجة فقط','عنوان البحث فقط'],0,'المنهج يشرح كيف جُمعت البيانات وحُللت وما حدوده.'],['sous réserve de تعني:',['بشرط / مع مراعاة','بلا أي قيد','بعد انتهاء كل شيء'],0,'تستخدم لتحديد شرط أو تحفظ.'],['أي عبارة تفاوضية بناءة؟',['Nous pourrions envisager une solution intermédiaire.','C’est impossible, fin de discussion.','Vous devez accepter.'],0,'العبارة تقترح حلاً وسطاً وتبقي باب التفاوض مفتوحاً.']],dialogue:'Négociatrice : Nous serions disposés à prolonger le calendrier, sous réserve d’un accord sur les étapes intermédiaires.\nPartenaire : Nous pouvons envisager cette option.\nNégociatrice : Il nous faudrait toutefois un mécanisme de suivi commun.\nPartenaire : Dans ce cas, nous avons un terrain d’entente.',translation:'المفاوضة: نحن مستعدون لتمديد الجدول الزمني، بشرط الاتفاق على المراحل الوسيطة.\nالشريك: يمكننا النظر في هذا الخيار.\nالمفاوضة: لكننا سنحتاج إلى آلية متابعة مشتركة.\nالشريك: في هذه الحالة، لدينا نقطة اتفاق.',pronunciation:'استخدم نبرة متزنة في التفاوض، ولا تجعل الجمل الشرطية تبدو كأوامر. قسّم الجملة الطويلة إلى وحدات معنى.',practice:['اكتب ملخصاً تنفيذياً لمقترح بحثي يتضمن الهدف والمنهج والحدود.','مثّل تفاوضاً حول موعد أو ميزانية مع تقديم مقترح مضاد.','اكتب خاتمة أكاديمية تفرق بين النتائج والتوصيات.']},
+  {id:'c1-06',level:'C1',title:'قراءة النصوص المعقدة وتقييم المصادر',fr:'Lecture critique et évaluation des sources',time:'80 دقيقة',objective:'تحليل النصوص الطويلة، وفصل الوقائع عن التأويل، وتقييم قوة الأدلة وحدود الاستنتاج.',grammar:'ميّز بين أطروحة الكاتب والحجج والأمثلة والافتراضات الضمنية. لا تساوِ بين الارتباط والسببية، ولا بين رأي الخبير والدليل التجريبي. استخدم: l’auteur postule que، cette donnée tend à confirmer، la portée de cette conclusion demeure limitée.',words:[['une source fiable','مصدر موثوق','reliable source'],['un biais','تحيز','bias'],['un présupposé','افتراض مسبق','assumption'],['un contre-exemple','مثال مضاد','counterexample'],['la portée d’une étude','نطاق الدراسة','scope of a study'],['étayer une thèse','يدعم أطروحة','support a thesis']],questions:[['La corrélation ne suffit pas à établir…',['une causalité','une citation'],0,'الارتباط وحده لا يثبت علاقة سببية.'],['un biais méthodologique هو:',['تحيز في المنهج','خلاصة نهائية'],0,'biais méthodologique يعني انحيازاً في طريقة البحث.'],['ما الذي يضعف استنتاجاً عاماً؟',['مثال مضاد موثوق','تكرار الرأي'],0,'المثال المضاد يختبر صلاحية التعميم.'],['la portée d’une étude تعني:',['نطاق الدراسة وحدودها','عنوان الدراسة'],0,'portée تشير إلى مدى ما يمكن أن تثبته الدراسة.']],dialogue:'Lectrice : L’article affirme que le télétravail augmente nécessairement la productivité.\nAnalyste : Le terme « nécessairement » me semble excessif. L’étude citée établit une corrélation, pas forcément une causalité.\nLectrice : Il faudrait donc examiner la méthode et les limites de l’échantillon.\nAnalyste : Exactement, avant de généraliser les résultats.',translation:'القارئة: يزعم المقال أن العمل عن بعد يزيد الإنتاجية بالضرورة.\nالمحلل: تبدو كلمة «بالضرورة» مبالغاً فيها. الدراسة المذكورة تثبت ارتباطاً، وليس بالضرورة علاقة سببية.\nالقارئة: إذن ينبغي فحص المنهج وحدود العينة.\nالمحلل: بالضبط، قبل تعميم النتائج.',pronunciation:'اقرأ النص الطويل في وحدات معنى، وميّز التنغيم الذي يدل على التحفظ أو الاعتراض.',practice:['حلل مقالاً وحدد الأطروحة وثلاث حجج وافتراضين ضمنيين.','اكتب تقييماً من 180 كلمة لموثوقية مصدرين.','استخرج مثالاً على الخلط بين الارتباط والسببية وصححه.']},
+  {id:'c1-07',level:'C1',title:'العرض الشفهي والمناظرة المتقدمة',fr:'Exposé structuré et débat approfondi',time:'85 دقيقة',objective:'تقديم عرض تحليلي منظم وإدارة الأسئلة والاعتراضات بمرونة.',grammar:'ابدأ بإشكالية محددة وخطة معلنة، ثم طوّر كل محور بحجة ومثال وتحفظ. في المناظرة استخدم: je souscris à cette analyse، je nuancerais néanmoins، votre objection soulève un point essentiel. أعد صياغة سؤال الممتحن عند الحاجة وأجب عن الاعتراض مباشرة.',words:[['une problématique','إشكالية','research question'],['un axe de réflexion','محور تفكير','line of reasoning'],['une objection','اعتراض','objection'],['concéder','يقرّ / يتنازل','to concede'],['réfuter','يدحض','to refute'],['rebondir sur','يبني على نقطة','to build on']],questions:[['je nuancerais votre propos تعني:',['سأخفف إطلاق كلامك وأدققه','أرفض الاستماع إليك'],0,'nuancer يعني إدخال دقة أو تحفظ.'],['concéder un point يعني:',['الإقرار بنقطة للطرف الآخر','تغيير الموضوع'],0,'concéder تعني الإقرار بجزء من حجة الخصم.'],['réfuter une thèse تعني:',['دحض أطروحة','تلخيصها'],0,'réfuter تعني تقديم حجج تنقض الأطروحة.']],dialogue:'Examinateur : Votre proposition risque-t-elle de creuser les inégalités ?\nCandidat : Votre objection soulève un point essentiel. Je reconnais que le risque existe.\nExaminateur : Comment y remédier ?\nCandidat : Il conviendrait d’accompagner la mesure d’un dispositif de formation et d’évaluation indépendant.',translation:'الممتحن: ألا يمكن أن يؤدي اقتراحك إلى تعميق التفاوتات؟\nالمترشح: يثير اعتراضكم نقطة أساسية. أقر بأن الخطر قائم.\nالممتحن: كيف يمكن معالجة ذلك؟\nالمترشح: ينبغي أن يصاحب الإجراء برنامج تدريب وتقييم مستقل.',pronunciation:'تدرّب على عرض من 8 إلى 10 دقائق، ثم أجب عن أسئلة مفاجئة دون قراءة نص مكتوب.',practice:['حضّر عرضاً من 8 دقائق مع إشكالية ومحورين وخاتمة.','سجّل إجاباتك عن خمسة اعتراضات محتملة.','قيّم الترابط والدقة والمرونة والنطق.']},
+  {id:'c1-08',level:'C1',title:'الترابط الأسلوبي والتراكيب المتقدمة',fr:'Cohésion, syntaxe complexe et précision stylistique',time:'75 دقيقة',objective:'إنتاج نصوص متماسكة ذات تراكيب متنوعة وتحسين الإحالة والربط دون التضحية بالوضوح.',grammar:'نوّع الروابط بحسب العلاقة المنطقية: certes… mais، non seulement… mais encore، faute de، quitte à، quand bien même. استخدم الإحالة والتسمية لتجنب التكرار، والجمل التابعة لتحديد السبب والشرط والتنازل. التعقيد في C1 يعني دقة العلاقة لا غموض العبارة.',words:[['la cohésion textuelle','تماسك النص','textual cohesion'],['une concession','تنازل / استدراك','concession'],['une subordonnée','جملة تابعة','subordinate clause'],['la nominalisation','تحويل إلى اسم','nominalisation'],['une articulation logique','ترابط منطقي','logical connection']],questions:[['quand bien même تعبر عن:',['تنازل افتراضي','سبب مباشر'],0,'تقدم تنازلاً افتراضياً.'],['faute de moyens تعني:',['بسبب غياب الموارد','بفضل الموارد'],0,'faute de تعني بسبب عدم توفر شيء.'],['وظيفة الإحالة الضميرية هي:',['ربط النص وتجنب التكرار','إلغاء المعنى'],0,'الإحالة تربط الجمل بما سبق ذكره.'],['non seulement… mais encore تعني:',['ليس فقط… بل أيضاً','إما… أو'],0,'تضيف حجة ثانية وتعزز الأولى.']],dialogue:'Rédacteur : Faute de financement pérenne, sa généralisation paraît compromise.\nÉditrice : Certes, mais il serait prématuré de l’abandonner.\nRédacteur : Quand bien même les résultats seraient prometteurs, il faudrait évaluer ses effets à long terme.',translation:'المحرر: في غياب تمويل مستدام يبدو تعميمه مهدداً.\nالمحررة: صحيح، لكن من السابق لأوانه التخلي عنه.\nالمحرر: حتى لو كانت النتائج واعدة، ينبغي تقييم آثاره على المدى الطويل.',pronunciation:'اقرأ الجمل المركبة مع إبراز الروابط المنطقية، واجعل الوقفات عند حدود المعنى.',practice:['أعد كتابة فقرة متكررة مستخدماً الإحالة والتسمية.','اكتب 200 كلمة تتضمن تنازلاً وسبباً وشرطاً واستنتاجاً.','احذف الروابط المكررة والجمل الغامضة.']}
+];
+const extendedLessons = EXTENDED_LESSON_DATA.map(item => ({
+  ...item,
+  words: item.words.map(([fr, ar, en]) => ({fr, ar, en})),
+  questions: item.questions.map(([q, options, answer, explain]) => ({q, options, answer, explain}))
+}));
+lessons.push(...extendedLessons);
+// ترتيب الدروس حسب المستوى مع الحفاظ على ترتيبها داخل كل مستوى
+{
+  const LV_ORDER = ['Pré-A1', 'A1', 'A2', 'B1', 'B2', 'C1'];
+  const rankOf = (x: unknown) => { const k = LV_ORDER.indexOf(String((x as { level?: string }).level || '')); return k < 0 ? 99 : k; };
+  const pos = new Map<unknown, number>(lessons.map((l, i) => [l, i] as [unknown, number]));
+  lessons.sort((a, b) => (rankOf(a) - rankOf(b)) || ((pos.get(a) || 0) - (pos.get(b) || 0)));
+}
+
+const podcasts = [
+  { id: 1, title: 'Bonjour et présentation', fr: 'Bonjour ! Je m’appelle Nadia. Je suis étudiante et j’habite à Nancy. Enchantée de faire votre connaissance. Et vous, comment vous appelez-vous ?', ar: 'مرحباً! اسمي نادية. أنا طالبة وأسكن في نانسي. سعيدة بالتعرّف إليك. وأنت، ما اسمك؟' },
+  { id: 2, title: 'Ma journée et mes études', fr: 'Je parle français tous les jours. J’étudie le matin et je travaille l’après-midi. Nous parlons lentement en classe et nous répétons les nouveaux mots.', ar: 'أتحدث الفرنسية كل يوم. أدرس في الصباح وأعمل بعد الظهر. نتحدث ببطء في الصف ونكرر الكلمات الجديدة.' },
+  { id: 3, title: 'Dans la salle de classe', fr: 'Voici un livre et une feuille. Le professeur ouvre la porte. Les étudiants écoutent, lisent et écrivent. Vous pouvez répéter, s’il vous plaît ?', ar: 'هذا كتاب وورقة. يفتح الأستاذ الباب. يستمع الطلاب ويقرؤون ويكتبون. هل يمكنك أن تعيد من فضلك؟' },
+  { id: 4, title: 'Ma famille', fr: 'Dans ma famille, nous sommes quatre personnes. Mon père s’appelle Karim et ma mère s’appelle Salima. J’ai une sœur. Nous habitons dans un appartement.', ar: 'في أسرتي أربعة أشخاص. اسم أبي كريم واسم أمي سليمة. لدي أخت. نسكن في شقة.' },
+  { id: 5, title: 'Trouver son chemin', fr: 'Excusez-moi, où est la gare ? Allez tout droit, puis tournez à gauche. La gare est en face de la pharmacie, près de la place.', ar: 'عذراً، أين محطة القطار؟ اذهب مباشرة ثم انعطف يساراً. المحطة مقابل الصيدلية وبالقرب من الساحة.' },
+  { id: 6, title: 'Au café et au restaurant', fr: 'Bonjour, je voudrais un café et un croissant, s’il vous plaît. Vous désirez autre chose ? Non, merci. Ça fait quatre euros. Voilà, merci beaucoup.', ar: 'مرحباً، أريد قهوة وكرواسون من فضلك. هل ترغب في شيء آخر؟ لا، شكراً. المجموع أربعة يورو. تفضل، شكراً جزيلاً.' },
+  { id: 7, title: 'Les jours et les horaires', fr: 'Aujourd’hui, nous sommes lundi. J’ai un rendez-vous à neuf heures. Le cours commence à dix heures et finit à midi. Demain, je vais à la bibliothèque.', ar: 'اليوم يوم الاثنين. لدي موعد في الساعة التاسعة. يبدأ الدرس الساعة العاشرة وينتهي عند الظهر. غداً سأذهب إلى المكتبة.' },
+  { id: 8, title: 'Faire des achats', fr: 'Bonjour, je cherche une chemise bleue. Vous avez quelle taille ? Je fais du medium. Combien coûte cette chemise ? Elle coûte vingt euros. Je la prends, merci.', ar: 'مرحباً، أبحث عن قميص أزرق. ما المقاس الذي لديكم؟ مقاسي متوسط. كم سعر هذا القميص؟ سعره عشرون يورو. سأشتريه، شكراً.' }
+];
+// حلقة واحدة مرتبطة بموضوع الدرس: نبحث بالكلمات المفتاحية في عنوان الدرس
+const PODCAST_TOPICS: [number, RegExp][] = [
+  [6, /café|restaurant|repas|aliment|partitif|manger|boire|commander/i],
+  [8, /achat|magasin|vêtement|prix|démonstratif|courses|acheter/i],
+  [4, /famille|possessi|décrire une personne/i],
+  [5, /ville|chemin|lieu|direction|prépositions|transport|voyag|déplacer/i],
+  [3, /classe|objet|article|genre|alphabet|consignes/i],
+  [7, /\bjours?\b|heure|date|calendrier|horaire|nombre|chiffre|compter/i],
+  [2, /journée|quotidien|étud|verbe|routine|habitude/i],
+  [1, /salu|présent|appel|bonjour|identité|politesse/i],
+];
+function podcastForLesson(title: string, index: number) {
+  const hit = PODCAST_TOPICS.find(([, re]) => re.test(title));
+  return hit ? hit[0] : (index % podcasts.length) + 1;
+}
+const copy = {
+  ar: {
+    brand: 'منصة أور لتعلم الفرنسية',
+    subtitle: 'رحلتك إلى الفرنسية بثقة',
+    home: 'الرئيسية',
+    course: 'المنهج',
+    practice: 'الاختبارات',
+    progress: 'تقدمي',
+    teacher: 'للمدرّسين',
+    welcome: 'Bonjour! أهلاً بك في رحلتك الفرنسية',
+    intro: 'من الأساسيات حتى المستوى C1، مع الاستعداد لامتحانات DELF، خطوة بخطوة.',
+    start: 'ابدأ التعلّم',
+    resume: 'تابع التعلّم',
+    path: 'مسار التعلّم',
+    units: 'وحدات تعليمية',
+    completed: 'دروس مكتملة',
+    minutes: 'دقيقة هذا الأسبوع',
+    level: 'مستواك الحالي',
+    beginner: 'مبتدئ A1',
+    weekly: 'خطة أسبوعية مقترحة',
+    weeklyText: 'دروس قصيرة • مراجعة متباعدة • تقدّمك محفوظ في حسابك',
+    all: 'كل الدروس',
+    vocab: 'المفردات',
+    grammar: 'القواعد',
+    quiz: 'اختبر فهمك',
+    checkOne: 'صحّح هذا السؤال',
+    checkAll: 'صحّح الاختبار كاملاً',
+    next: 'السؤال التالي',
+    finish: 'إنهاء الاختبار',
+    retry: 'أعد المحاولة',
+    correct: 'إجابة صحيحة',
+    wrong: 'ليست الإجابة الصحيحة',
+    explain: 'التوضيح',
+    save: 'حفظ التقدم',
+    saved: 'تم حفظ التقدم في حسابك',
+    teacherTitle: 'مساحة المدرّس',
+    teacherText:
+      'يمكن للمدرّس استخدام مساحة مجانية ومشاركة رمز الإحالة مع طلابه.',
+    code: 'رمز الإحالة التجريبي',
+    copy: 'نسخ الرمز',
+    locked: 'جميع الدروس والتدريبات وأدوات الاستماع متاحة مجاناً في هذه النسخة.',
+    premium: 'المحتوى التعليمي المجاني',
+    billing: 'الدفع الحقيقي متوقف. لن يتم تحصيل أي مبلغ.',
+    demo: 'منصة مجانية',
+    demoText:
+      'حسابك يحفظ تقدّمك ويزامنه بين أجهزتك. جميع الدروس والأدوات مجانية.',
+    menu: 'القائمة',
+    search: 'ابحث عن درس أو كلمة',
+    allDone: 'أحسنت! أتممت هذا الاختبار.',
+    question: 'سؤال',
+    of: 'من',
+    choose: 'اختر إجابة للمتابعة.',
+    lang: 'اللغة',
+    reset: 'إعادة ضبط تقدم التجربة',
+    resetConfirm: 'هل تريد مسح تقدم التجربة المحفوظ على هذا الجهاز؟',
+  },
+  en: {
+    brand: 'Orr French Learning Platform',
+    subtitle: 'Your French journey, with confidence',
+    home: 'Home',
+    course: 'Curriculum',
+    practice: 'Practice',
+    progress: 'My progress',
+    teacher: 'For teachers',
+    welcome: 'Bonjour! Welcome to your French journey',
+    intro:
+      'From the basics to level C1 and DELF exam preparation, one step at a time.',
+    start: 'Start learning',
+    resume: 'Continue learning',
+    path: 'Learning path',
+    units: 'Learning units',
+    completed: 'Lessons completed',
+    minutes: 'Minutes this week',
+    level: 'Your current level',
+    beginner: 'Beginner A1',
+    weekly: 'Suggested weekly plan',
+    weeklyText: 'Short lessons • Spaced revision • Progress saved to your account',
+    all: 'All lessons',
+    vocab: 'Vocabulary',
+    grammar: 'Grammar',
+    quiz: 'Check your understanding',
+    checkOne: 'Check this answer',
+    checkAll: 'Check all answers',
+    next: 'Next question',
+    finish: 'Finish quiz',
+    retry: 'Try again',
+    correct: 'Correct answer',
+    wrong: 'Not quite',
+    explain: 'Explanation',
+    save: 'Save progress',
+    saved: 'Progress saved to your account',
+    teacherTitle: 'Teacher space',
+    teacherText:
+      'Teachers can use a free account and share a referral code with students.',
+    code: 'Demo referral code',
+    copy: 'Copy code',
+    locked: 'All lessons, exercises and listening tools are free in this version.',
+    premium: 'Free learning content',
+    billing: 'Live payments are disabled. No charge will be made.',
+    demo: 'Free platform',
+    demoText:
+      'Your account saves and syncs your progress across devices. All lessons and tools are free.',
+    menu: 'Menu',
+    search: 'Search lessons or words',
+    allDone: 'Great work! You completed this quiz.',
+    question: 'Question',
+    of: 'of',
+    choose: 'Choose an answer to continue.',
+    lang: 'Language',
+    reset: 'Reset demo progress',
+    resetConfirm: 'Clear saved demo progress on this device?',
+  },
+  fr: {
+    brand: 'Plateforme Orr pour apprendre le français',
+    subtitle: 'Votre parcours en français',
+    home: 'Accueil',
+    course: 'Programme',
+    practice: 'Exercices',
+    progress: 'Ma progression',
+    teacher: 'Enseignants',
+    welcome: 'Bonjour ! Bienvenue dans votre parcours',
+    intro:
+      'Des bases au niveau C1 et à la préparation au DELF, pas à pas.',
+    start: 'Commencer',
+    resume: 'Continuer',
+    path: 'Parcours',
+    units: 'Unités',
+    completed: 'Leçons terminées',
+    minutes: 'Minutes cette semaine',
+    level: 'Votre niveau',
+    beginner: 'Débutant A1',
+    weekly: 'Plan hebdomadaire conseillé',
+    weeklyText: 'Leçons courtes • Révision espacée • Progrès sauvegardés',
+    all: 'Toutes les leçons',
+    vocab: 'Vocabulaire',
+    grammar: 'Grammaire',
+    quiz: 'Vérifier vos acquis',
+    checkOne: 'Corriger cette réponse',
+    checkAll: 'Corriger tout le test',
+    next: 'Question suivante',
+    finish: 'Terminer le test',
+    retry: 'Réessayer',
+    correct: 'Bonne réponse',
+    wrong: 'Pas tout à fait',
+    explain: 'Explication',
+    save: 'Enregistrer',
+    saved: 'Progression enregistrée dans votre compte',
+    teacherTitle: 'Espace enseignant',
+    teacherText:
+      'Les enseignants peuvent utiliser un compte gratuit et partager un code de parrainage.',
+    code: 'Code de démonstration',
+    copy: 'Copier le code',
+    locked: 'Toutes les leçons, activités et outils audio sont gratuits dans cette version.',
+    premium: 'Contenu pédagogique gratuit',
+    billing: 'Les paiements réels sont désactivés. Aucun prélèvement.',
+    demo: 'Plateforme gratuite',
+    demoText:
+      'Votre compte enregistre et synchronise votre progression. Toutes les leçons sont gratuites.',
+    menu: 'Menu',
+    search: 'Rechercher une leçon ou un mot',
+    allDone: 'Bravo ! Test terminé.',
+    question: 'Question',
+    of: 'sur',
+    choose: 'Choisissez une réponse pour continuer.',
+    lang: 'Langue',
+    reset: 'Réinitialiser la progression',
+    resetConfirm: 'Effacer la progression enregistrée sur cet appareil ?',
+  },
+};
+type OriginalTrack = { name: string; url: string; unit: number; };
+const originalAudioManifest: OriginalTrack[] = [
+  { name: '01 · Section 1B', url: './resources/audio/01.mp3', unit: 1 },
+  { name: '02 · Section 3A', url: './resources/audio/02.mp3', unit: 1 },
+  { name: '03 · Section 3B', url: './resources/audio/03.mp3', unit: 1 },
+  { name: '04 · Section 4B', url: './resources/audio/04.mp3', unit: 1 },
+  { name: '05 · Section 4C', url: './resources/audio/05.mp3', unit: 1 },
+  { name: '06 · Section 5A', url: './resources/audio/06.mp3', unit: 1 },
+  { name: '07 · Section 5B', url: './resources/audio/07.mp3', unit: 1 },
+  { name: '08 · Section 8C', url: './resources/audio/08.mp3', unit: 1 },
+  { name: '09 · Section 10A', url: './resources/audio/09.mp3', unit: 1 },
+  { name: '10 · Ex. 5', url: './resources/audio/10.mp3', unit: 1 },
+  { name: '11 · Lexique 4', url: './resources/audio/11.mp3', unit: 1 },
+  { name: '12 · Prosodie 1', url: './resources/audio/12.mp3', unit: 1 },
+  { name: '13 · Prosodie 2', url: './resources/audio/13.mp3', unit: 1 },
+  { name: '14 · Prosodie 3', url: './resources/audio/14.mp3', unit: 1 },
+  { name: '15 · Prosodie 4', url: './resources/audio/15.mp3', unit: 1 },
+  { name: '16 · Prosodie 5', url: './resources/audio/16.mp3', unit: 1 },
+  { name: '17 · Phonétique 6', url: './resources/audio/17.mp3', unit: 1 },
+  { name: '18 · Phonétique 7', url: './resources/audio/18.mp3', unit: 1 },
+  { name: '19 · Phonie-Graphie 9', url: './resources/audio/19.mp3', unit: 1 },
+  { name: '20 · Section 1C', url: './resources/audio/20.mp3', unit: 2 },
+  { name: '21 · Section 5A', url: './resources/audio/21.mp3', unit: 2 },
+  { name: '22 · Ex. 1', url: './resources/audio/22.mp3', unit: 2 },
+  { name: '23 · Lexique 4', url: './resources/audio/23.mp3', unit: 2 },
+  { name: '24 · Phonétique 1', url: './resources/audio/24.mp3', unit: 2 },
+  { name: '25 · Phonétique 2', url: './resources/audio/25.mp3', unit: 2 },
+  { name: '26 · Phonétique 3', url: './resources/audio/26.mp3', unit: 2 },
+  { name: '27 · Phonie-Graphie 1', url: './resources/audio/27.mp3', unit: 2 },
+  { name: '28 · Phonie-Graphie 2', url: './resources/audio/28.mp3', unit: 2 },
+  { name: '29 · Prosodie 3', url: './resources/audio/29.mp3', unit: 2 },
+  { name: '30 · Prosodie 3', url: './resources/audio/30.mp3', unit: 2 },
+  { name: '31 · Section 3B', url: './resources/audio/31.mp3', unit: 3 },
+  { name: '32 · Section 4D', url: './resources/audio/32.mp3', unit: 3 },
+  { name: '33 · Ex. 1', url: './resources/audio/33.mp3', unit: 3 },
+  { name: '34 · Phonétique A1', url: './resources/audio/34.mp3', unit: 3 },
+  { name: '35 · Phonétique A2', url: './resources/audio/35.mp3', unit: 3 },
+  { name: '36 · Phonétique A3', url: './resources/audio/36.mp3', unit: 3 },
+  { name: '37 · Phonie-Graphie B4', url: './resources/audio/37.mp3', unit: 3 },
+  { name: '38 · Prosodie C5', url: './resources/audio/38.mp3', unit: 3 },
+  { name: '39 · Prosodie C6', url: './resources/audio/39.mp3', unit: 3 },
+  { name: '40 · Section 4C', url: './resources/audio/40.mp3', unit: 4 },
+  { name: '41 · Section 6B', url: './resources/audio/41.mp3', unit: 4 },
+  { name: '42 · Lexique 5', url: './resources/audio/42.mp3', unit: 4 },
+  { name: '43 · Phonétique 1', url: './resources/audio/43.mp3', unit: 4 },
+  { name: '44 · Phonétique 2', url: './resources/audio/44.mp3', unit: 4 },
+  { name: '45 · Phonétique 4', url: './resources/audio/45.mp3', unit: 4 },
+  { name: '46 · Phonétique 5', url: './resources/audio/46.mp3', unit: 4 },
+  { name: '47 · Prosodie 6', url: './resources/audio/47.mp3', unit: 4 },
+  { name: '48 · Prosodie 7', url: './resources/audio/48.mp3', unit: 4 },
+  { name: '49 · Prosodie 8', url: './resources/audio/49.mp3', unit: 4 },
+  { name: '50 · Phonie-Graphie 9', url: './resources/audio/50.mp3', unit: 4 },
+  { name: '51 · Section 1C', url: './resources/audio/51.mp3', unit: 5 },
+  { name: '52 · Section 2C', url: './resources/audio/52.mp3', unit: 5 },
+  { name: '53 · Section 3B', url: './resources/audio/53.mp3', unit: 5 },
+  { name: '54 · Section 4B', url: './resources/audio/54.mp3', unit: 5 },
+  { name: '55 · EX. 2', url: './resources/audio/55.mp3', unit: 5 },
+  { name: '56 · EX. 2', url: './resources/audio/56.mp3', unit: 5 },
+  { name: '57 · Lexique Exercice 6', url: './resources/audio/57.mp3', unit: 5 },
+  { name: '58 · Lexique Exercice 8', url: './resources/audio/58.mp3', unit: 5 },
+  { name: '59 · Prosodie 1A', url: './resources/audio/59.mp3', unit: 5 },
+  { name: '60 · Prosodie 1B', url: './resources/audio/60.mp3', unit: 5 },
+  { name: '61 · Prosodie 2A', url: './resources/audio/61.mp3', unit: 5 },
+  { name: '62 · Prosodie 2B', url: './resources/audio/62.mp3', unit: 5 },
+  { name: '63 · Prosodie 3', url: './resources/audio/63.mp3', unit: 5 },
+  { name: '64 · Phonétique 4', url: './resources/audio/64.mp3', unit: 5 },
+  { name: '65 · Phonétique 5A', url: './resources/audio/65.mp3', unit: 5 },
+  { name: '66 · Phonétique 6', url: './resources/audio/66.mp3', unit: 5 },
+  { name: '67 · Phonie-Graphie 7', url: './resources/audio/67.mp3', unit: 5 },
+  { name: '68 · Section 1C', url: './resources/audio/68.mp3', unit: 6 },
+  { name: '69 · Section 2C', url: './resources/audio/69.mp3', unit: 6 },
+  { name: '70 · Section 3B', url: './resources/audio/70.mp3', unit: 6 },
+  { name: '71 · Section 8B', url: './resources/audio/71.mp3', unit: 6 },
+  { name: '72 · Phonétique 1', url: './resources/audio/72.mp3', unit: 6 },
+  { name: '73 · Phonétique 2A', url: './resources/audio/73.mp3', unit: 6 },
+  { name: '74 · Phonétique 3', url: './resources/audio/74.mp3', unit: 6 },
+  { name: '75 · Phonétique 4', url: './resources/audio/75.mp3', unit: 6 },
+  { name: '76 · Prosodie 5', url: './resources/audio/76.mp3', unit: 6 },
+  { name: '77 · Prosodie 6', url: './resources/audio/77.mp3', unit: 6 },
+  { name: '78 · Phonie-Graphie 7', url: './resources/audio/78.mp3', unit: 6 },
+  { name: '79 · Section 1C', url: './resources/audio/79.mp3', unit: 7 },
+  { name: '80 · Section 2C', url: './resources/audio/80.mp3', unit: 7 },
+  { name: '81 · Section 5A', url: './resources/audio/81.mp3', unit: 7 },
+  { name: '82 · Section 6A', url: './resources/audio/82.mp3', unit: 7 },
+  { name: '83 · Phonétique 1', url: './resources/audio/83.mp3', unit: 7 },
+  { name: '84 · Phonétique 2', url: './resources/audio/84.mp3', unit: 7 },
+  { name: '85 · Phonétique 3', url: './resources/audio/85.mp3', unit: 7 },
+  { name: '86 · Prosodie 4', url: './resources/audio/86.mp3', unit: 7 },
+  { name: '87 · Prosodie 5', url: './resources/audio/87.mp3', unit: 7 },
+  { name: '88 · Phono-Graphie 6', url: './resources/audio/88.mp3', unit: 7 },
+  { name: '89 · Section 1C', url: './resources/audio/89.mp3', unit: 8 },
+  { name: '90 · Section 2C', url: './resources/audio/90.mp3', unit: 8 },
+  { name: '91 · Section 3B', url: './resources/audio/91.mp3', unit: 8 },
+  { name: '92 · Section 3C', url: './resources/audio/92.mp3', unit: 8 },
+  { name: '93 · Section 5B', url: './resources/audio/93.mp3', unit: 8 },
+  { name: '94 · EX. 1', url: './resources/audio/94.mp3', unit: 8 },
+  { name: '95 · Lexique 6', url: './resources/audio/95.mp3', unit: 8 },
+  { name: '96 · Phonétique 1', url: './resources/audio/96.mp3', unit: 8 },
+  { name: '97 · Phonétique 2', url: './resources/audio/97.mp3', unit: 8 },
+  { name: '98 · Phonétique 3', url: './resources/audio/98.mp3', unit: 8 },
+  { name: '99 · Phonétique 4', url: './resources/audio/99.mp3', unit: 8 },
+  { name: '100 · Phonétique 5', url: './resources/audio/100.mp3', unit: 8 },
+  { name: '101 · Phonie-Graphie 6', url: './resources/audio/101.mp3', unit: 8 },
+  { name: '102 · Prosodie 7', url: './resources/audio/102.mp3', unit: 8 },
+  { name: '103 · Prosodie 8', url: './resources/audio/103.mp3', unit: 8 },
+  { name: '104 · DELF A1 · Exercice 1', url: './resources/audio/104.mp3', unit: 9 },
+  { name: '105 · DELF A1 · Exercice 2', url: './resources/audio/105.mp3', unit: 9 },
+  { name: '106 · DELF A1 · Exercice 3', url: './resources/audio/106.mp3', unit: 9 },
+  { name: '107 · DELF A1 · Exercice 4', url: './resources/audio/107.mp3', unit: 9 }
+];
+const initialProgress = () => {
+  try {
+    return JSON.parse(localStorage.getItem('urfre-test-progress') || '{}');
+  } catch {
+    return {};
+  }
+};
+
+const CEFR_TRACKS = [
+ {id:'Pré-A1',title:'التمهيدي',fr:'Premiers pas',band:'قبل A1',tone:'foundation',summary:'الحروف والأصوات والتحيات والأرقام والتعريف بالنفس.',modules:['الأبجدية والأصوات الفرنسية','التحيات والتعارف','الأرقام والوقت','الأسرة والأشياء اليومية','مراجعة وتمهيد إلى A1'],outcome:'فهم التعليمات والعبارات القصيرة وتقديم النفس بجمل بسيطة.'},
+ {id:'A1',title:'المبتدئ',fr:'Utilisateur élémentaire',band:'A1',tone:'beginner',summary:'التواصل في المواقف اليومية الأساسية وبناء الجمل الأولى.',modules:['التعارف والمعلومات الشخصية','الأسرة والسكن والمدينة','الوقت والمواعيد والحياة اليومية','الطعام والتسوق والخدمات','القواعد الأساسية والأفعال والضمائر','الاستماع والقراءة والكتابة والمحادثة','مراجعة شاملة ومحاكاة مواقف الحياة'],outcome:'التعامل مع عبارات مألوفة ومواقف بسيطة وتقديم معلومات شخصية.'},
+ {id:'A2',title:'ما قبل المتوسط',fr:'Utilisateur élémentaire',band:'A2',tone:'elementary',summary:'توسيع التواصل إلى السفر والعمل والخدمات ووصف التجارب.',modules:['السفر والتنقل والإقامة','الصحة والمواعيد والخدمات العامة','العمل والدراسة والروتين','الماضي القريب والماضي المركب والمستقبل القريب','المقارنة والكمية والضمائر','رسائل قصيرة ووصف تجربة','فهم إعلانات ومحادثات يومية'],outcome:'التواصل في المهام الروتينية ووصف الخلفية والاحتياجات المباشرة.'},
+ {id:'B1',title:'المتوسط',fr:'Utilisateur indépendant',band:'B1',tone:'intermediate',summary:'الاستقلال اللغوي وفهم النصوص والمواقف المعتادة وإبداء الرأي.',modules:['السرد في الماضي والحاضر والمستقبل','إبداء الرأي وتبرير الموقف','الأخبار والإعلام والمجتمع','الدراسة والعمل والإجراءات الإدارية','الروابط المنطقية والجمل المركبة','كتابة رسالة رسمية ومقال قصير','مناقشة موضوعات مألوفة وعرض تجربة'],outcome:'التعامل مع معظم المواقف أثناء السفر والدراسة والحياة اليومية.'},
+ {id:'B2',title:'فوق المتوسط',fr:'Utilisateur indépendant avancé',band:'B2 · DELF',tone:'advanced',summary:'حجاج متماسك وفهم نصوص معقدة والاستعداد المكثف لـ DELF B2.',modules:['بناء الحجة والرأي المضاد','فهم المقالات والتقارير والمقابلات','الروابط المتقدمة والأسلوب الرسمي','كتابة مقال حجاجي ورسالة رسمية','العروض الشفوية والنقاش والمناظرة','تحليل وثائق صوتية ومرئية','محاكاة مهام DELF B2 الأربع'],outcome:'التفاعل بطلاقة نسبية والدفاع عن الرأي وكتابة نص واضح ومفصل.'},
+ {id:'C1',title:'المتقدم',fr:'Utilisateur expérimenté',band:'C1',tone:'expert',summary:'الطلاقة والدقة والمرونة الأكاديمية والمهنية.',modules:['الفروق الدقيقة والسجل اللغوي','الاستماع إلى محاضرات ونقاشات طويلة','تحليل الخطاب والبلاغة والأسلوب','كتابة تقارير وأبحاث ومقالات متقدمة','التلخيص وإعادة الصياغة والتركيب','التقديم الأكاديمي والتفاوض','مشروعات لغوية وتقييم نهائي متقدم'],outcome:'استخدام اللغة بمرونة وفاعلية في السياقات الأكاديمية والمهنية والاجتماعية.'}
+];
+const PRE_A1_DETAILS: Record<string, { objective: string; explanation: string; phrases: { fr: string; ar: string; note: string }[]; dialogue: string; translation: string; practice: string[]; pronunciation: string }> = {
+  'pre-a1-01': { objective:'فهم تعليمات الدرس والتمييز بين الاستماع والتكرار والقراءة والكتابة وطلب المساعدة.', explanation:'في الصف ستسمع أفعالاً بصيغة الأمر. Écoutez تعني استمعوا، Répétez تعني كرّروا، Regardez تعني انظروا، Lisez تعني اقرأوا، Écrivez تعني اكتبوا. تعلّم العبارة كما تسمعها. Je ne comprends pas تعني «لا أفهم»، وPouvez-vous répéter ? تعني هل يمكنكم التكرار؟', phrases:[{fr:'Écoutez, s’il vous plaît.',ar:'استمعوا من فضلكم.',note:'تعليمات للاستماع.'},{fr:'Répétez après moi.',ar:'كرّروا بعدي.',note:'après moi = بعدي.'},{fr:'Ouvrez le livre à la page deux.',ar:'افتحوا الكتاب على الصفحة الثانية.',note:'à la page = في الصفحة.'},{fr:'Je ne comprends pas.',ar:'أنا لا أفهم.',note:'اطلب التوضيح.'},{fr:'Pouvez-vous répéter ?',ar:'هل يمكنكم التكرار؟',note:'سؤال مهذب.'}], dialogue:'Professeur : Bonjour ! Ouvrez votre livre, s’il vous plaît.\nÉtudiant : Pardon, je ne comprends pas.\nProfesseur : Regardez la page deux.\nÉtudiant : Pouvez-vous répéter ?\nProfesseur : Oui. Écoutez et répétez.', translation:'المعلم: مرحباً! افتحوا كتابكم من فضلكم.\nالطالب: عذراً، أنا لا أفهم.\nالمعلم: انظروا إلى الصفحة الثانية.\nالطالب: هل يمكنكم التكرار؟\nالمعلم: نعم. استمعوا وكرّروا.', practice:['استمع إلى خمس تعليمات وحاول تنفيذها دون ترجمة.','قل بصوتك: Je ne comprends pas, pouvez-vous répéter ?','اكتب ثلاث تعليمات تستعملها في الصف.'], pronunciation:'في Écoutez قد يحدث وصل صوتي مع الكلمة التالية إذا بدأت بحرف صوتي. لا تنطق الحروف النهائية آلياً.' },
+  'pre-a1-02': { objective:'اختيار التحية والتوديع بحسب الوقت والعلاقة والسياق.', explanation:'Bonjour تحية نهارية عامة وتستعمل عند دخول متجر أو مكتب. Bonsoir للمساء. Salut غير رسمية بين الأصدقاء وقد تعني أهلاً أو وداعاً. Au revoir للتوديع، وÀ bientôt تعني أراك قريباً. بدء الحديث بـ Bonjour في الأماكن العامة بفرنسا عادة اجتماعية مهمة.', phrases:[{fr:'Bonjour, Madame.',ar:'مرحباً سيدتي.',note:'مهذبة ورسمية.'},{fr:'Bonsoir, Monsieur.',ar:'مساء الخير سيدي.',note:'للمساء.'},{fr:'Salut ! Ça va ?',ar:'أهلاً! كيف الحال؟',note:'ودية.'},{fr:'Au revoir et bonne journée !',ar:'إلى اللقاء ويوماً سعيداً!',note:'توديع نهاري.'},{fr:'À demain !',ar:'أراك غداً!',note:'عند توقع اللقاء غداً.'}], dialogue:'A : Bonjour, Madame !\nB : Bonjour ! Comment allez-vous ?\nA : Très bien, merci. Et vous ?\nB : Très bien. Bonne journée !\nA : Merci, au revoir !', translation:'أ: مرحباً سيدتي!\nب: مرحباً! كيف حالك؟\nأ: بخير جداً، شكراً. وأنت؟\nب: بخير جداً. يوماً سعيداً!\nأ: شكراً، إلى اللقاء!', practice:['اختر تحية مناسبة عند دخول مخبز صباحاً.','مثّل حواراً مع صديق مستخدماً Salut وÀ bientôt.','سجّل تحية صباحية ومسائية وتوديعاً.'], pronunciation:'في Bonjour يوجد صوت أنفي في bon؛ لا تنطق n نوناً كاملة.' },
+  'pre-a1-03': { objective:'التعرّف إلى أسماء الحروف الـ26 وتهجئة الاسم والبريد الإلكتروني.', explanation:'الأبجدية الفرنسية تتكون من 26 حرفاً. اسم الحرف هو ما تقوله عند التهجئة، أما صوته داخل الكلمة فقد يتغير بحسب الحروف المجاورة. تعلّم الأبجدية في مجموعات. للسؤال عن التهجئة قل Comment ça s’écrit ? وللطلب قل Épelez, s’il vous plaît.', phrases:[{fr:'Comment vous appelez-vous ?',ar:'ما اسمك؟ بصيغة رسمية.',note:'للتعارف.'},{fr:'Comment ça s’écrit ?',ar:'كيف تُكتب؟',note:'سؤال عن التهجئة.'},{fr:'Ça s’écrit K-A-R-I-M.',ar:'تُكتب: K-A-R-I-M.',note:'تهجئة حرفاً حرفاً.'},{fr:'Mon prénom est…',ar:'اسمي الأول هو…',note:'prénom = الاسم الأول.'},{fr:'Mon nom de famille est…',ar:'اسم عائلتي هو…',note:'nom de famille = اللقب.'}], dialogue:'A : Quel est votre prénom ?\nB : Karim.\nA : Comment ça s’écrit ?\nB : K – A – R – I – M.\nA : Merci. Et votre nom ?', translation:'أ: ما اسمك الأول؟\nب: كريم.\nأ: كيف يُكتب؟\nب: K – A – R – I – M.\nأ: شكراً. وما اسم عائلتك؟', practice:['هجّ اسمك الأول واسم العائلة بالفرنسية.','اكتب الأبجدية من A إلى Z ثم اقرأها.','تدرّب على السؤال Comment ça s’écrit ?'], pronunciation:'انتبه خصوصاً إلى E وG وJ وU وR. استمع إلى ناطق فرنسي وكرّر أسماء الحروف.' },
+  'pre-a1-04': { objective:'تمييز حروف العلة والتدرّب على U وOU وÉ وÈ.', explanation:'حروف العلة الأساسية a, e, i, o, u، ويعمل y حرف علة في كلمات كثيرة. é غالباً صوت مغلق، وè وê أكثر انفتاحاً. الفرق بين U وOU مهم: في U قرّب الشفتين كما في «و» وحاول إبقاء اللسان في وضع «إي»، أما OU فهو صوت «و» واضح. لا تعتمد على النقل العربي وحده.', phrases:[{fr:'tu / tout',ar:'أنت / كلّ أو تماماً',note:'U يختلف عن OU.'},{fr:'rue / roue',ar:'شارع / عجلة',note:'فرق صوتي يغيّر المعنى.'},{fr:'été',ar:'الصيف.',note:'حرف é مرتان.'},{fr:'père',ar:'أب.',note:'è أكثر انفتاحاً.'},{fr:'merci',ar:'شكراً.',note:'استمع إلى i في النهاية.'}], dialogue:'A : Tu habites dans cette rue ?\nB : Oui, j’habite rue Victor-Hugo.\nA : Tout près de la gare ?\nB : Oui, tout près.', translation:'أ: هل تسكن في هذا الشارع؟\nب: نعم، أسكن في شارع فيكتور هوغو.\nأ: قريب جداً من المحطة؟\nب: نعم، قريب جداً.', practice:['كرّر tu/tout وrue/roue خمس مرات.','استمع إلى été وpère وmerci وسجّل صوتك.','حدّد العلامة الصوتية في école وmère وhôtel.'], pronunciation:'التدريب السمعي أهم من الكتابة العربية. قارن وضع الشفتين وطول الصوت، ولا تضف حركة عربية بعد كل حرف ساكن.' },
+  'pre-a1-05': { objective:'فهم الأرقام 0–20 واستعمالها في العمر والعدّ.', explanation:'احفظ الأرقام في مجموعات: 0–5، 6–10، 11–16، 17–20. الأرقام 17–19 تُبنى بتركيب dix مع الرقم: dix-sept, dix-huit, dix-neuf. عند ذكر العمر نستعمل avoir: J’ai vingt ans وليس Je suis vingt ans.', phrases:[{fr:'zéro, un, deux, trois, quatre, cinq',ar:'صفر إلى خمسة.',note:'ابدأ ببطء.'},{fr:'six, sept, huit, neuf, dix',ar:'ستة إلى عشرة.',note:'تدرّب على النطق.'},{fr:'onze, douze, treize, quatorze, quinze',ar:'أحد عشر إلى خمسة عشر.',note:'أشكال خاصة.'},{fr:'seize, dix-sept, dix-huit, dix-neuf, vingt',ar:'ستة عشر إلى عشرين.',note:'تركيب dix-sept إلى dix-neuf.'},{fr:'J’ai dix-huit ans.',ar:'عمري ثماني عشرة سنة.',note:'avoir للعمر.'}], dialogue:'A : Quel âge as-tu ?\nB : J’ai dix-huit ans. Et toi ?\nA : J’ai vingt ans.\nB : Très bien !', translation:'أ: كم عمرك؟\nب: عمري ثماني عشرة سنة. وأنت؟\nأ: عمري عشرون سنة.\nب: جيد جداً!', practice:['اكتب الأرقام من zéro إلى vingt دون النظر.','قل عمرك مستخدماً J’ai … ans.','استمع إلى أرقام عشوائية واكتبها.'], pronunciation:'نطق x في six وdix يتغير بحسب موقعها. تعلّم الرقم داخل عبارة قصيرة.' },
+  'pre-a1-06': { objective:'قراءة الأعداد حتى 100 وتكوين العشرات.', explanation:'العشرات: vingt 20، trente 30، quarante 40، cinquante 50، soixante 60. في فرنسا: soixante-dix = 70، quatre-vingts = 80، quatre-vingt-dix = 90. نكتب vingt et un للواحد والعشرين. quatre-vingts تأخذ s في 80 المستقلة، وتفقدها إذا تبعها رقم: quatre-vingt-deux.', phrases:[{fr:'vingt et un',ar:'واحد وعشرون.',note:'et بين العشرين والواحد.'},{fr:'trente-cinq',ar:'خمسة وثلاثون.',note:'العشرات ثم الآحاد.'},{fr:'soixante-dix',ar:'سبعون.',note:'60 + 10.'},{fr:'quatre-vingts',ar:'ثمانون.',note:'أربعة في عشرين.'},{fr:'quatre-vingt-dix',ar:'تسعون.',note:'ثمانون + عشرة.'}], dialogue:'A : Combien coûte ce livre ?\nB : Il coûte vingt-huit euros.\nA : Et ce dictionnaire ?\nB : Quarante euros.', translation:'أ: كم سعر هذا الكتاب؟\nب: سعره ثمانية وعشرون يورو.\nأ: وهذا القاموس؟\nب: أربعون يورو.', practice:['اكتب 21 و34 و57 و70 و80 و95 بالكلمات.','اقرأ 28 € و43 € و79 € بصوت مرتفع.','استمع إلى رقم هاتف وقسّمه إلى مجموعات.'], pronunciation:'حافظ على إيقاع واضح في الأعداد المركبة، ولا تتوقف بين كل مقطع.' },
+  'pre-a1-07': { objective:'السؤال عن الاسم والتعريف بالنفس بجمل قصيرة.', explanation:'Je تعني أنا، وTu تعني أنت بصورة غير رسمية. Je m’appelle… تعني اسمي… وComment tu t’appelles ? تعني ما اسمك؟ في الموقف الرسمي نقول Comment vous appelez-vous ? احفظ التركيب m’appelle كاملاً؛ الفعل s’appeler انعكاسي.', phrases:[{fr:'Je m’appelle Karim.',ar:'اسمي كريم.',note:'التعريف الأساسي.'},{fr:'Et vous ?',ar:'وأنت؟ بصيغة رسمية.',note:'إعادة السؤال بأدب.'},{fr:'Moi, c’est Nadia.',ar:'أنا ناديا.',note:'صيغة محادثة.'},{fr:'Enchanté / Enchantée.',ar:'تشرفت بمعرفتك.',note:'تتغير الكتابة بحسب المتحدث.'},{fr:'Quel est votre prénom ?',ar:'ما اسمك الأول؟',note:'سؤال رسمي.'}], dialogue:'A : Bonjour ! Je m’appelle Nadia. Et toi ?\nB : Moi, c’est Karim.\nA : Enchantée !\nB : Enchanté. Tu habites ici ?', translation:'أ: مرحباً! اسمي ناديا. وأنت؟\nب: أنا كريم.\nأ: تشرفت بمعرفتك!\nب: وأنا أيضاً. هل تسكن هنا؟', practice:['قدّم نفسك في أربع جمل.','اكتب سؤال الاسم بصيغتي tu وvous.','سجّل حوار تعارف مدته 20 ثانية.'], pronunciation:'في Je m’appelle لا تفصل m’ عن appelle. انتبه إلى صوت é في Enchanté.' },
+  'pre-a1-08': { objective:'استعمال عبارات الأدب والاعتذار وطلب المساعدة.', explanation:'Merci تعني شكراً، وMerci beaucoup شكراً جزيلاً. S’il vous plaît للموقف الرسمي أو الجمع، وS’il te plaît لصديق. Pardon للاعتذار أو طلب المرور، وExcusez-moi لجذب الانتباه بأدب. يمكن الرد على Merci بـ De rien أو Je vous en prie.', phrases:[{fr:'Merci beaucoup.',ar:'شكراً جزيلاً.',note:'امتنان.'},{fr:'S’il vous plaît.',ar:'من فضلكم / من فضلك.',note:'رسمي أو جمع.'},{fr:'S’il te plaît.',ar:'من فضلك.',note:'غير رسمي.'},{fr:'Excusez-moi, où est la gare ?',ar:'عذراً، أين محطة القطار؟',note:'طلب مساعدة.'},{fr:'Je vous en prie.',ar:'على الرحب والسعة.',note:'رد مهذب.'}], dialogue:'A : Excusez-moi, vous avez l’heure ?\nB : Oui, il est dix heures.\nA : Merci beaucoup !\nB : Je vous en prie.\nA : Bonne journée !', translation:'أ: عذراً، هل تعرف الوقت؟\nب: نعم، الساعة العاشرة.\nأ: شكراً جزيلاً!\nب: على الرحب والسعة.\nأ: يوماً سعيداً!', practice:['اكتب طلبين: لصديق ولموظف رسمي.','أكمل حواراً باستخدام Merci وDe rien.','مثّل موقف طلب المساعدة في محطة القطار.'], pronunciation:'S’il vous plaît تُقال بإيقاع متصل. انطق vous بوضوح ولا تضف صوتاً بعد t في plaît.' },
+  'pre-a1-09': { objective:'تسمية أدوات الصف واستعمال un وune.', explanation:'الأسماء الفرنسية لها جنس نحوي: مذكر أو مؤنث. نستعمل un مع المذكر مثل un livre، وune مع المؤنث مثل une table. احفظ الاسم مع أداته. للسؤال Qu’est-ce que c’est ? أي ما هذا؟ والإجابة C’est un livre أو C’est une chaise.', phrases:[{fr:'un livre / un stylo',ar:'كتاب / قلم.',note:'مذكر: un.'},{fr:'un cahier',ar:'دفتر.',note:'مذكر.'},{fr:'une table / une chaise',ar:'طاولة / كرسي.',note:'مؤنث: une.'},{fr:'une porte',ar:'باب.',note:'مؤنث.'},{fr:'Qu’est-ce que c’est ?',ar:'ما هذا؟',note:'سؤال عن شيء.'}], dialogue:'A : Qu’est-ce que c’est ?\nB : C’est un livre.\nA : Et ça ?\nB : C’est une chaise.\nA : Merci !', translation:'أ: ما هذا؟\nب: هذا كتاب.\nأ: وهذا؟\nب: هذا كرسي.\nأ: شكراً!', practice:['صنّف عشرة أشياء حولك إلى un أو une.','اكتب خمس جمل تبدأ بـ C’est un… أو C’est une…','اسأل عن ثلاثة أشياء باستخدام Qu’est-ce que c’est ?'], pronunciation:'في une école قد يحدث وصل صوتي بين une وécole. استمع إلى العبارة كاملة.' },
+  'pre-a1-10': { objective:'ذكر أيام الأسبوع والشهور والتعبير عن اليوم والتاريخ.', explanation:'أيام الأسبوع: lundi, mardi, mercredi, jeudi, vendredi, samedi, dimanche. الشهور من janvier إلى décembre. أسماء الأيام والشهور لا تبدأ بحرف كبير عادة. للسؤال قل Quel jour sommes-nous ? وللتاريخ Quelle est la date aujourd’hui ? نستعمل le قبل التاريخ: Nous sommes le 2 mai.', phrases:[{fr:'Aujourd’hui, nous sommes lundi.',ar:'اليوم الاثنين.',note:'aujourd’hui = اليوم.'},{fr:'Demain, c’est mardi.',ar:'غداً الثلاثاء.',note:'demain = غداً.'},{fr:'Hier, c’était dimanche.',ar:'أمس كان الأحد.',note:'hier = أمس.'},{fr:'Nous sommes le 5 juin.',ar:'نحن في الخامس من يونيو.',note:'صيغة التاريخ.'},{fr:'Mon anniversaire est en avril.',ar:'عيد ميلادي في أبريل.',note:'en مع الشهر.'}], dialogue:'A : Quel jour sommes-nous ?\nB : Nous sommes jeudi.\nA : Et demain ?\nB : Demain, c’est vendredi.\nA : Merci, à demain !', translation:'أ: أي يوم نحن؟\nب: اليوم الخميس.\nأ: وماذا عن الغد؟\nب: غداً الجمعة.\nأ: شكراً، أراك غداً!', practice:['قل أيام الأسبوع بالترتيب ثم بالعكس.','اكتب تاريخ اليوم بالفرنسية.','اكتب شهر ميلادك: Mon anniversaire est en…'], pronunciation:'في mercredi انطق المقاطع بانتظام ولا تحذف المقطع الأوسط.' },
+  'pre-a1-11': { objective:'التحدث عن الأسرة واستعمال mon وma وmes.', explanation:'le père الأب، la mère الأم، le frère الأخ، la sœur الأخت، les parents الوالدان. صفات الملكية تتفق مع الشيء المملوك: mon père مذكر، ma mère مؤنث، mes parents جمع. قبل اسم مؤنث يبدأ بحرف صوتي نستعمل mon لتسهيل النطق: mon amie.', phrases:[{fr:'Voici ma famille.',ar:'هذه أسرتي.',note:'voici = هذه.'},{fr:'Mon père s’appelle Ali.',ar:'اسم أبي علي.',note:'mon مع père.'},{fr:'Ma mère est gentille.',ar:'أمي لطيفة.',note:'ma مع mère.'},{fr:'J’ai un frère et une sœur.',ar:'لدي أخ وأخت.',note:'avoir للملكية.'},{fr:'Mes parents habitent en Irak.',ar:'والداي يسكنان في العراق.',note:'mes للجمع.'}], dialogue:'A : Tu as des frères et sœurs ?\nB : Oui, j’ai un frère et deux sœurs.\nA : Comment s’appelle ta sœur ?\nB : Elle s’appelle Lina.', translation:'أ: هل لديك إخوة وأخوات؟\nب: نعم، لدي أخ وأختان.\nأ: ما اسم أختك؟\nب: اسمها لينا.', practice:['ارسم شجرة عائلة واكتب أسماء أفرادها بالفرنسية.','اكتب أربع جمل مستخدماً mon وma وmes.','قدّم أسرتك شفهياً في 30 ثانية.'], pronunciation:'sœur تحتوي على صوت œ الذي لا يطابق صوتاً عربياً تماماً؛ استمع إلى النطق الأصلي.' },
+  'pre-a1-12': { objective:'دمج التحية والاسم والعمر واللغة والمدينة في تقديم ذاتي.', explanation:'قدّم نفسك بجمل قصيرة مستقلة: Bonjour ! Je m’appelle… J’ai … ans. J’habite à… Je parle… ويمكن إضافة Je suis irakien / irakienne. العمر مع avoir: J’ai … ans، والسكن مع habiter: J’habite à… لا يلزم أن تكون الجمل طويلة؛ الأهم أن تكون صحيحة ومفهومة.', phrases:[{fr:'Bonjour, je m’appelle…',ar:'مرحباً، اسمي…',note:'التحية والاسم.'},{fr:'J’ai … ans.',ar:'عمري … سنة.',note:'الفعل avoir.'},{fr:'J’habite à Nancy.',ar:'أسكن في نانسي.',note:'à قبل المدينة.'},{fr:'Je parle arabe et un peu français.',ar:'أتحدث العربية وقليلاً من الفرنسية.',note:'un peu = قليلاً.'},{fr:'Enchanté de faire votre connaissance.',ar:'سعيد بالتعرّف إليك.',note:'صيغة موسعة.'}], dialogue:'A : Bonjour ! Vous pouvez vous présenter ?\nB : Bonjour. Je m’appelle Karim. J’ai trente ans.\nA : Où habitez-vous ?\nB : J’habite à Nancy. Je parle arabe et un peu français.\nA : Très bien. Enchantée !', translation:'أ: مرحباً! هل يمكنك تقديم نفسك؟\nب: مرحباً. اسمي كريم. عمري ثلاثون سنة.\nأ: أين تسكن؟\nب: أسكن في نانسي. أتحدث العربية وقليلاً من الفرنسية.\nأ: جيد جداً. تشرفت بمعرفتك!', practice:['اكتب نصاً من خمس جمل للتعريف بنفسك.','سجّل تقديمك الذاتي وحدد كلمتين تريد تحسين نطقهما.','أجب دون قراءة: Comment vous appelez-vous ? Quel âge avez-vous ? Où habitez-vous ? Quelles langues parlez-vous ?'], pronunciation:'اربط الكلمات في جمل طبيعية وحافظ على إيقاع هادئ. قسّم النص إلى مجموعات معنى قصيرة.' }
+};
+
+const OPEN_RESOURCES = [
+ {name:'TV5MONDE – Apprendre le français',level:'A1–B2',type:'فيديو وتمارين تفاعلية',description:'تمارين مجانية مبنية على فيديوهات حقيقية للفهم السمعي والمفردات والقواعد.',url:'https://apprendre.tv5monde.com/ar?lang=fr'},
+ {name:'Le français facile avec RFI',level:'A1–C2',type:'بودكاست وأخبار ونصوص',description:'مقاطع إذاعية أصلية وJournal en français facile ونصوص مرافقة وتمارين تصحيح ذاتي.',url:'https://francaisfacile.rfi.fr/fr/'},
+ {name:'TV5MONDE – Enseigner',level:'A1.1–C2',type:'موارد وأوراق تعليمية',description:'مكتبة موارد مصنفة حسب المستوى والموضوع، مفيدة للمدرسين والمتعلمين.',url:'https://enseigner.tv5monde.com/fiches-pedagogiques-fle'},
+ {name:'France Éducation international',level:'DELF A1–B2 / DALF C1–C2',type:'مرجع الامتحانات الرسمي',description:'مواصفات الامتحانات ومعلومات ونماذج منشورة للتحضير وفق الإطار الرسمي.',url:'https://www.france-education-international.fr/diplome/delf-tout-public'},
+ {name:'Le Point du FLE',level:'A1–C1',type:'فهرس تمارين وقواعد',description:'روابط منتقاة لتدريبات القواعد والمفردات والاستماع والنطق والقراءة.',url:'https://www.lepointdufle.net/'},
+ {name:'Bonjour de France',level:'A1–C1',type:'دروس وتمارين',description:'أنشطة إضافية للقواعد والمفردات والفهم مصنفة حسب المستوى.',url:'https://www.bonjourdefrance.com/'}
+];
+export default function App() {
+  const [authUser, setAuthUser] = useState<any>(null);
+  const [accountProfile, setAccountProfile] = useState<any>(null);
+  const [authLoading, setAuthLoading] = useState(true);
+  const [authError, setAuthError] = useState('');
+  const [authName, setAuthName] = useState('');
+  const [teacherRequest, setTeacherRequest] = useState(false);
+  const [lang] = useState<Lang>('ar');
+  const [section, setSection] = useState('home');
+  const [vocabularyLevel, setVocabularyLevel] = useState('all');
+  const [vocabularyCategory, setVocabularyCategory] = useState('all');
+  const [vocabularySearch, setVocabularySearch] = useState('');
+  const [lessonId, setLessonId] = useState('a1-01');
+  const [selectedTrack, setSelectedTrack] = useState('A1');
+  const [examSub, setExamSub] = useState<string | null>(null);
+  const [examMode, setExamMode] = useState(false);
+  const [tab, setTab] = useState<'vocab' | 'grammar' | 'quiz'>('vocab');
+  const [answers, setAnswers] = useState<Record<number, number>>({});
+  const [checked, setChecked] = useState<Record<number, boolean>>({});
+  const [progress, setProgress] =
+    useState<Record<string, number>>(initialProgress);
+  const [query, setQuery] = useState('');
+  const [fruitQuery, setFruitQuery] = useState('');
+  const [fruitMode, setFruitMode] = useState<'arfr' | 'frar' | 'write'>('arfr');
+  const [fruitIndex, setFruitIndex] = useState(0);
+  const [fruitChoice, setFruitChoice] = useState<number | null>(null);
+  const [fruitText, setFruitText] = useState('');
+  const [fruitChecked, setFruitChecked] = useState(false);
+  const [fruitScore, setFruitScore] = useState(0);
+  const [fruitDone, setFruitDone] = useState(false);
+  const [practicalQuery, setPracticalQuery] = useState('');
+  const [practicalMode, setPracticalMode] = useState<'arfr' | 'frar' | 'write'>('arfr');
+  const [practicalIndex, setPracticalIndex] = useState(0);
+  const [practicalChoice, setPracticalChoice] = useState<number | null>(null);
+  const [practicalText, setPracticalText] = useState('');
+  const [practicalChecked, setPracticalChecked] = useState(false);
+  const [practicalScore, setPracticalScore] = useState(0);
+  const [practicalDone, setPracticalDone] = useState(false);
+  const [questionCategory, setQuestionCategory] = useState('كل العبارات');
+  const [questionSearch, setQuestionSearch] = useState('');
+  const [questionQuizIndex, setQuestionQuizIndex] = useState(0);
+  const [questionQuizChoice, setQuestionQuizChoice] = useState<number | null>(null);
+  const [questionQuizChecked, setQuestionQuizChecked] = useState(false);
+  const [questionQuizScore, setQuestionQuizScore] = useState(0);
+  const [questionQuizDone, setQuestionQuizDone] = useState(false);
+  const [pronounQuizIndex,setPronounQuizIndex]=useState(0);
+  const [pronounChoice,setPronounChoice]=useState<number|null>(null);
+  const [pronounChecked,setPronounChecked]=useState(false);
+  const [pronounScore,setPronounScore]=useState(0);
+  const [pronounDone,setPronounDone]=useState(false);
+  const [pronounSearch,setPronounSearch]=useState('');
+  const [a11ModelIndex, setA11ModelIndex] = useState(0);
+  const [a11Started, setA11Started] = useState(false);
+  const [a11Answers, setA11Answers] = useState<Record<number, number>>({});
+  const [a11Submitted, setA11Submitted] = useState(false);
+  const [a11Scores, setA11Scores] = useState<Record<number, number>>({});
+  const [a11QuestionSet, setA11QuestionSet] = useState<any[]>([]);
+  const [a11Production, setA11Production] = useState({ writing: '', speaking: '' });
+  const [a11TimeLeft, setA11TimeLeft] = useState(60 * 60);
+  useEffect(() => {
+    if (!a11Started || a11Submitted || a11TimeLeft <= 0) return;
+    const timer = window.setInterval(() => setA11TimeLeft(value => Math.max(0, value - 1)), 1000);
+    return () => window.clearInterval(timer);
+  }, [a11Started, a11Submitted, a11TimeLeft]);
+  useEffect(() => {
+    if (!a11Started || a11Submitted || a11TimeLeft !== 0) return;
+    const questions = a11QuestionSet.length ? a11QuestionSet : A1_EXAM_MODELS[a11ModelIndex].questions;
+    const finalScore = questions.reduce((sum, question, index) => sum + (a11Answers[index] === question.answer ? 1 : 0), 0);
+    setA11Scores(previous => ({ ...previous, [a11ModelIndex]: finalScore }));
+    setA11Submitted(true);
+    setNotice('انتهى وقت المحاكاة؛ تم تصحيح الإجابات التي أدخلتها حتى لحظة انتهاء الوقت.');
+  }, [a11Started, a11Submitted, a11TimeLeft, a11QuestionSet, a11Answers, a11ModelIndex]);
+  const [verbQuizIndex, setVerbQuizIndex] = useState(0);
+  const [verbQuizChoice, setVerbQuizChoice] = useState<number | null>(null);
+  const [verbQuizChecked, setVerbQuizChecked] = useState(false);
+  const [verbQuizScore, setVerbQuizScore] = useState(0);
+  const [verbQuizDone, setVerbQuizDone] = useState(false);
+  const [partitiveIndex, setPartitiveIndex] = useState(0);
+  const [partitiveChoice, setPartitiveChoice] = useState<number | null>(null);
+  const [partitiveChecked, setPartitiveChecked] = useState(false);
+  const [partitiveScore, setPartitiveScore] = useState(0);
+  const [partitiveDone, setPartitiveDone] = useState(false);
+  const [placeQuizIndex, setPlaceQuizIndex] = useState(0);
+  const [placeChoice, setPlaceChoice] = useState<number | null>(null);
+  const [placeChecked, setPlaceChecked] = useState(false);
+  const [placeScore, setPlaceScore] = useState(0);
+  const [placeDone, setPlaceDone] = useState(false);
+  const [cestQuizIndex, setCestQuizIndex] = useState(0);
+  const [cestChoice, setCestChoice] = useState<number | null>(null);
+  const [cestChecked, setCestChecked] = useState(false);
+  const [cestScore, setCestScore] = useState(0);
+  const [cestDone, setCestDone] = useState(false);
+  const [seasonFilter, setSeasonFilter] = useState('all');
+  const [seasonQuery, setSeasonQuery] = useState('');
+  const [seasonQuizIndex, setSeasonQuizIndex] = useState(0);
+  const [seasonQuizAnswer, setSeasonQuizAnswer] = useState<number | null>(null);
+  const [seasonQuizChecked, setSeasonQuizChecked] = useState(false);
+  const [seasonQuizScore, setSeasonQuizScore] = useState(0);
+  const [seasonQuizFinished, setSeasonQuizFinished] = useState(false);
+  const [seasonPracticeMode, setSeasonPracticeMode] = useState<'meaning' | 'french' | 'fill' | 'write'>('meaning');
+  const [seasonPracticeIndex, setSeasonPracticeIndex] = useState(0);
+  const [seasonPracticeChoice, setSeasonPracticeChoice] = useState<number | null>(null);
+  const [seasonPracticeText, setSeasonPracticeText] = useState('');
+  const [seasonPracticeChecked, setSeasonPracticeChecked] = useState(false);
+  const [seasonPracticeScore, setSeasonPracticeScore] = useState(0);
+  const [seasonPracticeFinished, setSeasonPracticeFinished] = useState(false);
+  const [mobileMenu, setMobileMenu] = useState(false);
+  const [notice, setNotice] = useState('');
+  const [learningStateReady, setLearningStateReady] = useState(false);
+  const [learningSyncStatus, setLearningSyncStatus] = useState<'idle' | 'loading' | 'saving' | 'synced' | 'local'>('idle');
+  useEffect(() => {
+    let active = true;
+    (async () => {
+      try {
+        const user = await auth.getUser();
+        if (!active) return;
+        setAuthUser(user);
+        if (user) {
+          const response = await api.get('/api/profile');
+          if (!active) return;
+          setAccountProfile(response.data.profile);
+          setAuthName(response.data.profile?.displayName || user.name || '');
+          try { localStorage.removeItem('ur-guest'); } catch { /* ignore */ }
+        } else {
+          try {
+            if (localStorage.getItem('ur-guest') === '1') {
+              setAuthUser({ guest: true, email: '' });
+              setAccountProfile({ displayName: 'ضيف', role: 'student', guest: true });
+            }
+          } catch { /* ignore */ }
+        }
+      } catch { if (active) setAuthError('تعذر تحميل الحساب. حدّث الصفحة أو أعد تسجيل الدخول.'); }
+      finally { if (active) setAuthLoading(false); }
+    })();
+    return () => { active = false; };
+  }, []);
+  useEffect(() => {
+    let active = true;
+    if (!authUser || !accountProfile || accountProfile.guest) {
+      setLearningStateReady(false);
+      setLearningSyncStatus('idle');
+      return;
+    }
+    setLearningStateReady(false);
+    setLearningSyncStatus('loading');
+    api.get('/api/learning-state').then(response => {
+      if (!active) return;
+      const saved = response.data.state;
+      if (saved) {
+        if (saved.progress && typeof saved.progress === 'object') {
+          setProgress(current => ({ ...current, ...saved.progress }));
+        }
+        if (saved.writing && typeof saved.writing === 'object') {
+          setWriting(current => ({ ...current, ...saved.writing }));
+        }
+      }
+      setLearningStateReady(true);
+      setLearningSyncStatus('synced');
+    }).catch(() => {
+      if (!active) return;
+      setLearningSyncStatus('local');
+    });
+    return () => { active = false; };
+  }, [authUser, accountProfile]);
+  const trk = useTracker();
+  // توحيد التقدّم: الدروس المنجزة في المنهج تُسجّل في المتتبّع (مساري، المدرّس، المدرّس الذكي) والعكس
+  const trkKey = Object.entries(trk.lessons).map(([k, v]) => k + ':' + v.score).join('|');
+  useEffect(() => {
+    const add: Record<string, number> = {};
+    lessons.forEach(l => {
+      const lp = findLessonPlus(String((l as { fr?: string }).fr || ''));
+      if (!lp) return;
+      const rec = trk.lessons[lp.id];
+      if (progress[l.id] === 1 && !rec) recordLesson(lp.id, 70);
+      else if (rec && rec.score >= 70 && progress[l.id] !== 1) add[l.id] = 1;
+    });
+    if (Object.keys(add).length) setProgress(p => ({ ...p, ...add }));
+  }, [progress, trkKey]);
+  useEffect(() => { if (authUser && accountProfile && !accountProfile.guest) void initCloud(); }, [authUser, accountProfile]);
+  useEffect(() => { window.scrollTo({ top: 0 }); }, [section, lessonId]);
+  const completeProfile = async () => {
+    try {
+      setAuthError('');
+      const response = await api.post('/api/profile', { displayName: authName.trim(), requestedRole: teacherRequest ? 'teacher' : 'student' });
+      setAccountProfile(response.data.profile);
+    } catch { setAuthError('لم نتمكن من حفظ الملف الشخصي. حاول مرة أخرى.'); }
+  };
+  const [originalTracks, setOriginalTracks] = useState<OriginalTrack[]>([]);
+  const [audioLoadState, setAudioLoadState] = useState<'loading' | 'ready' | 'error'>('loading');
+  const [playingPodcast, setPlayingPodcast] = useState('');
+  const [availableVoices, setAvailableVoices] = useState<SpeechSynthesisVoice[]>([]);
+  const [selectedFrenchVoice, setSelectedFrenchVoice] = useState(() => getVoicePref().fr || '');
+  const [selectedArabicVoice] = useState('');
+  const [alphabetFilter, setAlphabetFilter] = useState<'all' | 'vowels' | 'other'>('all');
+  const [expandedLetter, setExpandedLetter] = useState('');
+  const [writing, setWriting] = useState<Record<string, string>>(() => { try { return JSON.parse(localStorage.getItem('urfre-a1-writing') || '{}'); } catch { return {}; } });
+  const [recording, setRecording] = useState(false);
+  const [recordedAudio, setRecordedAudio] = useState('');
+  const [recordingMessage, setRecordingMessage] = useState('');
+  const [sentenceParts, setSentenceParts] = useState<string[]>([]);
+  const [sentenceFeedback, setSentenceFeedback] = useState('');
+  const t = copy[lang];
+  const lesson = lessons.find(x => x.id === lessonId) || lessons[0];
+  const quizQuestions = useMemo(() => {
+    if (!examMode && lesson.id === 'a1-03') {
+      return GENDER_NUMBER_QUIZ.map((q, index) => {
+        if (index < 24) return q;
+        const entries = seededShuffle(
+          q.options.map((option, optionIndex) => ({ option, optionIndex })),
+          index + 17
+        );
+        return {
+          ...q,
+          options: entries.map(entry => entry.option),
+          answer: entries.findIndex(entry => entry.optionIndex === q.answer),
+        };
+      });
+    }
+    if (examMode) {
+      const trackLessons = examSub ? lessons.filter(item => subOf(item.id)?.id === examSub) : lessons.filter(item => item.level === selectedTrack);
+      const allWords = trackLessons.flatMap(item => item.words || []);
+      const vocabBank = trackLessons.flatMap(item => item.words || []).map((word, index) => {
+        const pool = [...new Set(allWords.map(candidate => candidate.ar).filter(value => value !== word.ar))];
+        const alternatives = [...new Set([0, 1, 2].map(k => pool[(index * 7 + k * 5 + 1) % Math.max(1, pool.length)]).filter(Boolean))];
+        const options = [word.ar, ...alternatives];
+        const answer = options.length ? (index * 3 + 1) % options.length : 0;
+        const correct = options.shift();
+        options.splice(answer, 0, correct);
+        return { q: `اختر المعنى الأدق للمفردة: ${word.fr}`, options, answer, explain: `المعنى الصحيح لـ ${word.fr} هو «${word.ar}». اربط المفردة بسياقها، ثم أعد استخدامها في جملة من إنشائك.` };
+      });
+      const coreQuestions = trackLessons.flatMap(item => item.questions).slice(0, examSub ? 15 : 25);
+      const vocabularySelection = vocabBank.slice(0, (examSub ? 20 : 50) - coreQuestions.length);
+      return [...coreQuestions, ...vocabularySelection];
+    }
+    const vocabularyQuestions = (lesson.words || []).slice(0, 5).map((word, index, words) => {
+      const distractors = words.filter((_, itemIndex) => itemIndex !== index).map(item => item.ar).filter(value => value !== word.ar);
+      const options = [word.ar, ...distractors].slice(0, 3);
+      const answer = options.indexOf(word.ar);
+      return { q: `ما معنى ${word.fr}؟`, options, answer, explain: `المعنى الصحيح هو «${word.ar}». اربط المفردة الفرنسية بمعناها العربي، ثم استخدمها في جملة قصيرة.` };
+    });
+    return [...lesson.questions, ...vocabularyQuestions];
+  }, [lesson, examMode, selectedTrack, examSub]);
+  const isAr = lang === 'ar';
+  const direction = isAr ? 'rtl' : 'ltr';
+  const doneCount = lessons.filter(item => progress[item.id] === 1).length;
+  // المسار الموحّد: Pré-A1 ← A1.1 ← A1.2 ← A1.3 ← A2 ← B1 ← B2 ← C1
+  const journey = buildJourney(lv => { const ls = lessons.filter(l => l.level === lv); return [ls.filter(l => progress[l.id]).length, ls.length]; }, trk.lessons, id => !!progress[id]);
+  setJourney(journey);
+  const curStep = journey.find(s => s.done < s.total) || null;
+  const autoLevel = derivedLevel(journey);
+  const syncNow = syncStatus();
+  useEffect(() => {
+    // مستوى تلقائي من الإنجاز ما لم يحدّده المتعلم بنفسه (اختبار تحديد المستوى أو اختيار يدوي)، بعد تحميل بيانات الحساب
+    if (!accountProfile || (!accountProfile.guest && syncNow !== 'on')) return;
+    // يرفع المستوى فقط إن كان أدنى مما أنجزه المتعلم فعلاً؛ لا يُنزله أبداً (اختيار مستوى أعلى يدوياً أو بالاختبار يبقى كما هو)
+    const order = ['Pré-A1', 'A1', 'A2', 'B1', 'B2', 'C1'];
+    const cur = trk.level ? order.indexOf(trk.level) : -1;
+    if (cur < order.indexOf(autoLevel)) setLevel(autoLevel);
+  }, [autoLevel, trk.level, syncNow, accountProfile]);
+  // (المستوى المستنتج من المسار يُعرض في الشارة وجلسة اليوم و«أين أنا؟» من المصدر نفسه: trk.level)
+  useEffect(() => {
+    if (section !== 'course') return;
+    try { const tr = sessionStorage.getItem('ur-open-track'); if (tr) { sessionStorage.removeItem('ur-open-track'); setSelectedTrack(tr); } } catch { /* ignore */ }
+  }, [section]);
+  const openStep = (s: JStep) => {
+    // محطة فرعية فيها وحدات منهج غير متقنة (A2.x): افتح المنهج على أول وحدة منها
+    if (s.nextUnit && s.unitKey) {
+      try { localStorage.setItem('ur-' + s.unitKey + '-unit', s.nextUnit); } catch { /* ignore */ }
+      setSection(s.sec);
+      return;
+    }
+    if (s.kind === 'track') {
+      setSelectedTrack(s.cefr);
+      const next = s.nextLesson || (s.id.includes('.') ? undefined : lessons.find(l => l.level === s.cefr && !progress[l.id])?.id);
+      if (next) { openLesson(next); return; }
+    }
+    setSection(s.sec);
+  };
+  // اختبار قصير في نهاية كل مستوى فرعي (20 سؤالاً من دروسه ومفرداته)
+  const startSubExam = (subId: string) => {
+    const sub = SUBLEVELS.find(s => s.id === subId);
+    const first = sub ? lessons.find(l => sub.lessons.includes(l.id)) : undefined;
+    if (!sub || !first) return;
+    setSelectedTrack(sub.cefr);
+    setExamSub(subId);
+    setLessonId(first.id);
+    setExamMode(true);
+    setAnswers({});
+    setChecked({});
+    setTab('quiz');
+    setSection('lesson');
+    window.scrollTo(0, 0);
+  };
+  const passedTracks = CEFR_TRACKS.filter(track => progress['exam-' + track.id] === 1);
+  const attainedLevel = passedTracks.length ? passedTracks[passedTracks.length - 1].id : 'Pré-A1';
+  const filtered = useMemo(
+    () =>
+      lessons.filter(l =>
+        (
+          l.title +
+          ' ' +
+          l.fr +
+          ' ' +
+          (l.words || []).map(w => w.fr + ' ' + w.ar).join(' ')
+        )
+          .toLowerCase()
+          .includes(query.toLowerCase())
+      ),
+    [query]
+  );
+  useEffect(() => {
+    localStorage.setItem('urfre-test-progress', JSON.stringify(progress));
+  }, [progress]);
+  useEffect(() => { localStorage.setItem('urfre-a1-writing', JSON.stringify(writing)); }, [writing]);
+  useEffect(() => {
+    if (!authUser || !accountProfile || !learningStateReady) return;
+    let active = true;
+    const timer = window.setTimeout(() => {
+      setLearningSyncStatus('saving');
+      api.post('/api/learning-state', { progress, writing }).then(() => {
+        if (active) setLearningSyncStatus('synced');
+      }).catch(() => {
+        if (active) setLearningSyncStatus('local');
+      });
+    }, 700);
+    return () => { active = false; window.clearTimeout(timer); };
+  }, [authUser, accountProfile, learningStateReady, progress, writing]);
+  useEffect(() => { return () => { if (recordedAudio) URL.revokeObjectURL(recordedAudio); }; }, [recordedAudio]);
+  const writingPrompts: Record<string, { prompt: string; hint: string; model: string; parts: string[]; answer: string[] }> = {
+    'a1-01': { prompt: 'اكتب 3 جمل للتعريف بنفسك.', hint: 'الاسم، البلد، مكان السكن', model: 'Je m’appelle Karim. Je suis irakien. J’habite à Nancy.', parts: ['Je m’appelle', 'Karim.', 'J’habite', 'à Nancy.'], answer: ['Je m’appelle', 'Karim.', 'J’habite', 'à Nancy.'] },
+    'a1-02': { prompt: 'كوّن جملة عن اللغة التي تتحدثها.', hint: 'Je parle… / J’étudie…', model: 'Je parle arabe et j’étudie le français.', parts: ['Je parle', 'arabe', 'et j’étudie', 'le français.'], answer: ['Je parle', 'arabe', 'et j’étudie', 'le français.'] },
+    'a1-03': { prompt: 'اكتب جملتين مع أدوات le / la / les.', hint: 'Le livre est… La maison est…', model: 'Le livre est intéressant. La maison est grande.', parts: ['Le livre', 'est intéressant.', 'La maison', 'est grande.'], answer: ['Le livre', 'est intéressant.', 'La maison', 'est grande.'] },
+    'a1-04': { prompt: 'قدّم أسرتك بثلاث جمل قصيرة.', hint: 'Dans ma famille… Mon père… J’ai…', model: 'Dans ma famille, nous sommes quatre. Mon père s’appelle Ali. J’ai une sœur.', parts: ['Dans ma famille,', 'nous sommes quatre.', 'Mon père', 's’appelle Ali.'], answer: ['Dans ma famille,', 'nous sommes quatre.', 'Mon père', 's’appelle Ali.'] },
+    'a1-05': { prompt: 'اشرح كيف تصل إلى محطة القطار.', hint: 'Allez tout droit. Tournez à gauche.', model: 'Allez tout droit et tournez à gauche. La gare est à droite.', parts: ['Allez tout droit', 'et tournez', 'à gauche.', 'La gare est', 'à droite.'], answer: ['Allez tout droit', 'et tournez', 'à gauche.', 'La gare est', 'à droite.'] },
+    'a1-06': { prompt: 'اكتب طلباً مهذباً في مقهى.', hint: 'Je voudrais… s’il vous plaît.', model: 'Bonjour, je voudrais un café, s’il vous plaît. Merci.', parts: ['Bonjour,', 'je voudrais', 'un café,', 's’il vous plaît.'], answer: ['Bonjour,', 'je voudrais', 'un café,', 's’il vous plaît.'] },
+    'a1-07': { prompt: 'اكتب عن يومك وموعدك.', hint: 'Aujourd’hui… à neuf heures…', model: 'Aujourd’hui, nous sommes lundi. J’ai un rendez-vous à neuf heures.', parts: ['Aujourd’hui,', 'nous sommes lundi.', 'J’ai un rendez-vous', 'à neuf heures.'], answer: ['Aujourd’hui,', 'nous sommes lundi.', 'J’ai un rendez-vous', 'à neuf heures.'] },
+    'a1-08': { prompt: 'اكتب حواراً قصيراً عن شراء قميص.', hint: 'Je cherche… Combien coûte… Je le prends.', model: 'Je cherche une chemise bleue. Combien coûte-t-elle ? Je la prends.', parts: ['Je cherche', 'une chemise bleue.', 'Combien coûte-t-elle ?', 'Je la prends.'], answer: ['Je cherche', 'une chemise bleue.', 'Combien coûte-t-elle ?', 'Je la prends.'] },
+    'a1-09': { prompt: 'اكتب أربع جمل قصيرة باستخدام الضمائر الشخصية وفعل avoir وصفات الملكية.', hint: 'J’ai… / Tu as… / Mon… / Ma… / Mes…', model: 'J’ai un livre. Tu as une sœur. Mon frère est étudiant. Mes amis parlent français.', parts: ['J’ai', 'un livre.', 'Tu as', 'une sœur.', 'Mon frère', 'est étudiant.', 'Mes amis', 'parlent français.'], answer: ['J’ai', 'un livre.', 'Tu as', 'une sœur.', 'Mon frère', 'est étudiant.', 'Mes amis', 'parlent français.'] }
+  };
+  // للدروس التي لا تمرين كتابة خاصاً بها: جملة من حوار الدرس نفسه بدل جملة التعارف العامة
+  const autoTask = (() => {
+    const d = String((lesson as { dialogue?: string }).dialogue || '');
+    const line = d.split('\n').map(x => x.replace(/^[^:]{1,25}:\s*/, '').trim()).find(x => { const n = x.split(' ').length; return n >= 5 && n <= 14; }) || '';
+    if (!line) return null;
+    const w = line.split(' ');
+    const n = Math.min(4, Math.max(3, Math.ceil(w.length / 3)));
+    const size = Math.ceil(w.length / n);
+    const parts = Array.from({ length: n }, (_, i) => w.slice(i * size, (i + 1) * size).join(' ')).filter(Boolean);
+    return { prompt: 'رتّب أجزاء جملة من حوار هذا الدرس.', hint: String((lesson as { fr?: string }).fr || ''), model: line, parts, answer: parts };
+  })();
+  const writingTask = writingPrompts[lesson.id] || autoTask || writingPrompts['a1-01'];
+  const startRecording = async () => {
+    try {
+      if (!navigator.mediaDevices?.getUserMedia || !('MediaRecorder' in window)) { setRecordingMessage('التسجيل غير مدعوم في هذا المتصفح. استخدم Chrome أو Safari محدّثاً.'); return; }
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      const recorder = new MediaRecorder(stream);
+      const chunks: BlobPart[] = [];
+      recorder.ondataavailable = event => { if (event.data.size) chunks.push(event.data); };
+      recorder.onstop = () => { const blob = new Blob(chunks, { type: recorder.mimeType || 'audio/webm' }); const url = URL.createObjectURL(blob); setRecordedAudio(old => { if (old) URL.revokeObjectURL(old); return url; }); stream.getTracks().forEach(track => track.stop()); setRecordingMessage('تم إنشاء التسجيل في هذه الجلسة. استمع إليه أدناه؛ لا يُرفع إلى خادم أو يُشارك تلقائياً.'); };
+      recorder.start();
+      setRecording(true); setRecordingMessage('يجري التسجيل… تحدّث بالفرنسية، ثم اضغط إيقاف التسجيل.');
+      (window as Window & { __a1Recorder?: MediaRecorder }).__a1Recorder = recorder;
+    } catch { setRecordingMessage('لم يُمنح إذن الميكروفون. اسمح باستخدام الميكروفون من إعدادات المتصفح ثم حاول مجدداً.'); }
+  };
+  const stopRecording = () => { const recorder = (window as Window & { __a1Recorder?: MediaRecorder }).__a1Recorder; if (recorder && recorder.state !== 'inactive') recorder.stop(); setRecording(false); };
+  const checkSentence = () => { const ok = sentenceParts.join(' ') === writingTask.answer.join(' '); setSentenceFeedback(ok ? 'ممتاز! رتّبت الكلمات لتكوين الجملة النموذجية.' : 'راجع ترتيب الكلمات ثم حاول مرة أخرى. قارن إجابتك بالنموذج بعد المحاولة.'); };
+  useEffect(() => {
+    // نعرض فقط التسجيلات المرفوعة فعلاً إلى موارد المنصة
+    void Promise.all(originalAudioManifest.map(t => fetch(t.url, { method: 'HEAD' }).then(r => r.ok && !(r.headers.get('content-type') || '').includes('text/html')).catch(() => false))).then(ok => {
+      setOriginalTracks(originalAudioManifest.filter((_t, i) => ok[i]));
+      setAudioLoadState('ready');
+    });
+    if (!('speechSynthesis' in window)) return;
+    const engine = window.speechSynthesis;
+    const loadVoices = () => setAvailableVoices(engine.getVoices());
+    loadVoices();
+    engine.addEventListener('voiceschanged', loadVoices);
+    return () => engine.removeEventListener('voiceschanged', loadVoices);
+  }, []);
+  const nav = [
+    { group: 'ابدأ', id: 'home', label: t.home, icon: BookOpen },
+    { group: 'ابدأ', id: 'my-path', label: 'مساري وتقدّمي', icon: Compass },
+    { group: 'ابدأ', id: 'progress', label: t.progress, icon: Trophy, hidden: true },
+    { group: 'ابدأ', id: 'ai-teacher', label: 'المدرّس الذكي', icon: Bot },
+    { group: 'المناهج', id: 'course', label: 'الدروس حسب المستوى', icon: GraduationCap },
+    { group: 'المناهج', id: 'a12-course', label: 'A1.2 · الحياة اليومية', icon: BookOpen },
+    { group: 'المناهج', id: 'a13-course', label: 'A1.3 · نحو DELF A1', icon: GraduationCap },
+    { group: 'المناهج', id: 'a2-course', label: 'A2 · نحو DELF A2', icon: Mountain },
+    { group: 'المناهج', id: 'b1-course', label: 'B1 · نحو DELF B1', icon: Mountain },
+    { group: 'تدرّب', id: 'review', label: 'المراجعة الذكية', icon: RotateCcw },
+    { group: 'تدرّب', id: 'vocabulary', label: 'المفردات', icon: Languages },
+    { group: 'تدرّب', id: 'flashcards', label: 'بطاقات المفردات', icon: Layers, hidden: true },
+    { group: 'تدرّب', id: 'grammar', label: 'القواعد', icon: BookOpen },
+    { group: 'تدرّب', id: 'pron-lab', label: 'النطق', icon: Mic },
+    { group: 'تدرّب', id: 'podcast100', label: 'البودكاست', icon: Headphones },
+    { group: 'تدرّب', id: 'games', label: 'الألعاب', icon: Gamepad2 },
+    { group: 'تدرّب', id: 'practice', label: t.practice, icon: CircleHelp, hidden: true },
+    { group: 'اختبر نفسك', id: 'placement', label: 'تحديد المستوى', icon: Target },
+    { group: 'اختبر نفسك', id: 'delf-official', label: 'امتحانات DELF', icon: GraduationCap },
+    { group: 'اختبر نفسك', id: 'a11-exams', label: 'نماذج A1.1', icon: GraduationCap, hidden: true },
+    { group: 'اختبر نفسك', id: 'five-day-plan', label: 'خطة الامتحان · 5 أيام', icon: Clock3, hidden: true },
+    { group: 'أخرى', id: 'teacher', label: t.teacher, icon: Users, hidden: true },
+    { group: 'أخرى', id: 'resources', label: 'مصادر مجانية', icon: Languages, hidden: true },
+  ];
+  const openLesson = (id: string) => {
+    setExamMode(false);
+    setExamSub(null);
+    setLessonId(id);
+    setTab('vocab');
+    setAnswers({});
+    setChecked({});
+    setSection('lesson');
+    setMobileMenu(false);
+  };
+  const selectAnswer = (i: number, v: number) =>
+    setAnswers(p => ({ ...p, [i]: v }));
+  const checkOne = (i: number) => setChecked(p => ({ ...p, [i]: true }));
+  const checkAll = () =>
+    setChecked(Object.fromEntries(quizQuestions.map((_, i) => [i, true])));
+  const correctCount = quizQuestions.filter(
+    (q, i) => answers[i] === q.answer
+  ).length;
+  const markDone = () => {
+    if (examMode) {
+      if (correctCount >= Math.ceil(quizQuestions.length * 0.7)) setProgress(p => ({ ...p, ['exam-' + (examSub || selectedTrack)]: 1 }));
+      setNotice(correctCount >= Math.ceil(quizQuestions.length * 0.7) ? 'اجتزت الاختبار الختامي بنجاح.' : 'لم تصل بعد إلى درجة الاجتياز. راجع الأخطاء ثم أعد الاختبار.');
+      setExamMode(false);
+      setSection(examSub ? 'course' : 'progress');
+      setExamSub(null);
+      return;
+    }
+    setProgress(p => ({ ...p, [lesson.id]: 1 }));
+    setNotice(t.saved);
+    setSection('lesson');
+    setTab('quiz');
+    checkAll();
+  };
+  const reset = () => {
+    if (window.confirm(t.resetConfirm)) {
+      setProgress({});
+      setAnswers({});
+      setChecked({});
+      setNotice('');
+    }
+  };
+  if (authLoading) return <div className="auth-screen" dir="rtl"><div className="auth-card"><div className="auth-mark">أور</div><h1>منصة أور الفرنسية</h1><p>جارٍ التحقق من جلسة الدخول الآمنة…</p></div></div>;
+  if (!authUser) return <Landing error={authError} onLogin={async () => { try { setAuthError(''); await auth.signInWithRedirect({ scope: 'openid email profile offline_access' }); } catch { setAuthError('تعذر فتح تسجيل الدخول. تحقق من إعدادات المتصفح ثم أعد المحاولة.'); } }} onGuest={() => { try { localStorage.setItem('ur-guest', '1'); } catch { /* ignore */ } setAuthUser({ guest: true, email: '' }); setAccountProfile({ displayName: 'ضيف', role: 'student', guest: true }); }} />;
+  if (!accountProfile) return <div className="auth-screen" dir="rtl"><div className="auth-card"><div className="auth-mark">أور</div><h1>إكمال الملف الشخصي</h1><p>تم التحقق من البريد: <strong>{authUser.email}</strong></p><label>الاسم الكامل</label><input className="auth-input" value={authName} onChange={e => setAuthName(e.target.value)} placeholder="اكتب اسمك"/><label className="auth-check"><input type="checkbox" checked={teacherRequest} onChange={e => setTeacherRequest(e.target.checked)}/> أعمل مدرّساً وأرغب بطلب حساب مدرّس مجاني</label><p className="auth-hint">تبدأ الحسابات الجديدة كحساب طالب. طلب المدرّس يخضع لموافقة الإدارة، ولا يمكن للمستخدم منح نفسه صلاحيات مدرّس أو مدير.</p>{authError && <p className="auth-error">{authError}</p>}<button className="button button-primary auth-submit" disabled={!authName.trim()} onClick={completeProfile}>حفظ ومتابعة</button></div></div>;
+  return (
+    <div className="app-shell" dir={direction}>
+      <MobileTabs section={section} onGo={s => { setSection(s); setMobileMenu(false); window.scrollTo(0, 0); }} />
+      <aside className={'sidebar ' + (mobileMenu ? 'sidebar-open' : '')}>
+        <div className="brand">
+          <div className="brand-mark">أ</div>
+          <div>
+            <strong>{t.brand}</strong>
+            <small>{t.subtitle}</small>
+          </div>
+          <button
+            className="icon-button close-menu"
+            onClick={() => setMobileMenu(false)}
+            aria-label="Close menu"
+          >
+            <X size={19} />
+          </button>
+        </div>
+        <nav>
+          {nav.filter(n => !n.hidden).map((n, ni, vis) => (
+            <Fragment key={n.id}>
+            {(ni === 0 || vis[ni - 1].group !== n.group) && <div className="nav-group-label">{n.group}</div>}
+            <button
+              className={'nav-item ' + (section === n.id || (n.id === 'delf-official' && EXAM_SECTIONS.includes(section) && section !== 'placement') || (n.id === 'my-path' && section === 'progress') || (n.id === 'vocabulary' && section === 'flashcards') ? 'active' : '')}
+              onClick={() => {
+                setSection(n.id);
+                setMobileMenu(false);
+              }}
+            >
+              <n.icon size={19} />
+              <span>{n.label}</span>
+              {n.id === 'progress' && (
+                <span className="nav-count" title="دروس المنهج المكتملة">{doneCount}</span>
+              )}
+            </button>
+            </Fragment>
+          ))}
+        </nav>
+        <div className="sidebar-spacer" />
+        <div className="sidebar-links">
+          <button className={section === 'teacher' ? 'active' : ''} onClick={() => { setSection('teacher'); setMobileMenu(false); }}>
+            <Users size={15} /> للمدرّسين
+          </button>
+          <button className={section === 'resources' ? 'active' : ''} onClick={() => { setSection('resources'); setMobileMenu(false); }}>
+            <Languages size={15} /> مصادر مجانية
+          </button>
+          <button onClick={() => { window.dispatchEvent(new Event('ur-open-voice-picker')); setMobileMenu(false); }}>
+            <Headphones size={15} /> إعدادات الصوت
+          </button>
+        </div>
+        <div className="sidebar-foot">
+          <ShieldCheck size={16} />
+          <span>{t.demo}</span>
+        </div>
+      </aside>
+      {mobileMenu && (
+        <button
+          className="scrim"
+          onClick={() => setMobileMenu(false)}
+          aria-label="Close navigation"
+        />
+      )}
+      <main className="main">
+        <header className="topbar">
+          <div className="topbar-start">
+            <button
+              className="icon-button menu-button"
+              onClick={() => setMobileMenu(true)}
+              aria-label="Open menu"
+            >
+              <Menu />
+            </button>
+            <span className="crumb">{t.brand}</span>
+            <span className="crumb-sep">/</span>
+            <span className="crumb current">
+              {nav.find(n => n.id === section)?.label || lesson.title}
+            </span>
+          </div>
+          <div className="top-actions">
+            <div className="account-ribbon">
+              <span>{accountProfile.displayName || authUser.email} · {accountProfile.role === 'admin' ? 'مدير النظام' : accountProfile.role === 'teacher' ? 'مدرّس' : 'طالب'}</span>
+              <button
+                type="button"
+                onClick={async () => {
+                  if (accountProfile.guest) {
+                    try {
+                      await auth.signInWithRedirect({ scope: 'openid email profile offline_access' });
+                    } catch {
+                      /* ignore */
+                    }
+                    return;
+                  }
+                  await auth.signOut();
+                  setAuthUser(null);
+                  setAccountProfile(null);
+                }}
+              >
+                {accountProfile.guest ? 'الدخول / إنشاء حساب' : 'تسجيل الخروج'}
+              </button>
+            </div>
+            <div className="avatar" aria-hidden="true">{String(accountProfile.displayName || authUser.email || 'U').trim().charAt(0).toUpperCase()}</div>
+          </div>
+        </header>
+        <div className="demo-banner">
+          <span className="demo-pill">
+            <span className="pulse-dot" />
+            {t.demo}
+          </span>
+          <span>{t.demoText}</span>
+        </div>
+        {notice && (
+          <div className="notice">
+            <CheckCircle2 size={17} />
+            {notice}
+            <button onClick={() => setNotice('')} aria-label="Dismiss">
+              <X size={15} />
+            </button>
+          </div>
+        )}
+        {EXAM_SECTIONS.includes(section) && <ExamTabs section={section} onGo={setSection} />}
+        {section === 'my-path' && <JourneyMap steps={journey} onOpen={openStep} />}
+        {(section === 'my-path' || section === 'progress') && <SubTabs items={[['my-path', '🧭 مساري: خطواتي التالية'], ['progress', '🏆 تقدّمي: نتائجي وإحصاءاتي']]} section={section} onGo={setSection} />}
+        {(section === 'vocabulary' || section === 'flashcards') && <SubTabs items={[['vocabulary', '🖼️ المفردات بالصور'], ['flashcards', '🃏 بطاقات المراجعة المتباعدة']]} section={section} onGo={setSection} />}
+        {section === 'home' && (
+          <div className="page">
+            {themeIsV2() ? (
+              <HomeHeroV2
+                journey={journey}
+                current={curStep}
+                name={accountProfile.guest ? '' : String(accountProfile.displayName || '')}
+                onContinue={() => (curStep ? openStep(curStep) : openLesson(lessons[0].id))}
+                onOpen={openStep}
+                onGo={setSection}
+              />
+            ) : (<>
+            <section className="hero">
+              <div className="hero-copy">
+                <div className="eyebrow">
+                  <Sparkles size={15} />
+                  {'مستواك: ' + (trk.level || 'Pré-A1')}
+                </div>
+                <h1>{t.welcome}</h1>
+                <p>{t.intro}</p>
+                <div className="hero-actions">
+                  <button
+                    className="button button-primary"
+                    onClick={() => (curStep ? openStep(curStep) : openLesson(lessons[0].id))}
+                  >
+                    {doneCount ? t.resume : t.start}
+                    <ChevronLeft size={18} />
+                  </button>
+                  <button
+                    className="button button-ghost"
+                    onClick={() => setSection('course')}
+                  >
+                    {t.path}
+                  </button>
+                </div>
+                <div className="hero-note">
+                  <ShieldCheck size={15} />
+                  {t.weeklyText}
+                </div>
+              </div>
+              <div className="hero-art">
+                <div className="art-circle circle-one" />
+                <div className="art-circle circle-two" />
+                <div className="book-illustration">
+                  <BookOpen size={65} strokeWidth={1.2} />
+                  <bdi lang="fr" dir="ltr">Bonjour</bdi>
+                  <small><bdi lang="fr" dir="ltr">Ça va ?</bdi></small>
+                </div>
+                <div className="floating-tag tag-top">
+                  <span className="flag-dot" /> Pré-A1 → C1
+                </div>
+                <div className="floating-tag tag-bottom">
+                  <Headphones size={17} /> <bdi lang="fr" dir="ltr">Écouter · Parler</bdi>
+                </div>
+              </div>
+            </section>
+            <section className="stats-grid">
+              <div className="stat-card">
+                <div className="stat-icon purple">
+                  <BookOpen size={19} />
+                </div>
+                <div>
+                  <span>محطات المسار</span>
+                  <strong>{journey.length}</strong>
+                  <small> Pré-A1 → C1 · محطتك الآن: {curStep ? (curStep.id === 'A1' ? 'A1.1' : curStep.id) : '✓'}</small>
+                </div>
+              </div>
+              <div className="stat-card">
+                <div className="stat-icon green">
+                  <CheckCircle2 size={19} />
+                </div>
+                <div>
+                  <span>إنجاز المسار (دروس ووحدات)</span>
+                  <strong>
+                    {journey.reduce((a, s) => a + s.done, 0)}
+                    <small> / {journey.reduce((a, s) => a + s.total, 0)}</small>
+                  </strong>
+                  <div className="mini-progress">
+                    <i
+                      style={{
+                        width: (journey.reduce((a, s) => a + s.done, 0) / Math.max(1, journey.reduce((a, s) => a + s.total, 0))) * 100 + '%',
+                      }}
+                    />
+                  </div>
+                </div>
+              </div>
+              <div className="stat-card">
+                <div className="stat-icon orange">
+                  <Clock3 size={19} />
+                </div>
+                <div>
+                  <span>{t.minutes}</span>
+                  <strong>{weekMinutes()}</strong>
+                  <small>دقائق دراسة فعلية خلال 7 أيام</small>
+                </div>
+              </div>
+            </section>
+            </>)}
+            <section className="content-grid">
+              <div className="panel lesson-panel">
+                <div className="section-heading">
+                  <div>
+                    <span className="section-kicker">{t.path}</span>
+                    <h2>{lessons.some(l => !progress[l.id]) ? 'الدروس التالية حسب المستوى' : 'أكملت كل الدروس 🎉'}</h2>
+                  </div>
+                  <button
+                    className="text-button"
+                    onClick={() => setSection('course')}
+                  >
+                    {t.all} <ChevronLeft size={15} />
+                  </button>
+                </div>
+                <div className="lesson-list">
+                  {(lessons.some(l => !progress[l.id]) ? lessons.filter(l => !progress[l.id]) : lessons).slice(0, 4).map(l => (
+                    <button
+                      className="lesson-row"
+                      key={l.id}
+                      onClick={() => openLesson(l.id)}
+                    >
+                      <div
+                        className={
+                          'lesson-number ' + (progress[l.id] ? 'done' : '')
+                        }
+                      >
+                        {progress[l.id] ? (
+                          <CheckCircle2 size={19} />
+                        ) : (
+                          String(lessons.indexOf(l) + 1).padStart(2, '0')
+                        )}
+                      </div>
+                      <div className="lesson-info">
+                        <strong>{l.title}</strong>
+                        <span lang="fr">{l.fr}</span>
+                      </div>
+                      <div className="lesson-meta">
+                        <span className="level-chip">{l.level}</span>
+                        <span>
+                          <Clock3 size={13} />
+                          {l.time}
+                        </span>
+                      </div>
+                      <ChevronLeft className="row-arrow" size={17} />
+                    </button>
+                  ))}
+                </div>
+              </div>
+              <div className="right-stack">
+                <div className="panel weekly-panel">
+                  <div className="section-heading">
+                    <div>
+                      <span className="section-kicker">{t.weekly}</span>
+                      <h2>{weekMinutes()} / 240 د</h2>
+                    </div>
+                    <div className="stat-icon blue">
+                      <Clock3 size={18} />
+                    </div>
+                  </div>
+                  <div className="ur2"><WeekBars /></div>
+                  <p className="muted small">{t.weeklyText}</p>
+                </div>
+                <div className="premium-card">
+                  <div className="premium-lock">
+                    <Headphones size={21} />
+                  </div>
+                  <div>
+                    <strong>{t.premium}</strong>
+                    <p>{t.locked}</p>
+                    <small>استمع إلى المفردات مجاناً عبر زر الصوت داخل كل درس.</small>
+                  </div>
+                </div>
+              </div>
+            </section>
+            <Suspense fallback={null}><HomeExtras onGo={setSection} onLesson={fr => { const target = lessons.find(x => normalizeFr(String((x as { fr?: string }).fr || '')) === normalizeFr(fr)); if (target) { openLesson(target.id); setTab('grammar'); } else setSection('course'); }} /></Suspense>
+          </div>
+        )}
+        {section === 'course' && (
+          <div className="page track-page">
+            <div className="page-title">
+              <div>
+                <span className="section-kicker">{t.path}</span>
+                <h1>{t.course}</h1>
+                <p>اختر مساراً مستقلاً، وابدأ من الأسهل إلى الأصعب. لكل مستوى أهداف ووحدات وتقييم ختامي خاص به.</p>
+              </div>
+              <div className="searchbox">
+                <BookOpen size={17} />
+                <input
+                  value={query}
+                  onChange={e => setQuery(e.target.value)}
+                  placeholder={t.search}
+                />
+              </div>
+            </div>
+            <section className="track-grid" aria-label="مسارات اللغة الفرنسية">
+              {CEFR_TRACKS.map(track => {
+                const trackLessons = lessons.filter(item => item.level === track.id);
+                const questionCount = trackLessons.reduce((sum, item) => sum + item.questions.length + item.words.length, 0);
+                const completed = trackLessons.filter(item => progress[item.id]).length;
+                return <article className={'track-card track-' + track.tone + (selectedTrack === track.id ? ' selected-track' : '')} key={track.id}>
+                  <div className="track-card-top"><span className="track-band">{track.band}</span><span className="track-status">{trackLessons.length && completed === trackLessons.length ? '✓ مكتمل' : trackLessons.length ? 'متاح الآن' : 'قريباً'}</span></div>
+                  <h2>{track.title}</h2><p className="track-fr" lang="fr">{track.fr}</p><p>{track.summary}</p>
+                  <div className="track-metrics"><span>{arCount(track.modules.length, AXES)}</span><span>{arCount(trackLessons.length, LESSONS)}</span><span>{completed}/{trackLessons.length} مكتمل</span></div>
+                  <div className="track-progress"><i style={{width: (trackLessons.length ? completed / trackLessons.length * 100 : 0) + '%'}} /></div>
+                  <button className="button button-outline track-select" onClick={() => { setSelectedTrack(track.id); setExamMode(false); }}>{selectedTrack === track.id ? 'المسار المحدد' : 'عرض المسار'}</button>
+                  <button className="track-exam-link" disabled={questionCount < 50} onClick={() => { const first = trackLessons[0]; if (!first) return; setSelectedTrack(track.id); setExamSub(null); setLessonId(first.id); setExamMode(true); setAnswers({}); setChecked({}); setTab('quiz'); setSection('lesson'); }}>{questionCount >= 50 ? 'ابدأ الاختبار الختامي · 50 سؤالاً' : 'الاختبار يفتح بعد اكتمال محتوى المستوى'}</button>
+                </article>;
+              })}
+            </section>
+            <div className="track-outline panel"><div className="section-heading"><div><span className="section-kicker">PARCOURS {selectedTrack}</span><h2>خطة المسار: {CEFR_TRACKS.find(track => track.id === selectedTrack)?.title}</h2><p>{CEFR_TRACKS.find(track => track.id === selectedTrack)?.outcome}</p></div><span className="level-chip">{selectedTrack}</span></div><div className="module-list">{(CEFR_TRACKS.find(track => track.id === selectedTrack)?.modules || []).map((module, index) => <div className="module-row" key={module}><span className="module-index">{String(index + 1).padStart(2, '0')}</span><div><strong>{module}</strong><small>{selectedTrack === 'A1' || selectedTrack === 'Pré-A1' ? 'محور من المسار التمهيدي؛ راجع الدروس المنشورة أدناه' : 'محور مخطط له — يجري إعداد الدروس والتمارين الأصلية'}</small></div></div>)}</div></div>
+            {['A2', 'B1', 'B2'].includes(selectedTrack) && <SubLevelStrip cefr={selectedTrack} steps={journey} onOpen={openStep} onExam={startSubExam} passed={id => progress['exam-' + id] === 1} />}
+            <div className="section-heading track-lessons-heading"><div><span className="section-kicker">LEÇONS</span><h2>دروس {selectedTrack}</h2></div><span className="level-chip">{lessons.filter(item => item.level === selectedTrack).length} درس</span></div>
+            <div className="course-grid">
+              {filtered.filter(l => l.level === selectedTrack).sort((a, b) => subOrder(a.id) - subOrder(b.id)).map((l, i) => (
+                <button
+                  className="course-card"
+                  key={l.id}
+                  onClick={() => openLesson(l.id)}
+                >
+                  <div className="course-card-top">
+                    <span className="level-chip" lang="fr">{subOf(l.id)?.id || l.level}</span>
+                    <span
+                      className={
+                        'course-complete ' + (progress[l.id] ? 'is-done' : '')
+                      }
+                    >
+                      {progress[l.id] ? (
+                        <CheckCircle2 size={17} />
+                      ) : (
+                        <Play size={15} />
+                      )}
+                    </span>
+                  </div>
+                  <div className="course-emoji">
+                    {['👋', '🗣️', '📚', '👨‍👩‍👧', '☀️'][lessons.indexOf(l)]}
+                  </div>
+                  <h3>{l.title}</h3>
+                  <p>{l.fr}</p>
+                  <div className="course-card-foot">
+                    <span>
+                      <Clock3 size={14} />
+                      {l.time}
+                    </span>
+                    <span>
+                      {l.questions.length} {t.question}
+                    </span>
+                  </div>
+                  <div className="card-progress">
+                    <i style={{ width: progress[l.id] ? '100%' : '0%' }} />
+                  </div>
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
+        {section === 'vocabulary' && (() => {
+          const levels = ['all','Pré-A1','A1','A2','B1','B2','C1'];
+          const levelLabels:Record<string,string>={all:'كل المستويات','Pré-A1':'تمهيدي','A1':'A1','A2':'A2','B1':'B1','B2':'B2','C1':'C1'};
+          const categories=VOCABULARY_LIBRARY.filter(category=>(vocabularyLevel==='all'||category.level===vocabularyLevel)&&(vocabularyCategory==='all'||category.id===vocabularyCategory));
+          const searched=categories.map(category=>({...category,words:category.words.filter(word=>(word.fr+' '+word.ar+' '+word.example+' '+word.meaning).toLowerCase().includes(vocabularySearch.trim().toLowerCase()))})).filter(category=>category.words.length);
+          const speak=(text:string)=>{if(!('speechSynthesis'in window)){setNotice('النطق الصوتي غير مدعوم في هذا المتصفح.');return;}const engine=window.speechSynthesis;engine.cancel();const utterance=new SpeechSynthesisUtterance(text);utterance.lang='fr-FR';utterance.rate=0.76;const voice=availableVoices.find(item=>(item.voiceURI||item.name)===selectedFrenchVoice)||availableVoices.find(item=>/^fr([_-]|$)/i.test(item.lang));if(voice)utterance.voice=voice;engine.speak(utterance);};
+          const total=VOCABULARY_LIBRARY.filter(category=>vocabularyLevel==='all'||category.level===vocabularyLevel).reduce((sum,category)=>sum+category.words.length,0);
+          return <div className="page vocabulary-page" dir="rtl">
+            <div className="page-title"><div><span className="section-kicker">VOCABULAIRE ILLUSTRÉ · PRÉ-A1 → C1</span><h1>المفردات بالصور</h1><p>مكتبة واحدة مرتبة حسب مستويات الإطار الأوروبي، من كلمات الحياة اليومية إلى مفردات الدراسة والعمل والبحث والمجتمع. تعلّم الكلمة داخل جملة قابلة للاستخدام.</p></div><span className="level-chip">{total} مفردة</span></div>
+            <div className="vocabulary-levels">{levels.map(level=><button key={level} className={vocabularyLevel===level?'active':''} onClick={()=>{setVocabularyLevel(level);setVocabularyCategory('all');}}>{levelLabels[level]}</button>)}</div>
+            <div className="searchbox vocabulary-search"><Languages size={17}/><input value={vocabularySearch} onChange={event=>setVocabularySearch(event.target.value)} placeholder="ابحث بالفرنسية أو العربية أو داخل المثال…" aria-label="البحث في جميع المفردات"/></div>
+            <div className="vocabulary-category-strip"><button className={vocabularyCategory==='all'?'active':''} onClick={()=>setVocabularyCategory('all')}>كل الموضوعات</button>{VOCABULARY_LIBRARY.filter(category=>vocabularyLevel==='all'||category.level===vocabularyLevel).map(category=><button key={category.id} className={vocabularyCategory===category.id?'active':''} onClick={()=>setVocabularyCategory(category.id)}>{category.emoji} {category.title}</button>)}</div>
+            <div className="vocabulary-summary"><strong>{searched.reduce((sum,category)=>sum+category.words.length,0)} كلمة ظاهرة</strong><span>{searched.length} موضوعاً · {vocabularyLevel==='all'?'كل المستويات':levelLabels[vocabularyLevel]}</span></div>
+            {searched.length===0?<div className="panel" style={{padding:22}}>لم نعثر على مفردات مطابقة. جرّب كلمة أخرى أو اختر كل الموضوعات.</div>:searched.map(category=><section className="panel vocabulary-topic" key={category.id}>
+              <div className="section-heading"><div><span className="section-kicker">{category.emoji} {category.level}</span><h2>{category.title}</h2><p lang="fr" dir="ltr" className="muted small">{category.french}</p><p className="muted small">{category.purpose}</p></div><span className="level-chip">{category.words.length} مفردات</span></div>
+              <div className="vocabulary-word-grid">{category.words.map((word,index)=><article className="vocabulary-word-card" key={word.fr}>
+                <div className="vocabulary-word-top"><span>{word.emoji}</span><small>{String(index+1).padStart(2,'0')}</small><button aria-label={'استمع إلى '+word.fr} title="استمع إلى النطق الفرنسي" onClick={()=>speak(word.fr)}>🔊</button></div>
+                <strong lang="fr" dir="ltr">{word.fr}</strong><span className="vocabulary-arabic">{word.ar}</span>
+                <div className="vocabulary-example"><p lang="fr" dir="ltr">{word.example}</p><span>{word.meaning}</span><button onClick={()=>speak(word.example)}>استمع إلى الجملة</button></div>
+              </article>)}</div>
+            </section>)}
+          </div>;
+        })()}
+        <Suspense fallback={<div className="ur2-loading">جارٍ التحميل…</div>}>
+        {section === 'grammar' && <GrammarHub onOpenSection={setSection} onOpenLesson={openLesson} />}
+        {section === 'podcast100' && <PodcastHub />}
+        {section === 'a12-course' && <A12Course />}
+        {section === 'a13-course' && <A13Course onGo={setSection} />}
+        {section === 'a2-course' && <A2Course onGo={setSection} />}
+        {section === 'b1-course' && <B1Course onGo={setSection} />}
+        {section === 'review' && <ReviewQueue onGo={setSection} />}
+        {section === 'delf-official' && <DelfOfficial />}
+        {section === 'placement' && <Placement onStart={pl => { const target = lessons.find(x => normalizeFr(String((x as { fr?: string }).fr || '')) === normalizeFr(pl.fr)); if (target) { openLesson(target.id); setTab('grammar'); } else setSection('course'); }} />}
+        {section === 'flashcards' && <Flashcards />}
+        {section === 'pron-lab' && <PronLab />}
+        {section === 'games' && <Games />}
+        {section === 'my-path' && <MyPath onGo={setSection} onLesson={fr => { const target = lessons.find(x => normalizeFr(String((x as { fr?: string }).fr || '')) === normalizeFr(fr)); if (target) { openLesson(target.id); setTab('grammar'); } else setSection('course'); }} />}
+        {section === 'ai-teacher' && <AiTeacher signedIn={!accountProfile.guest} />}
+        {section === 'five-day-plan' && <FiveDayPlan onStartMock={() => { setSection('a11-exams'); setA11Started(false); window.scrollTo({ top: 0, behavior: 'smooth' }); }} onOpenGrammar={() => setSection('grammar')} onOpenVocabulary={() => setSection('vocabulary')} />}
+        </Suspense>
+        {section === 'resources' && (
+          <div className="page resources-page">
+            <div className="page-title"><div><span className="section-kicker">BIBLIOTHÈQUE OUVERTE</span><h1>مصادر وموارد إضافية</h1><p>مجموعة منتقاة من الموارد المجانية للتعلم الذاتي. نفتح المصدر الأصلي بدلاً من نسخ مواده المحمية داخل المنصة.</p></div></div>
+            <div className="resource-note"><strong>كيف تستخدم هذه المكتبة؟</strong><span>اختر مستواك أولاً، ثم استخدم المورد الخارجي للتدريب الإضافي. سجّل المفردات الجديدة في دفتر أور، وارجع إلى دروس المستوى والاختبار الداخلي لقياس التقدم.</span></div>
+            <div className="resource-grid">{OPEN_RESOURCES.map(resource => <article className="resource-card" key={resource.name}><div className="resource-card-top"><span>{resource.level}</span><span className="resource-type">{resource.type}</span></div><h2>{resource.name}</h2><p>{resource.description}</p><a href={resource.url} target="_blank" rel="noreferrer">فتح المصدر الأصلي <ChevronLeft size={15}/></a></article>)}</div>
+            <p className="resource-legal">المصادر خارجية ومجانية وفق شروط كل جهة. إتاحتها مجاناً لا تعني السماح بنسخ الفيديو أو الصوت أو إعادة نشره داخل أور؛ لذلك نربط بالمصدر الأصلي ونحترم حقوق النشر وشروط الاستخدام.</p>
+          </div>
+        )}
+        {section === 'fruits' && (
+          <div className="page seasonal-page">
+            <div className="page-title">
+              <div>
+                <span className="section-kicker">LES FRUITS · VOCABULAIRE A1</span>
+                <h1>الفواكه بالفرنسية</h1>
+                <p>40 اسماً من الفواكه الشائعة، مع صورة تفاعلية ومعنى عربي ونطق تقريبي. انقر على صورة الفاكهة لسماع اسمها بالفرنسية ببطء.</p>
+              </div>
+              <span className="level-chip">40 فاكهة</span>
+            </div>
+            <div className="searchbox" style={{ maxWidth: 520, marginBottom: 18 }}>
+              <Languages size={17} />
+              <input value={fruitQuery} onChange={event => setFruitQuery(event.target.value)} placeholder="ابحث عن فاكهة بالفرنسية أو العربية…" aria-label="البحث عن الفواكه" />
+            </div>
+            <section className="panel vocab-panel" style={{ padding: 20 }}>
+              <div className="section-heading">
+                <div><span className="section-kicker">CARTES ILLUSTRÉES · AUDIO LENT</span><h2>بطاقات الفواكه التفاعلية</h2><p className="muted small">انقر على الصورة لسماع الاسم الفرنسي بسرعة بطيئة (0.58).</p></div>
+                <span className="level-chip">{FRUITS.filter(f => (f.fr + ' ' + f.ar + ' ' + f.pronunciation).toLowerCase().includes(fruitQuery.trim().toLowerCase())).length} / 40</span>
+              </div>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 175px), 1fr))', gap: 12 }}>
+                {FRUITS.filter(f => (f.fr + ' ' + f.ar + ' ' + f.pronunciation).toLowerCase().includes(fruitQuery.trim().toLowerCase())).map((fruit, index) => (
+                  <article className="question-card" key={fruit.fr} style={{ padding: 13, display: 'grid', gap: 7, justifyItems: 'center', textAlign: 'center' }}>
+                    <button type="button" onClick={() => {
+                      if (!('speechSynthesis' in window) || !('SpeechSynthesisUtterance' in window)) { setNotice('النطق الصوتي غير مدعوم في هذا المتصفح.'); return; }
+                      const engine = window.speechSynthesis; engine.cancel();
+                      const utterance = new SpeechSynthesisUtterance(fruit.fr); utterance.lang = 'fr-FR'; utterance.rate = 0.58; utterance.pitch = 1;
+                      const voice = availableVoices.find(item => (item.voiceURI || item.name) === selectedFrenchVoice) || availableVoices.find(item => /^fr([_-]|$)/i.test(item.lang) && /premium|enhanced|natural|amelie|audrey/i.test(item.name)) || availableVoices.find(item => /^fr([_-]|$)/i.test(item.lang));
+                      if (voice) utterance.voice = voice;
+                      utterance.onerror = () => setNotice('تعذر تشغيل النطق. تحقق من إعدادات الصوت في الجهاز.');
+                      engine.resume(); engine.speak(utterance);
+                    }} aria-label={'انقر لسماع ' + fruit.fr} title={'استمع إلى ' + fruit.fr} style={{ width: '100%', minHeight: 112, borderRadius: 15, border: '1px solid var(--border, #e5e7eb)', background: 'linear-gradient(145deg, #f0f7ff, #fff7e8)', cursor: 'pointer', display: 'grid', placeItems: 'center', position: 'relative' }}>
+                      <span aria-hidden="true" style={{ fontSize: 58 }}>{fruit.emoji}</span><span style={{ position: 'absolute', bottom: 7, right: 9, fontSize: 13 }}>🔊</span>
+                    </button>
+                    <strong lang="fr" dir="ltr" style={{ fontSize: 16 }}>{fruit.fr}</strong>
+                    <span className="word-ar">{fruit.ar}</span>
+                    <small className="muted">النطق: {fruit.pronunciation}</small>
+                  </article>
+                ))}
+              </div>
+              {FRUITS.every(f => !(f.fr + ' ' + f.ar + ' ' + f.pronunciation).toLowerCase().includes(fruitQuery.trim().toLowerCase())) && <div className="panel" style={{padding:16}}>لا توجد نتائج. جرّب كلمة أخرى.</div>}
+            </section>
+            <section className="panel" style={{ padding: 20, marginTop: 22 }}>
+              <div className="section-heading"><div><span className="section-kicker">ENTRAÎNEMENT · A1</span><h2>اختبر حفظ أسماء الفواكه</h2><p className="muted small">ثلاثة تمارين مستقلة للتعرّف والتذكر والكتابة.</p></div></div>
+              <div style={{display:'flex',gap:8,flexWrap:'wrap',marginBottom:16}}>
+                {([['arfr','١. عربي ← فرنسي'],['frar','٢. فرنسي ← عربي'],['write','٣. اكتب الاسم الفرنسي']] as const).map(([mode,label])=><button key={mode} className={fruitMode===mode?'button button-primary':'sound-button'} onClick={()=>{setFruitMode(mode);setFruitIndex(0);setFruitChoice(null);setFruitText('');setFruitChecked(false);setFruitScore(0);setFruitDone(false);}}>{label}</button>)}
+              </div>
+              {fruitDone ? <div className="feedback feedback-detail"><strong>نتيجتك: {fruitScore} / 10</strong><p>{fruitScore>=8?'ممتاز! حفظك لأسماء الفواكه جيد جداً.':'راجع البطاقات الصوتية ثم أعد التمرين لتحسين نتيجتك.'}</p><button className="button button-primary" onClick={()=>{setFruitIndex(0);setFruitChoice(null);setFruitText('');setFruitChecked(false);setFruitScore(0);setFruitDone(false);}}>إعادة الاختبار</button></div> : (() => {
+                const question=Array.from({length:10},(_,i)=>FRUITS[(fruitIndex*3+i*7)%FRUITS.length])[0];
