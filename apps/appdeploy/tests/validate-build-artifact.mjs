@@ -36,7 +36,7 @@ assert.ok(entryMatch, 'Built HTML must expose the application entry script');
 const entryBytes = statSync(join(dist, entryMatch[1])).size;
 // Previous CI build shipped a 1,166 kB entry bundle. This budget checks that
 // section-only datasets are genuinely deferred instead of merely renamed.
-assert.ok(entryBytes < 1_000_000, 'Application entry bundle must stay below 1 MB after deferred-content splitting; got ' + entryBytes + ' bytes.');
+assert.ok(entryBytes < 800_000, 'Application entry bundle must stay below 800 kB after deferred-content splitting; got ' + entryBytes + ' bytes.');
 
 const lazyContentChunks = scripts.filter(file => /(vocabularyLibrary|a11Exams|podcastData)/i.test(file));
 assert.ok(lazyContentChunks.length >= 3, 'Expected separate lazy chunks for the vocabulary library, A1 exam models and lesson podcast data.');
