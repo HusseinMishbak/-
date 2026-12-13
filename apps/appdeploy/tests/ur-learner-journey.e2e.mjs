@@ -124,6 +124,7 @@ try {
   const lessonScreenRequests = [];
   const questionsScreenRequests = [];
   const cestScreenRequests = [];
+  const placesScreenRequests = [];
   page.on('request', request => {
     if (/vocabularyLibrary/i.test(request.url())) lazyVocabularyRequests.push(request.url());
     if (/ProgressDashboard/i.test(request.url())) progressDashboardRequests.push(request.url());
@@ -132,6 +133,7 @@ try {
     if (/LessonScreen/i.test(request.url())) lessonScreenRequests.push(request.url());
     if (/QuestionsScreen/i.test(request.url())) questionsScreenRequests.push(request.url());
     if (/CestIlEstScreen/i.test(request.url())) cestScreenRequests.push(request.url());
+    if (/PlacesScreen/i.test(request.url())) placesScreenRequests.push(request.url());
   });
 
   await page.goto(origin, { waitUntil: 'domcontentloaded' });
@@ -163,6 +165,15 @@ try {
   await page.getByRole('heading', { name: 'الفرق بين C’est و Il est / Elle est' }).waitFor();
   assert.ok(cestScreenRequests.length > 0, 'Opening the C’est / Il est lesson from Grammar Hub must fetch its extracted screen chunk');
   console.log('E2E: CestIlEst screen loaded through the visible Grammar Hub route.');
+
+  // Grammar Hub → spatial prepositions is another visible legacy route.
+  await page.locator('.nav-item').filter({ hasText: 'القواعد' }).click();
+  const placesGrammarCard = page.locator('.grammar-card').filter({ hasText: 'حروف الجر المكانية' });
+  await placesGrammarCard.locator('.grammar-card-toggle').click();
+  await placesGrammarCard.locator('.grammar-original-link').click();
+  await page.getByRole('heading', { name: 'حروف الجر المكانية وأدوات التعريف المركّبة' }).waitFor();
+  assert.ok(placesScreenRequests.length > 0, 'Opening the spatial prepositions lesson from Grammar Hub must fetch its extracted screen chunk');
+  console.log('E2E: Places screen loaded through the visible Grammar Hub route.');
 
   await page.locator('.nav-item').filter({ hasText: 'الرئيسية' }).click();
   await page.locator('.content-grid').waitFor();
