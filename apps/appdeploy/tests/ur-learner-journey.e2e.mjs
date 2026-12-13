@@ -108,7 +108,7 @@ const browser = await chromium.launch({ headless: true, args: ['--no-sandbox'] }
 const browserErrors = [];
 try {
   await waitForServer();
-  console.log('E2E 1/6: preview server is ready.');
+  console.log('E2E 1/7: preview server is ready.');
 
   const desktop = await browser.newContext({ viewport: { width: 1280, height: 800 } });
   await desktop.addInitScript(({ state }) => {
@@ -118,20 +118,23 @@ try {
   const page = await desktop.newPage();
   page.on('pageerror', error => browserErrors.push('desktop: ' + error.message));
   const lazyVocabularyRequests = [];
+  const progressDashboardRequests = [];
   page.on('request', request => {
     if (/vocabularyLibrary/i.test(request.url())) lazyVocabularyRequests.push(request.url());
+    if (/ProgressDashboard/i.test(request.url())) progressDashboardRequests.push(request.url());
   });
 
   await page.goto(origin, { waitUntil: 'domcontentloaded' });
   await page.locator('.app-shell').waitFor({ timeout: 20000 });
   assert.equal(lazyVocabularyRequests.length, 0, 'Initial app load must not fetch the vocabulary library chunk');
+  assert.equal(progressDashboardRequests.length, 0, 'Initial app load must not fetch the progress dashboard chunk');
 
   // My Path → adaptive recommendations based on the seeded learner record.
   await page.locator('.nav-item').filter({ hasText: 'مساري وتقدّمي' }).click();
   page.setDefaultTimeout(12000);
   page.setDefaultNavigationTimeout(15000);
   await page.locator('#adaptive-title').waitFor();
-  console.log('E2E 2/6: adaptive recommendations rendered.');
+  console.log('E2E 2/7: adaptive recommendations rendered.');
   const firstAction = page.locator('.adaptive-action-card').first();
   await firstAction.waitFor();
   assert.match(await firstAction.innerText(), /استرجاع المفردات المستحقة/);
@@ -151,7 +154,7 @@ try {
     return state.memory && state.memory[key] ? state.memory[key].seen : null;
   }, testMemoryId);
   assert.equal(memoryAfterGrade, 2, 'Memory review must persist the completed recall attempt');
-  console.log('E2E 3/6: due memory card graded and persisted.');
+  console.log('E2E 3/7: due memory card graded and persisted.');
 
   // Run a real branching conversation: weak opening answer → repair route → shared close.
   await page.locator('.nav-item').filter({ hasText: 'محاكاة الحياة' }).click();
@@ -171,7 +174,7 @@ try {
   const stateAfterLife = await page.evaluate(() => JSON.parse(localStorage.getItem('ur-tracker-v1') || '{}'));
   assert.equal(stateAfterLife.lifeSim?.['doctor-visit']?.attempts, 1, 'Completed conversation must persist a scenario attempt');
   assert.equal(stateAfterLife.lifeSim?.['doctor-visit']?.turns, 3, 'Branch traversal must still count three actual dialogue turns');
-  console.log('E2E 4/6: weak answer → repair route → closing dialogue persisted.');
+  console.log('E2E 4/7: weak answer → repair route → closing dialogue persisted.');
 
   // Returning to My Path must show the new life-simulation result in adaptive evidence.
   await page.locator('.life-complete-actions .life-secondary').click();
@@ -179,11 +182,21 @@ try {
   await page.locator('#adaptive-title').waitFor();
   assert.equal(await page.locator('.adaptive-evidence-card').nth(2).locator('strong').innerText(), '67%');
 
+  // The progress dashboard is a separate route chunk and is fetched on demand.
+  await page.getByRole('tab', { name: /تقدّمي: نتائجي وإحصائياتي/ }).click();
+  await page.locator('.progress-page .ur2-stats').waitFor();
+  assert.ok(progressDashboardRequests.length > 0, 'Opening the progress tab must request the lazy dashboard chunk');
+  console.log('E2E 5/7: progress dashboard loaded on tab entry.');
+
+  // Return to My Path before checking the separate vocabulary route chunk.
+  await page.getByRole('tab', { name: /مساري: خطواتي التالية/ }).click();
+  await page.locator('#adaptive-title').waitFor();
+
   // Section-only vocabulary data must be fetched only after its section is opened.
   await page.locator('.nav-item').filter({ hasText: 'المفردات' }).click();
   await page.locator('.vocabulary-page').waitFor();
   assert.ok(lazyVocabularyRequests.length > 0, 'Opening the vocabulary section must request its deferred dataset chunk');
-  console.log('E2E 5/6: vocabulary dataset loaded on section entry, not initial page load.');
+  console.log('E2E 6/7: vocabulary dataset loaded on section entry, not initial page load.');
 
   // A separate mobile session verifies the mobile shortcut and responsive adaptive panel.
   const mobile = await browser.newContext({ viewport: { width: 375, height: 667 }, deviceScaleFactor: 1 });
@@ -199,13 +212,13 @@ try {
   mobilePage.setDefaultTimeout(12000);
   mobilePage.setDefaultNavigationTimeout(15000);
   await mobilePage.locator('.adaptive-panel').waitFor();
-  console.log('E2E 6/6: mobile adaptive coach rendered.');
+  console.log('E2E 7/7: mobile adaptive coach rendered.');
   const overflow = await mobilePage.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
   assert.ok(overflow <= 2, 'Adaptive coach must not create horizontal overflow on a 375px mobile viewport');
   await mobile.close();
 
   assert.deepEqual(browserErrors, [], 'Browser runtime must not throw uncaught JavaScript errors');
-  console.log('PASS: desktop learner journey — adaptive prioritization, memory recall persistence, weak-answer branching, shared conversation close, progress feedback, deferred vocabulary loading on route entry; mobile navigation and responsive layout.');
+  console.log('PASS: desktop learner journey — adaptive prioritization, memory recall persistence, weak-answer branching, shared conversation close, progress feedback, deferred progress dashboard and vocabulary loading on tab/route entry; mobile navigation and responsive layout.');
 } finally {
   await browser.close();
   server.kill('SIGTERM');
