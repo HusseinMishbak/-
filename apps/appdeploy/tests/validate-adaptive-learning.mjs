@@ -34,6 +34,20 @@ for (const relative of files) {
 }
 
 const engineSource = read('src/ur/adaptiveLearningEngine.ts');
+const enginePath = new URL('../src/ur/adaptiveLearningEngine.ts', import.meta.url);
+const engineProgram = ts.createProgram([enginePath.pathname], {
+  target: ts.ScriptTarget.ES2022,
+  module: ts.ModuleKind.ESNext,
+  strict: true,
+  noUnusedLocals: true,
+  noUnusedParameters: true,
+  noEmit: true,
+});
+const engineTypeErrors = ts.getPreEmitDiagnostics(engineProgram)
+  .filter(diagnostic => diagnostic.category === ts.DiagnosticCategory.Error);
+const engineTypeMessage = engineTypeErrors.map(diagnostic => ts.flattenDiagnosticMessageText(diagnostic.messageText, '\\n')).join('\\n');
+assert.equal(engineTypeErrors.length, 0, 'Adaptive engine strict TypeScript check failed: ' + engineTypeMessage);
+
 const compiled = ts.transpileModule(engineSource, {
   fileName: 'adaptiveLearningEngine.ts',
   compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.CommonJS },
