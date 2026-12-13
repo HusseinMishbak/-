@@ -143,6 +143,8 @@ assert.ok(backend.includes('لا تمنح درجة DELF') && backend.includes('�
 assert.ok(lifeText.includes('typedAnswerRef.current.trim().slice(0, 600) === learnerText'), 'AI feedback must not be attached to a different or subsequently edited response');
 assert.ok(lifeText.includes('تحليل اختياري يستخدم رسالة واحدة من حصة المدرّس الذكي'), 'The UI must disclose that AI review uses one teacher message');
 assert.ok(lifeText.includes("messages: [{ role: 'user', content: learnerText }]"), 'Only the current learner response should be sent to AI review');
+assert.ok(lifeText.includes('listenOnce(') && lifeText.includes('recognitionSupported()'), 'Learner must be able to use existing browser speech recognition');
+assert.ok(lifeText.includes('voiceStopRef.current?.()') && lifeText.includes('life-voice-button'), 'Microphone capture must be stoppable and represented in the UI');
 assert.ok(lifeText.includes('لا يعني بالضرورة أنها خاطئة'), 'The UI must transparently explain that non-matching free text is not necessarily incorrect');
 assert.ok(css.includes('@media(max-width:640px)') && css.includes('prefers-reduced-motion'), 'Life simulation must be responsive and respect reduced motion');
 
