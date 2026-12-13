@@ -16,13 +16,28 @@ export default defineConfig({
     outDir: process.env.APPDEPLOY_VITE_OUT_DIR || 'dist',
     sourcemap:
       process.env.APPDEPLOY_VITE_SOURCEMAP === 'hidden' ? 'hidden' : false,
-    rollupOptions: {
-      maxParallelFileOps: 16,
+    // Vite 8 uses Rolldown. Keep framework/runtime and icon code cacheable
+    // independently instead of combining every dependency into one vendor file.
+    rolldownOptions: {
       output: {
-        // فصل مكتبات React في ملف مستقل يُخزَّن مؤقتاً ولا يُعاد تحميله مع كل تحديث للمحتوى
-        manualChunks(id: string) {
-          if (id.includes('node_modules')) return 'vendor';
-          return undefined;
+        codeSplitting: {
+          groups: [
+            {
+              name: 'react-vendor',
+              test: /node_modules[\\/](react|react-dom|scheduler)[\\/]/,
+              priority: 30,
+            },
+            {
+              name: 'icons-vendor',
+              test: /node_modules[\\/]lucide-react[\\/]/,
+              priority: 20,
+            },
+            {
+              name: 'vendor',
+              test: /node_modules/,
+              priority: 10,
+            },
+          ],
         },
       },
     },
