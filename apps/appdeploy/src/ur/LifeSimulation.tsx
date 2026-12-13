@@ -1,6 +1,6 @@
 import { useMemo, useRef, useState } from 'react';
 import {
-  ArrowRight, BookOpen, CheckCircle2, ChevronLeft, Clock3, MessageCircle,
+  ArrowRight, CheckCircle2, ChevronLeft, Clock3, MessageCircle,
   RotateCcw, Sparkles, Volume2, XCircle,
 } from 'lucide-react';
 import { addVocabWord, recordLifeSimulation, useTracker } from './tracker';
@@ -362,6 +362,7 @@ export default function LifeSimulation() {
   const [turnIndex, setTurnIndex] = useState(0);
   const [score, setScore] = useState(0);
   const [selected, setSelected] = useState<LifeChoice | null>(null);
+  const [turnResults, setTurnResults] = useState<Array<{ turnIndex: number; choice: LifeChoice }>>([]);
   const [typedAnswer, setTypedAnswer] = useState('');
   const [typedNotice, setTypedNotice] = useState('');
   const [finished, setFinished] = useState(false);
@@ -372,13 +373,13 @@ export default function LifeSimulation() {
   const completedScenarios = Object.values(tracker.lifeSim || {}).filter(item => item.completed > 0).length;
   const totalRuns = Object.values(tracker.lifeSim || {}).reduce((sum, item) => sum + item.completed, 0);
   const vocabularyCount = useMemo(() => SCENARIOS.reduce((sum, scenario) => sum + scenario.vocabulary.length, 0), []);
-  const scorePercent = activeScenario ? Math.round((score / (activeScenario.turns.length * 10)) * 100) : 0;
 
   const start = (id: string) => {
     setActiveId(id);
     setTurnIndex(0);
     setScore(0);
     setSelected(null);
+    setTurnResults([]);
     setTypedAnswer('');
     setTypedNotice('');
     setFinished(false);
@@ -417,6 +418,7 @@ export default function LifeSimulation() {
     if (!activeScenario || !selected || completionSaved.current) return;
     const nextScore = score + pointsFor(selected.quality);
     const nextTurn = turnIndex + 1;
+    setTurnResults(current => [...current, { turnIndex, choice: selected }]);
     setScore(nextScore);
     if (nextTurn >= activeScenario.turns.length) {
       const percent = Math.round((nextScore / (activeScenario.turns.length * 10)) * 100);
@@ -454,6 +456,31 @@ export default function LifeSimulation() {
             <p>أكملت {activeScenario.turns.length} تفاعلات. أُضيفت مفردات هذا الموقف إلى مختبر الذاكرة للمراجعة لاحقاً.</p>
             <p className="life-complete-best">أفضل نتيجة محفوظة: {record?.bestScore ?? finalScore}% · عدد المحاولات: {record?.attempts ?? 1}</p>
           </div>
+          <section className="life-recap">
+            <h3>مراجعة الحوار</h3>
+            {turnResults.map(result => {
+              const turn = activeScenario.turns[result.turnIndex];
+              const best = turn.choices.find(choice => choice.quality === 'great');
+              return (
+                <article className="life-recap-row" key={result.turnIndex}>
+                  <div className="life-recap-heading">
+                    <span>التفاعل {result.turnIndex + 1}</span>
+                    <b className={'recap-' + result.choice.quality}>{qualityLabel(result.choice.quality)}</b>
+                  </div>
+                  <p className="life-recap-task">{turn.taskAr}</p>
+                  <p className="life-recap-answer" lang="fr" dir="ltr">{result.choice.fr}</p>
+                  {result.choice.quality !== 'great' && best && (
+                    <div className="life-recap-correction">
+                      <span>صياغة موصى بها</span>
+                      <strong lang="fr" dir="ltr">{best.fr}</strong>
+                    </div>
+                  )}
+                  <small>{result.choice.feedback}</small>
+                  <button type="button" className="life-recap-speak" onClick={() => speak(result.choice.fr, 0.84, turn.speaker)}><Volume2 size={14} /> استمع إلى ردك</button>
+                </article>
+              );
+            })}
+          </section>
           <div className="life-complete-actions">
             <button type="button" className="life-primary" onClick={() => start(activeScenario.id)}><RotateCcw size={17} /> أعد المحاكاة</button>
             <button type="button" className="life-secondary" onClick={returnToScenarios}>اختر موقفاً آخر <ArrowRight size={16} /></button>
@@ -544,7 +571,9 @@ export default function LifeSimulation() {
                   <span>{pointsFor(selected.quality)} / 10 نقاط</span>
                 </div>
                 <p className="life-selected-answer" lang="fr" dir="ltr">{selected.fr}</p>
+                <button type="button" className="life-own-answer-audio" onClick={() => speak(selected.fr, 0.84, activeTurn.speaker)}><Volume2 size={14} /> استمع إلى ردك بالفرنسية</button>
                 <p className="life-selected-meaning">{selected.ar}</p>
+                {typedNotice && <p className="life-typed-notice" role="status">{typedNotice}</p>}
                 <p className="life-feedback">{selected.feedback}</p>
                 {selected.quality === 'weak' && (
                   <div className="life-model-answer"><span>الصياغة المقترحة</span><strong lang="fr" dir="ltr">{activeTurn.choices.find(choice => choice.quality === 'great')?.fr}</strong><small>{activeTurn.modelMeaning}</small></div>
