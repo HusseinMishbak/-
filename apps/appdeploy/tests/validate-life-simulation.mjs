@@ -106,6 +106,8 @@ for (const scenario of scenarios) {
       for (const label of ['id', 'fr', 'ar', 'feedback', 'replyFr', 'replyAr']) {
         assert.ok(stringValue(choiceGet(label)).trim(), id + ': response requires ' + label);
       }
+      assert.ok(!/[\\u0600-\\u06FF]/.test(stringValue(choiceGet('replyFr'))), id + ': replyFr must contain the French dialogue line');
+      assert.ok(/[\\u0600-\\u06FF]/.test(stringValue(choiceGet('replyAr'))), id + ': replyAr must contain its Arabic translation');
       const next = choiceGet('nextTurnId');
       if (next) {
         const target = stringValue(next);
