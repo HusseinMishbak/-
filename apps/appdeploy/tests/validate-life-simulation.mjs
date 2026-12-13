@@ -12,6 +12,7 @@ const files = [
   'src/ur/tracker.ts',
   'src/ur/MobileTabs.tsx',
   'src/App.tsx',
+  'backend/index.ts',
 ];
 for (const relative of files) {
   const source = read(relative);
