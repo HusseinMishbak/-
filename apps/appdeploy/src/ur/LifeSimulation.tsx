@@ -511,7 +511,8 @@ export default function LifeSimulation() {
   const [turnIndex, setTurnIndex] = useState(0);
   const [score, setScore] = useState(0);
   const [selected, setSelected] = useState<LifeChoice | null>(null);
-  const [turnResults, setTurnResults] = useState<Array<{ turnIndex: number; choice: LifeChoice }>>([]);
+  const [turnResults, setTurnResults] = useState<Array<{ turnId: string; choice: LifeChoice }>>([]);
+  const [activeTurnId, setActiveTurnId] = useState<string | null>(null);
   const [typedAnswer, setTypedAnswer] = useState('');
   const [typedNotice, setTypedNotice] = useState('');
   const [aiReview, setAiReview] = useState('');
@@ -527,7 +528,7 @@ export default function LifeSimulation() {
   const aiRequestId = useRef(0);
 
   const activeScenario = SCENARIOS.find(scenario => scenario.id === activeId) || null;
-  const activeTurn = activeScenario?.turns[turnIndex] || null;
+  const activeTurn = activeScenario?.turns.find(turn => turn.id === activeTurnId) || null;
   const completedScenarios = Object.values(tracker.lifeSim || {}).filter(item => item.completed > 0).length;
   const totalRuns = Object.values(tracker.lifeSim || {}).reduce((sum, item) => sum + item.completed, 0);
   const vocabularyCount = useMemo(() => SCENARIOS.reduce((sum, scenario) => sum + scenario.vocabulary.length, 0), []);
@@ -578,7 +579,9 @@ export default function LifeSimulation() {
   const start = (id: string) => {
     stopVoiceCapture();
     setSpeechError('');
+    const scenario = SCENARIOS.find(item => item.id === id);
     setActiveId(id);
+    setActiveTurnId(scenario?.startTurnId || null);
     setTurnIndex(0);
     setScore(0);
     setSelected(null);
@@ -688,6 +691,7 @@ export default function LifeSimulation() {
     const template = activeTurn.choices.find(choice => choice.quality === quality) || activeTurn.choices[0];
     const acceptedReply: LifeChoice = {
       id: 'typed-' + quality,
+      nextTurnId: template.nextTurnId,
       fr: typedAnswer.trim().slice(0, 600),
       ar: activeTurn.modelMeaning,
       quality,
@@ -701,29 +705,33 @@ export default function LifeSimulation() {
 
   const advance = () => {
     stopVoiceCapture();
-    if (!activeScenario || !selected || completionSaved.current || processedTurns.current.has(turnIndex)) return;
+    if (!activeScenario || !activeTurn || !selected || completionSaved.current || processedTurns.current.has(turnIndex)) return;
     processedTurns.current.add(turnIndex);
     const nextScore = score + pointsFor(selected.quality);
-    const nextTurn = turnIndex + 1;
-    setTurnResults(current => [...current, { turnIndex, choice: selected }]);
+    const nextResults = [...turnResults, { turnId: activeTurn.id, choice: selected }];
+    const nextTurn = selected.nextTurnId
+      ? activeScenario.turns.find(turn => turn.id === selected.nextTurnId)
+      : undefined;
+    setTurnResults(nextResults);
     setScore(nextScore);
-    if (nextTurn >= activeScenario.turns.length) {
-      const percent = Math.round((nextScore / (activeScenario.turns.length * 10)) * 100);
-      completionSaved.current = true;
-      recordLifeSimulation(activeScenario.id, percent, activeScenario.turns.length);
-      activeScenario.vocabulary.forEach(([fr, ar]) => addVocabWord(fr, ar, activeScenario.level, 'life-simulation'));
-      setFinished(true);
+    if (nextTurn) {
+      setActiveTurnId(nextTurn.id);
+      setTurnIndex(current => current + 1);
+      setSelected(null);
+      setTypedAnswer('');
+      typedAnswerRef.current = '';
+      aiRequestId.current += 1;
+      setAiBusy(false);
+      setTypedNotice('');
+      setAiReview('');
+      setAiError('');
       return;
     }
-    setTurnIndex(nextTurn);
-    setSelected(null);
-    setTypedAnswer('');
-    typedAnswerRef.current = '';
-    aiRequestId.current += 1;
-    setAiBusy(false);
-    setTypedNotice('');
-    setAiReview('');
-    setAiError('');
+    const percent = Math.round(nextScore / (nextResults.length * 10) * 100);
+    completionSaved.current = true;
+    recordLifeSimulation(activeScenario.id, percent, nextResults.length);
+    activeScenario.vocabulary.forEach(([fr, ar]) => addVocabWord(fr, ar, activeScenario.level, 'life-simulation'));
+    setFinished(true);
   };
 
   const retry = () => {
@@ -740,7 +748,7 @@ export default function LifeSimulation() {
 
   if (activeScenario && finished) {
     const record = tracker.lifeSim?.[activeScenario.id];
-    const finalScore = Math.round((score / (activeScenario.turns.length * 10)) * 100);
+    const finalScore = turnResults.length ? Math.round((score / (turnResults.length * 10)) * 100) : 0;
     return (
       <main className="page life-simulation" dir="rtl">
         <header className="life-header">
@@ -751,18 +759,18 @@ export default function LifeSimulation() {
           <div className="life-complete-score"><strong>{finalScore}%</strong><span>نتيجة هذه المحاولة</span></div>
           <div className="life-complete-copy">
             <h2>{finalScore >= 90 ? 'تواصل ممتاز!' : finalScore >= 70 ? 'أداء جيد. واصل التدريب.' : 'خطوة مهمة في طريق التعلم.'}</h2>
-            <p>أكملت {activeScenario.turns.length} تفاعلات. أُضيفت مفردات هذا الموقف إلى مختبر الذاكرة للمراجعة لاحقاً.</p>
+            <p>أكملت {turnResults.length} تفاعلات في المسار الذي اخترته. أُضيفت مفردات هذا الموقف إلى مختبر الذاكرة للمراجعة لاحقاً.</p>
             <p className="life-complete-best">أفضل نتيجة محفوظة: {record?.bestScore ?? finalScore}% · عدد المحاولات: {record?.attempts ?? 1}</p>
           </div>
           <section className="life-recap">
             <h3>مراجعة الحوار</h3>
             {turnResults.map(result => {
-              const turn = activeScenario.turns[result.turnIndex];
+              const turn = activeScenario.turns.find(item => item.id === result.turnId)!;
               const best = turn.choices.find(choice => choice.quality === 'great');
               return (
-                <article className="life-recap-row" key={result.turnIndex}>
+                <article className="life-recap-row" key={result.turnId}>
                   <div className="life-recap-heading">
-                    <span>التفاعل {result.turnIndex + 1}</span>
+                    <span>التفاعل {turnResults.findIndex(item => item.turnId === result.turnId) + 1}</span>
                     <b className={'recap-' + result.choice.quality}>{qualityLabel(result.choice.quality)}</b>
                   </div>
                   <p className="life-recap-task">{turn.taskAr}</p>
@@ -831,9 +839,9 @@ export default function LifeSimulation() {
           <div className="life-session-top">
             <button type="button" className="life-back-link" onClick={returnToScenarios}><ChevronLeft size={17} /> كل المواقف</button>
             <div className="life-session-title"><span>{activeScenario.emoji}</span><div><strong>{activeScenario.title}</strong><small lang="fr" dir="ltr">{activeScenario.french} · {activeScenario.level}</small></div></div>
-            <div className="life-session-counter">التفاعل {turnIndex + 1} / {activeScenario.turns.length}</div>
+            <div className="life-session-counter">التفاعل {turnIndex + 1} / {activeScenario.maxTurns}</div>
           </div>
-          <div className="life-progress-track"><i style={{ width: (((turnIndex + (selected ? 1 : 0)) / activeScenario.turns.length) * 100) + '%' }} /></div>
+          <div className="life-progress-track"><i style={{ width: (Math.min(100, ((turnIndex + (selected ? 1 : 0)) / activeScenario.maxTurns) * 100)) + '%' }} /></div>
 
           <div className="life-setting-strip"><span>المكان: {activeScenario.setting}</span><span>الهدف: {activeScenario.objective}</span></div>
 
@@ -899,7 +907,7 @@ export default function LifeSimulation() {
                 <div className="life-other-speaker-reply"><span>{activeTurn.speakerName} يرد:</span><p lang="fr" dir="ltr">{selected.replyFr}</p><small>{selected.replyAr}</small><button type="button" onClick={() => speak(selected.replyFr, 0.84, activeTurn.speaker)}><Volume2 size={15} /> استمع إلى الرد</button></div>
                 <div className="life-result-actions">
                   {selected.quality === 'weak' && <button type="button" className="life-secondary" onClick={retry}><RotateCcw size={16} /> حاول مجدداً</button>}
-                  <button type="button" className="life-primary" onClick={advance}>{turnIndex + 1 === activeScenario.turns.length ? 'إنهاء الموقف' : 'تابع الحوار'} <ArrowRight size={16} /></button>
+                  <button type="button" className="life-primary" onClick={advance}>{selected.nextTurnId ? 'تابع المسار' : 'إنهاء الموقف'} <ArrowRight size={16} /></button>
                 </div>
               </div>
             )}
