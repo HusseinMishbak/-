@@ -136,6 +136,9 @@ const trackingFunction = tracker.slice(tracker.indexOf('export function recordLi
 assert.ok(trackingFunction.includes('attempts:') && trackingFunction.includes('bestScore:') && trackingFunction.includes('lastScore:') && trackingFunction.includes('turns:'), 'Only compact scenario progress fields should be persisted');
 assert.ok(lifeText.includes('addVocabWord(fr, ar, activeScenario.level, \'life-simulation\')'), 'Scenario vocabulary must be added to the learner vocabulary library after completion');
 assert.ok(lifeText.includes('turnResults.map(result =>'), 'The completed session must provide a dialogue recap');
+assert.ok(lifeText.includes('const adoptTypedReply = (quality: ChoiceQuality)'), 'Learners must be able to continue with a reviewed free-form reply');
+assert.ok(lifeText.includes("adoptTypedReply('great')") && lifeText.includes("adoptTypedReply('okay')") && lifeText.includes("adoptTypedReply('weak')"), 'Free-form continuation must offer three explicit self-rating choices');
+assert.ok(lifeText.includes('هذا تقييم ذاتي للمتعلم') && lifeText.includes('النقاط تعكس تقييمك الذاتي'), 'Self-ratings must not be presented as automatic AI scoring');
 assert.ok(lifeText.includes('normalizeAnswer(candidate) === value'), 'Typed answers must be matched only against explicit accepted examples');
 assert.ok(lifeText.includes("api.post('/api/ai-teacher'"), 'Optional semantic reply review must use the existing AI teacher endpoint');
 assert.ok(lifeText.includes("mode: 'life-review'") && backend.includes("const AI_MODES = ['ask', 'correct', 'talk', 'life-review'") && backend.includes("'life-review':"), 'AI review must use its dedicated server-side mode');
