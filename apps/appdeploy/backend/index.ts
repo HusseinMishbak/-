@@ -112,7 +112,7 @@ function summarize(state: Record<string, unknown>): Summary {
 
 function cleanState(raw: unknown): Record<string, unknown> | null {
   if (!isObj(raw)) return null;
-  const keys = ['v', 'lessons', 'delf', 'podcast', 'srs', 'memory', 'pron', 'minutes', 'days', 'level', 'placement', 'games', 'courseDone', 'extraVocab', 'xp', 'xpDays', 'mastery', 'review', 'srsMeta', 'lessonHistory', 'delfHistory', 'drafts'];
+  const keys = ['v', 'lessons', 'delf', 'podcast', 'srs', 'memory', 'lifeSim', 'pron', 'minutes', 'days', 'level', 'placement', 'games', 'courseDone', 'extraVocab', 'xp', 'xpDays', 'mastery', 'review', 'srsMeta', 'lessonHistory', 'delfHistory', 'drafts'];
   const out: Record<string, unknown> = {};
   for (const k of keys) if (k in raw) out[k] = raw[k];
   if (JSON.stringify(out).length > 200000) return null;
