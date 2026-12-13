@@ -2535,7 +2535,7 @@ input, select, textarea { max-width: 100%; }
 }
 .grammar-method-steps {
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-columns: repeat(6, minmax(0, 1fr));
   gap: 9px;
 }
 .grammar-method-steps > div {
@@ -3466,7 +3466,7 @@ select:focus-visible, textarea:focus-visible {
 }
 @media (max-width: 380px) {
   .ur2-tabbar { padding-inline: 4px; gap: 0; }
-  .ur2-tabbar button > small { font-size: 13px; }
+  .ur2-tabbar button > small { font-size: 11.5px; }
   .ur2-tabbar button > span { font-size: 18px; }
 }
 
