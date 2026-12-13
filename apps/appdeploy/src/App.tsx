@@ -2425,6 +2425,57 @@ export default function App() {
             />
           </Suspense>
         )}
+        {(section === 'travel' || section === 'shopping') && contentReady && (() => {
+          const isTravel = section === 'travel';
+          const words = isTravel ? TRAVEL_WORDS : SHOPPING_WORDS;
+          const title = isTravel ? 'السفر والمطار والتنقل' : 'التسوق والسوبر ماركت';
+          const frenchTitle = isTravel ? 'VOYAGE · AÉROPORT · TRANSPORT' : 'ACHATS · SUPERMARCHÉ';
+          const filtered = words.filter(word => (word.fr + ' ' + word.ar + ' ' + word.pronunciation).toLowerCase().includes(practicalQuery.trim().toLowerCase()));
+          const question = words[(practicalIndex * 7 + 3) % words.length];
+          const distractors = [words[(words.indexOf(question) + 11) % words.length], words[(words.indexOf(question) + 23) % words.length]];
+          const options = [question, ...distractors].sort((a, b) => ((words.indexOf(a) + practicalIndex) % 3) - ((words.indexOf(b) + practicalIndex) % 3));
+          const answerIndex = options.findIndex(word => word.fr === question.fr);
+          const normalize = (value: string) => value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim().replace(/[’']/g, "'");
+          const correct = practicalMode === 'write' ? normalize(practicalText) === normalize(question.fr) : practicalChoice === answerIndex;
+          const resetQuiz = (mode: 'arfr' | 'frar' | 'write') => { setPracticalMode(mode); setPracticalIndex(0); setPracticalChoice(null); setPracticalText(''); setPracticalChecked(false); setPracticalScore(0); setPracticalDone(false); };
+          return (
+            <div className="page seasonal-page">
+              <div className="page-title"><div><span className="section-kicker">{frenchTitle} · A1-A2</span><h1>{title}</h1><p>مفردات عملية للحياة اليومية في فرنسا وأوروبا. انقر على الصورة لسماع الاسم الفرنسي ببطء، وتعلّم المعنى والنطق ثم اختبر حفظك.</p></div><span className="level-chip">{words.length} مفردة</span></div>
+              <div className="searchbox" style={{maxWidth:520,marginBottom:18}}><Languages size={17}/><input value={practicalQuery} onChange={event=>setPracticalQuery(event.target.value)} placeholder="ابحث بالفرنسية أو العربية أو النطق…" aria-label={'البحث في '+title}/></div>
+              <section className="panel vocab-panel" style={{padding:20}}>
+                <div className="section-heading"><div><span className="section-kicker">CARTES ILLUSTRÉES · AUDIO LENT</span><h2>البطاقات التفاعلية</h2><p className="muted small">انقر على الصورة لسماع الكلمة الفرنسية ببطء (0.58).</p></div><span className="level-chip">{filtered.length} / {words.length}</span></div>
+                <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fill, minmax(min(100%, 175px), 1fr))',gap:12}}>
+                  {filtered.map((word,index)=><article className="question-card" key={word.fr} style={{padding:13,display:'grid',gap:7,justifyItems:'center',textAlign:'center'}}>
+                    <button type="button" onClick={()=>{
+                      if (!('speechSynthesis' in window) || !('SpeechSynthesisUtterance' in window)) {setNotice('النطق الصوتي غير مدعوم في هذا المتصفح.');return;}
+                      const engine=window.speechSynthesis;engine.cancel();
+                      const utterance=new SpeechSynthesisUtterance(word.fr);utterance.lang='fr-FR';utterance.rate=0.58;utterance.pitch=1;
+                      const voice=availableVoices.find(item=>(item.voiceURI||item.name)===selectedFrenchVoice)||availableVoices.find(item=>/^fr([_-]|$)/i.test(item.lang)&&/premium|enhanced|natural|amelie|audrey/i.test(item.name))||availableVoices.find(item=>/^fr([_-]|$)/i.test(item.lang));
+                      if(voice)utterance.voice=voice;utterance.onerror=()=>setNotice('تعذر تشغيل النطق. تحقق من إعدادات الصوت.');engine.resume();engine.speak(utterance);
+                    }} aria-label={'انقر لسماع '+word.fr} title={'استمع إلى '+word.fr} style={{width:'100%',minHeight:108,borderRadius:15,border:'1px solid var(--border,#e5e7eb)',background:'linear-gradient(145deg,#f0f7ff,#fff7e8)',cursor:'pointer',display:'grid',placeItems:'center',position:'relative'}}>
+                      <span aria-hidden="true" style={{fontSize:56}}>{word.emoji}</span><span style={{position:'absolute',bottom:7,right:9,fontSize:13}}>🔊</span>
+                    </button>
+                    <strong lang="fr" dir="ltr" style={{fontSize:16}}>{word.fr}</strong><span className="word-ar">{word.ar}</span><small className="muted">النطق: {word.pronunciation}</small>
+                  </article>)}
+                </div>
+                {filtered.length===0&&<div className="panel" style={{padding:16}}>لا توجد نتائج مطابقة. جرّب كلمة أخرى أو امسح البحث.</div>}
+              </section>
+              <section className="panel" style={{padding:20,marginTop:22}}>
+                <div className="section-heading"><div><span className="section-kicker">ENTRAÎNEMENT · A1-A2</span><h2>تمارين تثبيت المفردات</h2><p className="muted small">ثلاثة أنماط: ترجمة، اختيار المعنى، وكتابة الكلمة من الذاكرة.</p></div></div>
+                <div style={{display:'flex',gap:8,flexWrap:'wrap',marginBottom:16}}>
+                  {([['arfr','١. عربي ← فرنسي'],['frar','٢. فرنسي ← عربي'],['write','٣. اكتب بالفرنسية']] as const).map(([mode,label])=><button key={mode} className={practicalMode===mode?'button button-primary':'sound-button'} onClick={()=>resetQuiz(mode)}>{label}</button>)}
+                </div>
+                {practicalDone?<div className="feedback feedback-detail"><strong>نتيجتك: {practicalScore} / 10</strong><p>{practicalScore>=8?'ممتاز! أنت تتذكر هذه المفردات جيداً.':'راجع البطاقات الصوتية ثم أعد الاختبار.'}</p><button className="button button-primary" onClick={()=>resetQuiz(practicalMode)}>إعادة الاختبار</button></div>:<div className="question-card" style={{padding:18}}>
+                  <span className="section-kicker">السؤال {practicalIndex+1} / 10</span>
+                  <h3 dir={practicalMode==='frar'?'ltr':'rtl'} lang={practicalMode==='frar'?'fr':'ar'} style={{fontSize:22,margin:'12px 0 18px'}}>{practicalMode==='frar'?question.fr:question.ar}</h3>
+                  {practicalMode==='write'?<input value={practicalText} onChange={event=>setPracticalText(event.target.value)} disabled={practicalChecked} placeholder="Écrivez en français…" dir="ltr" style={{padding:12,width:'100%',maxWidth:420,borderRadius:10,border:'1px solid var(--border,#ddd)'}}/>:<div style={{display:'grid',gap:8}}>{options.map((option,index)=><button key={option.fr} className={'answer-option'+(practicalChoice===index?' chosen':'')} disabled={practicalChecked} onClick={()=>setPracticalChoice(index)} style={{padding:12,textAlign:practicalMode==='frar'?'right':'left',direction:practicalMode==='frar'?'rtl':'ltr'}}>{practicalMode==='frar'?option.ar:option.fr}</button>)}</div>}
+                  {practicalChecked&&<div className="feedback feedback-detail" style={{marginTop:14}}><strong>{correct?'إجابة صحيحة ✓':'الإجابة الصحيحة: '+(practicalMode==='frar'?question.ar:question.fr)}</strong><p>{question.fr} = {question.ar} · النطق: {question.pronunciation}</p></div>}
+                  <div style={{marginTop:16}}>{!practicalChecked?<button className="button button-primary" disabled={practicalMode==='write'?!practicalText.trim():practicalChoice===null} onClick={()=>{setPracticalChecked(true);if(correct)setPracticalScore(score=>score+1);}}>تصحيح الإجابة</button>:<button className="button button-primary" onClick={()=>{if(practicalIndex===9)setPracticalDone(true);else{setPracticalIndex(index=>index+1);setPracticalChoice(null);setPracticalText('');setPracticalChecked(false);}}}>{practicalIndex===9?'عرض النتيجة':'السؤال التالي'}</button>}</div>
+                </div>}
+              </section>
+            </div>
+          );
+        })()}
         {section === 'seasonal' && contentReady && (
           <div className="page seasonal-page">
             <div className="page-title">
