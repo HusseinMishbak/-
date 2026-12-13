@@ -1,20 +1,20 @@
 import { Fragment, Suspense, lazy, useEffect, useMemo, useState } from 'react';
 import { auth, api } from '@appdeploy/client';
-import { SEASONAL_QUIZ, SEASONAL_VOCABULARY } from './seasonalVocabulary';
-import { SEASONAL_EXERCISES, SEASONAL_SENTENCES } from './seasonalPractice';
-import { FRUITS } from './fruitVocabulary';
-import { TRAVEL_WORDS, SHOPPING_WORDS } from './practicalVocabulary';
-import { QUESTION_CATEGORIES, QUESTION_PHRASES, QUESTION_QUIZ } from './questionPhrases';
-import { PRONOUN_GROUPS, PRONOUN_QUIZ } from './pronounLesson';
-import { A11_EXAMS, A11_EXTRA_EXAMS } from './a11Exams';
 
-const A1_EXAM_MODELS = [...A11_EXAMS, ...A11_EXTRA_EXAMS];
-import { PARTITIVE_FORMS, PARTITIVE_RULES, PARTITIVE_QUIZ } from './partitiveLesson';
-import { VERB_INTRO, VERB_TABLES, VERB_RULES, VERB_QUIZ } from './verbLesson';
-import { PLACE_PREPOSITIONS, PLACE_CONTRACTED_ARTICLES, PLACE_USAGE_NOTES, PLACE_TEXTBOOK_EXERCISE, PLACE_QUIZ } from './placePrepositions';
-import { CEST_IL_EST_RULES, CEST_IL_EST_COMPARISONS, CEST_IL_EST_TONIC_PRONOUNS, CEST_IL_EST_QUIZ } from './cestIlEstLesson';
-import { VOCABULARY_LIBRARY } from './vocabularyLibrary';
-import { GENDER_NOUNS, GENDER_PROFESSIONS, GENDER_PLURAL_GROUPS, GENDER_ADJECTIVE_EXAMPLES, GENDER_NUMBER_QUIZ } from './genderNumberLesson';
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 function seededShuffle<T>(items: readonly T[], seed: number): T[] {
   const result = [...items];
@@ -35,7 +35,7 @@ const A2Course = lazy(() => import('./ur/A2Course'));
 const B1Course = lazy(() => import('./ur/B1Course'));
 const DelfOfficial = lazy(() => import('./ur/DelfOfficial'));
 import LessonPlus, { findLessonPlus, LessonGoals } from './ur/LessonPlus';
-import { PODCAST } from './ur/podcastData';
+
 const Placement = lazy(() => import('./ur/Placement'));
 const Flashcards = lazy(() => import('./ur/Flashcards'));
 const MemoryStudio = lazy(() => import('./ur/MemoryStudio'));
@@ -89,6 +89,139 @@ import {
   Users,
   X,
 } from 'lucide-react';
+
+
+type DeferredContent = Record<string, any>;
+
+function sectionContentKeys(section: string, examMode: boolean): string[] {
+  const keys: Record<string, string[]> = {
+    vocabulary: ['VOCABULARY_LIBRARY'],
+    fruits: ['FRUITS'],
+    travel: ['TRAVEL_WORDS', 'SHOPPING_WORDS'],
+    shopping: ['TRAVEL_WORDS', 'SHOPPING_WORDS'],
+    questions: ['QUESTION_CATEGORIES', 'QUESTION_PHRASES', 'QUESTION_QUIZ'],
+    pronouns: ['PRONOUN_GROUPS', 'PRONOUN_QUIZ'],
+    'cest-il-est': ['CEST_IL_EST_RULES', 'CEST_IL_EST_COMPARISONS', 'CEST_IL_EST_TONIC_PRONOUNS', 'CEST_IL_EST_QUIZ'],
+    places: ['PLACE_PREPOSITIONS', 'PLACE_CONTRACTED_ARTICLES', 'PLACE_USAGE_NOTES', 'PLACE_TEXTBOOK_EXERCISE', 'PLACE_QUIZ'],
+    partitives: ['PARTITIVE_FORMS', 'PARTITIVE_RULES', 'PARTITIVE_QUIZ'],
+    verbs: ['VERB_INTRO', 'VERB_TABLES', 'VERB_RULES', 'VERB_QUIZ'],
+    seasonal: ['SEASONAL_QUIZ', 'SEASONAL_VOCABULARY', 'SEASONAL_EXERCISES', 'SEASONAL_SENTENCES'],
+    'a11-exams': ['A1_EXAM_MODELS'],
+    lesson: [
+      'GENDER_NOUNS',
+      'GENDER_PROFESSIONS',
+      'GENDER_PLURAL_GROUPS',
+      'GENDER_ADJECTIVE_EXAMPLES',
+      'GENDER_NUMBER_QUIZ',
+      'PODCAST',
+      ...(examMode ? ['A1_EXAM_MODELS'] : []),
+    ],
+  };
+  return keys[section] || [];
+}
+
+async function loadSectionContent(section: string, examMode: boolean): Promise<DeferredContent> {
+  switch (section) {
+    case 'vocabulary': {
+      const module = await import('./vocabularyLibrary');
+      return { VOCABULARY_LIBRARY: module.VOCABULARY_LIBRARY };
+    }
+    case 'fruits': {
+      const module = await import('./fruitVocabulary');
+      return { FRUITS: module.FRUITS };
+    }
+    case 'travel':
+    case 'shopping': {
+      const module = await import('./practicalVocabulary');
+      return { TRAVEL_WORDS: module.TRAVEL_WORDS, SHOPPING_WORDS: module.SHOPPING_WORDS };
+    }
+    case 'questions': {
+      const module = await import('./questionPhrases');
+      return {
+        QUESTION_CATEGORIES: module.QUESTION_CATEGORIES,
+        QUESTION_PHRASES: module.QUESTION_PHRASES,
+        QUESTION_QUIZ: module.QUESTION_QUIZ,
+      };
+    }
+    case 'pronouns': {
+      const module = await import('./pronounLesson');
+      return { PRONOUN_GROUPS: module.PRONOUN_GROUPS, PRONOUN_QUIZ: module.PRONOUN_QUIZ };
+    }
+    case 'cest-il-est': {
+      const module = await import('./cestIlEstLesson');
+      return {
+        CEST_IL_EST_RULES: module.CEST_IL_EST_RULES,
+        CEST_IL_EST_COMPARISONS: module.CEST_IL_EST_COMPARISONS,
+        CEST_IL_EST_TONIC_PRONOUNS: module.CEST_IL_EST_TONIC_PRONOUNS,
+        CEST_IL_EST_QUIZ: module.CEST_IL_EST_QUIZ,
+      };
+    }
+    case 'places': {
+      const module = await import('./placePrepositions');
+      return {
+        PLACE_PREPOSITIONS: module.PLACE_PREPOSITIONS,
+        PLACE_CONTRACTED_ARTICLES: module.PLACE_CONTRACTED_ARTICLES,
+        PLACE_USAGE_NOTES: module.PLACE_USAGE_NOTES,
+        PLACE_TEXTBOOK_EXERCISE: module.PLACE_TEXTBOOK_EXERCISE,
+        PLACE_QUIZ: module.PLACE_QUIZ,
+      };
+    }
+    case 'partitives': {
+      const module = await import('./partitiveLesson');
+      return {
+        PARTITIVE_FORMS: module.PARTITIVE_FORMS,
+        PARTITIVE_RULES: module.PARTITIVE_RULES,
+        PARTITIVE_QUIZ: module.PARTITIVE_QUIZ,
+      };
+    }
+    case 'verbs': {
+      const module = await import('./verbLesson');
+      return {
+        VERB_INTRO: module.VERB_INTRO,
+        VERB_TABLES: module.VERB_TABLES,
+        VERB_RULES: module.VERB_RULES,
+        VERB_QUIZ: module.VERB_QUIZ,
+      };
+    }
+    case 'seasonal': {
+      const [vocabulary, practice] = await Promise.all([
+        import('./seasonalVocabulary'),
+        import('./seasonalPractice'),
+      ]);
+      return {
+        SEASONAL_QUIZ: vocabulary.SEASONAL_QUIZ,
+        SEASONAL_VOCABULARY: vocabulary.SEASONAL_VOCABULARY,
+        SEASONAL_EXERCISES: practice.SEASONAL_EXERCISES,
+        SEASONAL_SENTENCES: practice.SEASONAL_SENTENCES,
+      };
+    }
+    case 'a11-exams': {
+      const module = await import('./a11Exams');
+      return { A1_EXAM_MODELS: [...module.A11_EXAMS, ...module.A11_EXTRA_EXAMS] };
+    }
+    case 'lesson': {
+      const [gender, podcast] = await Promise.all([
+        import('./genderNumberLesson'),
+        import('./ur/podcastData'),
+      ]);
+      const result: DeferredContent = {
+        GENDER_NOUNS: gender.GENDER_NOUNS,
+        GENDER_PROFESSIONS: gender.GENDER_PROFESSIONS,
+        GENDER_PLURAL_GROUPS: gender.GENDER_PLURAL_GROUPS,
+        GENDER_ADJECTIVE_EXAMPLES: gender.GENDER_ADJECTIVE_EXAMPLES,
+        GENDER_NUMBER_QUIZ: gender.GENDER_NUMBER_QUIZ,
+        PODCAST: podcast.PODCAST,
+      };
+      if (examMode) {
+        const exams = await import('./a11Exams');
+        result.A1_EXAM_MODELS = [...exams.A11_EXAMS, ...exams.A11_EXTRA_EXAMS];
+      }
+      return result;
+    }
+    default:
+      return {};
+  }
+}
 
 type Lang = 'ar' | 'en' | 'fr';
 type Question = {
@@ -1089,6 +1222,47 @@ export default function App() {
   const [teacherRequest, setTeacherRequest] = useState(false);
   const [lang] = useState<Lang>('ar');
   const [section, setSection] = useState('home');
+
+  const [deferredContent, setDeferredContent] = useState<DeferredContent>({});
+  const {
+    SEASONAL_QUIZ = [],
+    SEASONAL_VOCABULARY = [],
+    SEASONAL_EXERCISES = [],
+    SEASONAL_SENTENCES = [],
+    FRUITS = [],
+    TRAVEL_WORDS = [],
+    SHOPPING_WORDS = [],
+    QUESTION_CATEGORIES = [],
+    QUESTION_PHRASES = [],
+    QUESTION_QUIZ = [],
+    PRONOUN_GROUPS = [],
+    PRONOUN_QUIZ = [],
+    PARTITIVE_FORMS = [],
+    PARTITIVE_RULES = [],
+    PARTITIVE_QUIZ = [],
+    VERB_INTRO = [],
+    VERB_TABLES = [],
+    VERB_RULES = [],
+    VERB_QUIZ = [],
+    PLACE_PREPOSITIONS = [],
+    PLACE_CONTRACTED_ARTICLES = [],
+    PLACE_USAGE_NOTES = [],
+    PLACE_TEXTBOOK_EXERCISE = [],
+    PLACE_QUIZ = [],
+    CEST_IL_EST_RULES = [],
+    CEST_IL_EST_COMPARISONS = [],
+    CEST_IL_EST_TONIC_PRONOUNS = [],
+    CEST_IL_EST_QUIZ = [],
+    VOCABULARY_LIBRARY = [],
+    GENDER_NOUNS = [],
+    GENDER_PROFESSIONS = [],
+    GENDER_PLURAL_GROUPS = [],
+    GENDER_ADJECTIVE_EXAMPLES = [],
+    GENDER_NUMBER_QUIZ = [],
+    PODCAST = [],
+  } = deferredContent;
+  const A1_EXAM_MODELS = deferredContent.A1_EXAM_MODELS ?? [];
+
   const [vocabularyLevel, setVocabularyLevel] = useState('all');
   const [vocabularyCategory, setVocabularyCategory] = useState('all');
   const [vocabularySearch, setVocabularySearch] = useState('');
@@ -1096,6 +1270,14 @@ export default function App() {
   const [selectedTrack, setSelectedTrack] = useState('A1');
   const [examSub, setExamSub] = useState<string | null>(null);
   const [examMode, setExamMode] = useState(false);
+
+  const requiredContentKeys = sectionContentKeys(section, examMode);
+  const contentMissing = requiredContentKeys.length > 0 && !requiredContentKeys.every(key => deferredContent[key] !== undefined);
+  const [contentLoadError, setContentLoadError] = useState(false);
+  const contentReady = !contentMissing;
+  const contentLoading = contentMissing && !contentLoadError;
+  const contentFailed = contentMissing && contentLoadError;
+
   const [tab, setTab] = useState<'vocab' | 'grammar' | 'quiz'>('vocab');
   const [answers, setAnswers] = useState<Record<number, number>>({});
   const [checked, setChecked] = useState<Record<number, boolean>>({});
@@ -1188,6 +1370,24 @@ export default function App() {
   const [seasonPracticeFinished, setSeasonPracticeFinished] = useState(false);
   const [mobileMenu, setMobileMenu] = useState(false);
   const [notice, setNotice] = useState('');
+
+  useEffect(() => {
+    if (!contentMissing || contentLoadError) return;
+    let active = true;
+    loadSectionContent(section, examMode)
+      .then(loaded => {
+        if (active) setDeferredContent(current => ({ ...current, ...loaded }));
+      })
+      .catch(() => {
+        if (active) {
+          setContentLoadError(true);
+          setNotice('تعذر تحميل محتوى هذا القسم. تحقق من الاتصال ثم أعد المحاولة.');
+        }
+      });
+    return () => { active = false; };
+  }, [section, examMode, contentMissing, contentLoadError]);
+  useEffect(() => { setContentLoadError(false); }, [section, examMode]);
+
   const [learningStateReady, setLearningStateReady] = useState(false);
   const [learningSyncStatus, setLearningSyncStatus] = useState<'idle' | 'loading' | 'saving' | 'synced' | 'local'>('idle');
   useEffect(() => {
@@ -1593,6 +1793,10 @@ export default function App() {
         />
       )}
       <main className="main">
+
+        {contentLoading && <div className="ur2-loading" role="status" aria-live="polite">جارٍ تحميل المحتوى التعليمي...</div>}
+        {contentFailed && <div className="ur2-loading" role="alert">تعذر تحميل بيانات هذا القسم. <button className="button button-outline button-small" onClick={() => setContentLoadError(false)}>إعادة المحاولة</button></div>}
+
         <header className="topbar">
           <div className="topbar-start">
             <button
@@ -1906,7 +2110,7 @@ export default function App() {
             </div>
           </div>
         )}
-        {section === 'vocabulary' && (() => {
+        {section === 'vocabulary' && contentReady && (() => {
           const levels = ['all','Pré-A1','A1','A2','B1','B2','C1'];
           const levelLabels:Record<string,string>={all:'كل المستويات','Pré-A1':'تمهيدي','A1':'A1','A2':'A2','B1':'B1','B2':'B2','C1':'C1'};
           const categories=VOCABULARY_LIBRARY.filter(category=>(vocabularyLevel==='all'||category.level===vocabularyLevel)&&(vocabularyCategory==='all'||category.id===vocabularyCategory));
@@ -1956,7 +2160,7 @@ export default function App() {
             <p className="resource-legal">المصادر خارجية ومجانية وفق شروط كل جهة. إتاحتها مجاناً لا تعني السماح بنسخ الفيديو أو الصوت أو إعادة نشره داخل أور؛ لذلك نربط بالمصدر الأصلي ونحترم حقوق النشر وشروط الاستخدام.</p>
           </div>
         )}
-        {section === 'fruits' && (
+        {section === 'fruits' && contentReady && (
           <div className="page seasonal-page">
             <div className="page-title">
               <div>
@@ -2019,7 +2223,7 @@ export default function App() {
             </section>
           </div>
         )}
-        {section === 'pronouns' && (() => {
+        {section === 'pronouns' && contentReady && (() => {
           const quiz=PRONOUN_QUIZ[pronounQuizIndex];
           const speakPronoun=(phrase:string)=>{if(!('speechSynthesis' in window)){setNotice('النطق الصوتي غير مدعوم في هذا المتصفح.');return;}const engine=window.speechSynthesis;engine.cancel();const u=new SpeechSynthesisUtterance(phrase);u.lang='fr-FR';u.rate=0.58;const v=availableVoices.find(x=>(x.voiceURI||x.name)===selectedFrenchVoice)||availableVoices.find(x=>/^fr([_-]|$)/i.test(x.lang));if(v)u.voice=v;engine.resume();engine.speak(u);};
           const restart=()=>{setPronounQuizIndex(0);setPronounChoice(null);setPronounChecked(false);setPronounScore(0);setPronounDone(false);};
@@ -2043,7 +2247,7 @@ export default function App() {
             </section>
           </div>;
         })()}
-        {section === 'cest-il-est' && (() => {
+        {section === 'cest-il-est' && contentReady && (() => {
           const question = CEST_IL_EST_QUIZ[cestQuizIndex];
           const speakCest = (phrase: string) => {
             if (!('speechSynthesis' in window) || !('SpeechSynthesisUtterance' in window)) {
@@ -2198,7 +2402,7 @@ export default function App() {
             </section>
           </div>;
         })()}
-        {section === 'places' && (() => {
+        {section === 'places' && contentReady && (() => {
           const question = PLACE_QUIZ[placeQuizIndex];
           const speakPlace = (phrase: string) => {
             if (!('speechSynthesis' in window) || !('SpeechSynthesisUtterance' in window)) {
@@ -2333,7 +2537,7 @@ export default function App() {
             </section>
           </div>;
         })()}
-        {section === 'partitives' && (() => {
+        {section === 'partitives' && contentReady && (() => {
           const question = PARTITIVE_QUIZ[partitiveIndex];
           const speakPartitive = (phrase: string) => {
             if (!('speechSynthesis' in window)) { setNotice('النطق الصوتي غير مدعوم في هذا المتصفح.'); return; }
@@ -2353,7 +2557,7 @@ export default function App() {
             <section className="panel" style={{padding:18}}><h2>اختبار أدوات التجزئة</h2><p className="muted small">20 سؤالاً مع التصحيح الفوري وشرح سبب الإجابة.</p>{partitiveDone?<div className="feedback feedback-detail"><h3>نتيجتك: {partitiveScore} / {PARTITIVE_QUIZ.length}</h3><p>{partitiveScore>=16?'أحسنت! فهمت القواعد الأساسية لأدوات التجزئة.':'راجع جدول du / de la / de l’ / des وقواعد النفي والكمية ثم أعد الاختبار.'}</p><button className="button button-primary" onClick={restart}>إعادة الاختبار</button></div>:<div className="question-card" style={{padding:16}}><span className="section-kicker">السؤال {partitiveIndex+1} من {PARTITIVE_QUIZ.length}</span><h3>{question.q}</h3><div style={{display:'grid',gap:8}}>{question.o.map((option,index)=><button key={index} disabled={partitiveChecked} className={'answer-option'+(partitiveChoice===index?' chosen':'')} onClick={()=>setPartitiveChoice(index)} style={{padding:12,textAlign:'right'}}>{option}</button>)}</div>{partitiveChecked&&<div className="feedback feedback-detail" style={{marginTop:12}}><strong>{partitiveChoice===question.a?'إجابة صحيحة ✓':'الإجابة الصحيحة: '+question.o[question.a]}</strong><p>{question.e}</p></div>}<div style={{marginTop:14}}>{!partitiveChecked?<button className="button button-primary" disabled={partitiveChoice===null} onClick={()=>{setPartitiveChecked(true);if(partitiveChoice===question.a)setPartitiveScore(s=>s+1);}}>تصحيح الإجابة</button>:<button className="button button-primary" onClick={()=>{if(partitiveIndex===PARTITIVE_QUIZ.length-1)setPartitiveDone(true);else{setPartitiveIndex(i=>i+1);setPartitiveChoice(null);setPartitiveChecked(false);}}}>{partitiveIndex===PARTITIVE_QUIZ.length-1?'عرض النتيجة':'السؤال التالي'}</button>}</div></div>}</section>
           </div>;
         })()}
-        {section === 'verbs' && (() => {
+        {section === 'verbs' && contentReady && (() => {
           const question = VERB_QUIZ[verbQuizIndex];
           const speakVerb = (phrase: string) => {
             if (!('speechSynthesis' in window)) { setNotice('النطق الصوتي غير مدعوم في هذا المتصفح.'); return; }
@@ -2372,7 +2576,7 @@ export default function App() {
             <section className="panel" style={{padding:18}}><h2>اختبار تصريف الأفعال</h2><p className="muted small">20 سؤالاً مع تصحيح فوري.</p>{verbQuizDone?<div className="feedback feedback-detail"><h3>نتيجتك: {verbQuizScore} / {VERB_QUIZ.length}</h3><button className="button button-primary" onClick={restartVerb}>إعادة الاختبار</button></div>:<div className="question-card" style={{padding:16}}><span className="section-kicker">السؤال {verbQuizIndex+1} من {VERB_QUIZ.length}</span><h3>{question.q}</h3><div style={{display:'grid',gap:8}}>{question.o.map((option,index)=><button key={index} disabled={verbQuizChecked} className={'answer-option'+(verbQuizChoice===index?' chosen':'')} onClick={()=>setVerbQuizChoice(index)}>{option}</button>)}</div>{verbQuizChecked&&<div className="feedback feedback-detail"><strong>{verbQuizChoice===question.a?'إجابة صحيحة ✓':'الإجابة الصحيحة: '+question.o[question.a]}</strong><p>{question.e}</p></div>}{!verbQuizChecked?<button className="button button-primary" disabled={verbQuizChoice===null} onClick={()=>{setVerbQuizChecked(true);if(verbQuizChoice===question.a)setVerbQuizScore(n=>n+1);}}>تصحيح الإجابة</button>:<button className="button button-primary" onClick={()=>{if(verbQuizIndex===VERB_QUIZ.length-1)setVerbQuizDone(true);else{setVerbQuizIndex(n=>n+1);setVerbQuizChoice(null);setVerbQuizChecked(false);}}}>{verbQuizIndex===VERB_QUIZ.length-1?'عرض النتيجة':'السؤال التالي'}</button>}</div>}</section>
           </div>;
         })()}
-        {section === 'a11-exams' && (() => {
+        {section === 'a11-exams' && contentReady && (() => {
           const exam = { ...A1_EXAM_MODELS[a11ModelIndex], questions: a11QuestionSet.length ? a11QuestionSet : A1_EXAM_MODELS[a11ModelIndex].questions };
           const answeredCount = Object.keys(a11Answers).length;
           const score = exam.questions.filter((question, index) => a11Answers[index] === question.answer).length;
@@ -2642,7 +2846,7 @@ export default function App() {
             )}
           </div>;
         })()}
-        {section === 'questions' && (() => {
+        {section === 'questions' && contentReady && (() => {
           const filtered = QUESTION_PHRASES.filter(p => (questionCategory === 'كل العبارات' || p.category === questionCategory) && (p.fr+' '+p.ar+' '+p.pronunciation+' '+p.note).toLowerCase().includes(questionSearch.trim().toLowerCase()));
           const current = QUESTION_QUIZ[questionQuizIndex];
           const correct = questionQuizChoice === current.answer;
@@ -2711,7 +2915,7 @@ export default function App() {
             </section>
           </div>;
         })()}
-        {(section === 'travel' || section === 'shopping') && (() => {
+        {(section === 'travel' || section === 'shopping') && contentReady && (() => {
           const isTravel = section === 'travel';
           const words = isTravel ? TRAVEL_WORDS : SHOPPING_WORDS;
           const title = isTravel ? 'السفر والمطار والتنقل' : 'التسوق والسوبر ماركت';
@@ -2762,7 +2966,7 @@ export default function App() {
             </div>
           );
         })()}
-        {section === 'seasonal' && (
+        {section === 'seasonal' && contentReady && (
           <div className="page seasonal-page">
             <div className="page-title">
               <div>
@@ -3064,7 +3268,7 @@ export default function App() {
             </section>
           </div>
         )}
-        {section === 'lesson' && (
+        {section === 'lesson' && contentReady && (
           <div className="page lesson-page">
             <button className="back-link" onClick={() => setSection('course')}>
               <ChevronLeft size={16} />
