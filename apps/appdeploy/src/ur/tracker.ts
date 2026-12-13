@@ -2,6 +2,7 @@
 // يُحفظ في المتصفح فوراً، ويُزامَن مع حساب الدارس على الخادم (عند تسجيل الدخول)
 import { useEffect, useState } from 'react';
 import { api } from '@appdeploy/client';
+import { scheduleMemoryReview, type MemoryGrade, type MemoryReviewRec } from './memoryEngine';
 
 export type LessonRec = { score: number; date: string };
 export type LessonAttempt = { score: number; date: string; at: number };
@@ -27,6 +28,7 @@ export type TrackerState = {
   mastery?: { level: string; pct: number };
   review?: Record<string, ReviewRec>; // أسئلة أخطأ فيها الطالب: مراجعة متباعدة
   srsMeta?: Record<string, WordMeta>; // سجلّ كل كلمة: موعد المراجعة والنسيان
+  memory?: Record<string, MemoryReviewRec>; // سجل مختبر الذاكرة المستقل
   lessonHistory?: Record<string, LessonAttempt[]>;
   delfHistory?: Record<string, DelfRec[]>;
   drafts?: Record<string, DraftRec>; // مسودات كتابة متزامنة للحساب عند تسجيل الدخول
@@ -38,7 +40,7 @@ export type WordMeta = { due: string; seen: number; ko: number; lapses: number; 
 export const SRS_DAYS = [0, 1, 3, 7, 14, 30];
 
 const KEY = 'ur-tracker-v1';
-const blank = (): TrackerState => ({ v: 1, lessons: {}, delf: {}, podcast: {}, srs: {}, pron: { n: 0, best: 0, sum: 0 }, minutes: {}, days: [], level: null, placement: null, games: {}, courseDone: {}, extraVocab: {}, xp: 0, xpDays: {}, lessonHistory: {}, delfHistory: {}, drafts: {} });
+const blank = (): TrackerState => ({ v: 1, lessons: {}, delf: {}, podcast: {}, srs: {}, pron: { n: 0, best: 0, sum: 0 }, minutes: {}, days: [], level: null, placement: null, games: {}, courseDone: {}, extraVocab: {}, memory: {}, xp: 0, xpDays: {}, lessonHistory: {}, delfHistory: {}, drafts: {} });
 
 function load(): TrackerState {
   try {
@@ -114,7 +116,7 @@ export function markDay() {
 
 // دمج حالتين بالاحتفاظ بالأفضل من كل منهما
 export function merge(a: TrackerState, b: Partial<TrackerState>): TrackerState {
-  const m: TrackerState = { ...blank(), ...a, lessons: { ...a.lessons }, delf: { ...a.delf }, podcast: { ...a.podcast }, srs: { ...a.srs }, minutes: { ...a.minutes }, games: { ...(a.games || {}) }, courseDone: { ...(a.courseDone || {}) }, extraVocab: { ...(a.extraVocab || {}) }, xpDays: { ...(a.xpDays || {}) }, lessonHistory: { ...(a.lessonHistory || {}) }, delfHistory: { ...(a.delfHistory || {}) }, drafts: { ...(a.drafts || {}) } };
+  const m: TrackerState = { ...blank(), ...a, lessons: { ...a.lessons }, delf: { ...a.delf }, podcast: { ...a.podcast }, srs: { ...a.srs }, minutes: { ...a.minutes }, games: { ...(a.games || {}) }, courseDone: { ...(a.courseDone || {}) }, extraVocab: { ...(a.extraVocab || {}) }, memory: { ...(a.memory || {}) }, xpDays: { ...(a.xpDays || {}) }, lessonHistory: { ...(a.lessonHistory || {}) }, delfHistory: { ...(a.delfHistory || {}) }, drafts: { ...(a.drafts || {}) } };
   for (const [k, v] of Object.entries(b.lessons || {})) if (!m.lessons[k] || v.score > m.lessons[k].score) m.lessons[k] = v;
   for (const [k, v] of Object.entries(b.delf || {})) {
     const old = m.delf[k];
@@ -165,6 +167,11 @@ export function merge(a: TrackerState, b: Partial<TrackerState>): TrackerState {
   for (const [k, v] of Object.entries(b.srsMeta || {})) {
     const old = m.srsMeta[k];
     if (v && (!old || (v.lastAt || 0) > (old.lastAt || 0) || ((v.lastAt || 0) === (old.lastAt || 0) && v.seen > old.seen))) m.srsMeta[k] = v;
+  }
+  m.memory = { ...(a.memory || {}) };
+  for (const [id, record] of Object.entries(b.memory || {})) {
+    const old = m.memory[id];
+    if (record && (!old || record.lastAt > old.lastAt || (record.lastAt === old.lastAt && record.seen > old.seen))) m.memory[id] = record;
   }
   m.lessonHistory = { ...(a.lessonHistory || {}) };
   for (const [k, rows] of Object.entries(b.lessonHistory || {})) {
@@ -317,6 +324,16 @@ export function recordCard(word: string, known: boolean) {
   const m = meta[word] || { due: today(), seen: 0, ko: 0, lapses: 0 };
   meta[word] = { due: addDays(known ? SRS_DAYS[box] : 0), seen: m.seen + 1, ko: m.ko + (known ? 0 : 1), lapses: m.lapses + (!known && prev >= 3 ? 1 : 0), lastAt: Date.now() };
   S.srsMeta = meta;
+  markDay();
+  persist();
+}
+
+export function recordMemoryReview(id: string, grade: MemoryGrade): void {
+  const key = id.trim().slice(0, 220);
+  if (!key) return;
+  const memory = { ...(S.memory || {}) };
+  memory[key] = scheduleMemoryReview(memory[key], grade);
+  S.memory = memory;
   markDay();
   persist();
 }
