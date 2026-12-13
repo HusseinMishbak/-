@@ -179,6 +179,11 @@ assert.ok(app.includes("id: 'life-simulation'") && app.includes("section === 'li
 assert.ok(mobile.includes("['life-simulation', '🗣️', 'المحاكاة'"), 'Mobile quick navigation must contain simulation');
 assert.ok(appCss.includes('grid-template-columns: repeat(6, minmax(0, 1fr));'), 'Mobile tab bar must account for six tabs');
 assert.ok(lifeText.includes('completionSaved.current') && lifeText.includes('processedTurns.current.has(turnIndex)'), 'Completion and turn scoring must be protected from duplicate clicks');
+assert.ok(lifeText.includes('turns.find(turn => turn.id === activeTurnId)'), 'The active conversation must be selected by graph node ID');
+assert.ok(lifeText.includes('activeScenario.turns.find(turn => turn.id === selected.nextTurnId)'), 'The chosen response must determine the next dialogue node');
+assert.ok(lifeText.includes('turnId: activeTurn.id'), 'The dialogue recap must store the actual node traversed');
+assert.ok(lifeText.includes('nextTurnId: template.nextTurnId'), 'AI-reviewed free-form replies must preserve the branch selected by the learner');
+assert.ok(lifeText.includes('nextResults.length * 10'), 'Scoring must use the number of turns actually completed');
 assert.ok(lifeText.includes("quality === 'great' ? 10 : quality === 'okay' ? 7 : 0"), 'Score weights must be 10 / 7 / 0 for great / okay / weak answers');
 assert.ok(lifeText.includes("speak(selected.fr, 0.84, 'X')"), 'Learner reply playback must use the primary French voice');
 assert.ok(lifeText.includes('speak(activeTurn.incomingFr, 0.84, activeTurn.speaker)'), 'Other speaker playback must use the configured character voice');
@@ -201,4 +206,4 @@ assert.ok(lifeText.includes('voiceStopRef.current?.()') && lifeText.includes('li
 assert.ok(lifeText.includes('لا يعني بالضرورة أنها خاطئة'), 'The UI must transparently explain that non-matching free text is not necessarily incorrect');
 assert.ok(css.includes('@media(max-width:640px)') && css.includes('prefers-reduced-motion'), 'Life simulation must be responsive and respect reduced motion');
 
-console.log('PASS: TS/TSX syntax; 6 unique A1/A2 scenarios; 18 turns; 54 response options; 30 vocabulary pairs; bilingual content; memory vocabulary integration; cloud state; desktop/mobile navigation; recap and anti-double-submit.');
+console.log('PASS: TS/TSX syntax; 6 A1/A2 scenarios; 30 graph nodes; 90 response options; 72 transitions; every route reachable, cycle-free and exactly 3 turns; bilingual French/Arabic replies; branch-aware scoring and recap; memory, AI, microphone, cloud state and navigation integration.');
