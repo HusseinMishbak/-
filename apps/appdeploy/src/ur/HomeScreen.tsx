@@ -26,15 +26,13 @@ export default function HomeScreen({
   journey, curStep, trk, t, accountName, doneCount, lessons, progress,
   weekMinutes, openStep, openLesson, setSection, onLesson,
 }: Props) {
-  const section = 'home';
   return (
-        {section === 'home' && (
           <div className="page">
             {themeIsV2() ? (
               <HomeHeroV2
                 journey={journey}
                 current={curStep}
-                name={accountProfile.guest ? '' : String(accountProfile.displayName || '')}
+                name={accountName}
                 onContinue={() => (curStep ? openStep(curStep) : openLesson(lessons[0].id))}
                 onOpen={openStep}
                 onGo={setSection}
@@ -202,7 +200,5 @@ export default function HomeScreen({
             </section>
             <Suspense fallback={null}><HomeExtras onGo={setSection} onLesson={onLesson} /></Suspense>
           </div>
-        )}
-
   );
 }
