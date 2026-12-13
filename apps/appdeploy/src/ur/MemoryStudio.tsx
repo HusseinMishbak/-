@@ -58,7 +58,7 @@ function buildMemoryCards(extraVocab: Record<string, { ar: string; level: string
 
   PODCAST.forEach(episode => episode.v.forEach(([fr, ar]) => add({
     fr, ar, level: episode.lv, emoji: '🎧', categoryEmoji: '🎙️',
-    category: episode.title || 'البودكاست', context: 'استمع إلى المفردة ضمن سياق الحلقة.',
+    category: 'البودكاست · الحلقة ' + episode.n, context: 'استمع إلى المفردة ضمن سياق الحلقة.',
     source: 'البودكاست',
   })));
 
