@@ -13,7 +13,6 @@ const ACTION_ICONS: Record<AdaptiveAction['type'], typeof Brain> = {
   lesson: BookOpen,
   life: MessageCircle,
   pronunciation: Mic,
-  delf: Target,
   placement: Target,
   course: Activity,
 };
@@ -53,9 +52,6 @@ export default function AdaptiveLearning({
         break;
       case 'pronunciation':
         onGo('pron-lab');
-        break;
-      case 'delf':
-        onGo('delf-official');
         break;
       case 'placement':
         onGo('placement');
