@@ -6,7 +6,9 @@ import { VOCABULARY_LIBRARY } from '../vocabularyLibrary';
 import { recordMemoryReview, today, useTracker } from './tracker';
 import { memoryId, normalizeMemoryText, type MemoryGrade } from './memoryEngine';
 import { speak } from './speech';
+import MemoryScenes, { MEMORY_SCENES, type MemorySceneWord } from './MemoryScenes';
 import './memory-studio.css';
+import './memory-scenes.css';
 
 type MemoryCard = {
   id: string;
@@ -62,6 +64,12 @@ function buildMemoryCards(extraVocab: Record<string, { ar: string; level: string
     source: 'البودكاست',
   })));
 
+  Object.values(MEMORY_SCENES).forEach(scene => scene.items.forEach(item => add({
+    fr: item.fr, ar: item.ar, level: item.level, emoji: item.emoji,
+    categoryEmoji: '📍', category: item.category, context: item.context,
+    exampleFr: item.exampleFr, exampleAr: item.exampleAr, source: 'مشاهد الحياة اليومية',
+  })));
+
   Object.entries(extraVocab).forEach(([fr, entry]) => add({
     fr, ar: entry.ar, level: entry.level || 'A1', emoji: '✍️', categoryEmoji: '⭐',
     category: 'مفرداتي الخاصة', context: 'مفردة أضافها المتعلم بنفسه.', source: 'مفرداتي',
@@ -115,7 +123,7 @@ export default function MemoryStudio() {
   const st = useTracker();
   const cards = useMemo(() => buildMemoryCards(st.extraVocab || {}), [st.extraVocab]);
   const [levelFilter, setLevelFilter] = useState('mine');
-  const [mode, setMode] = useState<'meaning' | 'visual'>('meaning');
+  const [mode, setMode] = useState<'meaning' | 'visual' | 'scenes'>('meaning');
   const [sessionIds, setSessionIds] = useState<string[]>([]);
   const [completedIds, setCompletedIds] = useState<string[]>([]);
   const [answer, setAnswer] = useState('');
@@ -142,6 +150,18 @@ export default function MemoryStudio() {
     const ids = makeSession(cards, reviewState, filter, currentLevel, day);
     setLevelFilter(filter);
     setSessionIds(ids);
+    setCompletedIds([]);
+    setAnswer('');
+    setRevealed(false);
+    setAnswerChecked(false);
+    setSessionStarted(true);
+  };
+
+  const startSceneRecall = (item: MemorySceneWord) => {
+    const id = memoryId(item.fr, item.ar);
+    setLevelFilter(item.level);
+    setMode('meaning');
+    setSessionIds([id]);
     setCompletedIds([]);
     setAnswer('');
     setRevealed(false);
@@ -197,12 +217,17 @@ export default function MemoryStudio() {
             <BookOpen size={15} /> المعنى
           </button>
           <button type="button" className={mode === 'visual' ? 'active' : ''} onClick={() => setMode('visual')}>
-            <Image size={15} /> الإشارة البصرية
+            <Image size={15} /> التلميح البصري
+          </button>
+          <button type="button" className={mode === 'scenes' ? 'active' : ''} onClick={() => setMode('scenes')}>
+            <span aria-hidden="true">🏠</span> مشاهد الحياة
           </button>
         </div>
       </section>
 
-      {!sessionStarted ? (
+      {mode === 'scenes' ? (
+        <MemoryScenes onPractice={startSceneRecall} onSpeak={text => speak(text, 0.82)} />
+      ) : !sessionStarted ? (
         <section className="memory-start-card">
           <div className="memory-start-icon"><Brain size={35} /></div>
           <h2>جلسة قصيرة تبني ذاكرة طويلة الأمد</h2>
@@ -289,7 +314,7 @@ export default function MemoryStudio() {
               </div>
             )}
           </article>
-          <p className="memory-footnote">الرموز الحالية إشارات بصرية مساعدة وليست صوراً فوتوغرافية. ستُضاف مشاهد أصلية ومرخّصة في مرحلة الأصول البصرية.</p>
+          <p className="memory-footnote">التلميح الرمزي وسيلة مساعدة، ويمكنك استخدام مشاهد الحياة اليومية لاكتساب الكلمة في سياق مكاني.</p>
         </section>
       ) : null}
     </main>
