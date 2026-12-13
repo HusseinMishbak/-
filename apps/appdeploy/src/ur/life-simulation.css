@@ -134,3 +134,16 @@
 .life-recap-correction span{font-size:10px;color:var(--muted,#667085);font-weight:800}
 .life-recap-correction strong{font-size:14px;color:#4056a2}
 .life-recap-row>small{font-size:11px;line-height:1.6;color:var(--muted,#667085)}
+
+
+.life-ai-review-actions{display:grid;justify-items:start;gap:5px;padding-top:3px}
+.life-ai-review-button{display:inline-flex;align-items:center;justify-content:center;gap:7px;border:1px solid #d5dcf4;border-radius:10px;background:#f4f6ff;color:#4559a4;padding:9px 12px;font-size:12px;font-weight:800;cursor:pointer}
+.life-ai-review-button:disabled{opacity:.55;cursor:wait}
+.life-ai-review-actions small{font-size:10px;color:var(--muted,#667085);line-height:1.55}
+.life-ai-review-result{display:grid;gap:8px;border:1px solid #d5def2;border-radius:12px;background:#f8faff;padding:13px}
+.life-ai-review-result>div{display:flex;align-items:center;gap:7px;color:#4559a4;font-size:12px}
+.life-ai-review-result>p{margin:0;white-space:pre-wrap;font-size:13px;line-height:1.85;color:var(--text-color,#344054)}
+.life-ai-error{margin:0;padding:9px 11px;border:1px solid #efcdcd;border-radius:10px;background:#fff8f8;color:#a34848;font-size:12px;line-height:1.7}
+.life-ai-spinner{width:13px;height:13px;border:2px solid #b8c2e8;border-top-color:#4559a4;border-radius:50%;animation:life-ai-spin .75s linear infinite}
+@keyframes life-ai-spin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.life-ai-spinner{animation:none}}
