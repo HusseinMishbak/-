@@ -50,11 +50,12 @@ const property = (object, name) => object.properties.find(item =>
   (ts.isIdentifier(item.name) || ts.isStringLiteral(item.name)) &&
   item.name.text === name
 );
-const stringValue = node => ts.isStringLiteral(node) || ts.isNoSubstitutionTemplateLiteral(node) ? node.text : '';
+const stringValue = node => node && (ts.isStringLiteral(node) || ts.isNoSubstitutionTemplateLiteral(node)) ? node.text : '';
 const scenarioIds = [];
 let turnCount = 0;
 let responseCount = 0;
 let vocabularyCount = 0;
+let branchEdgeCount = 0;
 const levels = new Set();
 
 for (const scenario of scenarios) {
@@ -66,29 +67,37 @@ for (const scenario of scenarios) {
   const level = stringValue(get('level'));
   const objective = stringValue(get('objective'));
   const setting = stringValue(get('setting'));
+  const startTurnId = stringValue(get('startTurnId'));
+  const maxTurns = get('maxTurns');
   assert.ok(id && /^[a-z0-9-]+$/.test(id), 'Scenario ID must be stable and URL-safe');
-  for (const [label, value] of [['title', title], ['French title', french], ['level', level], ['objective', objective], ['setting', setting]]) {
+  for (const [label, value] of [['title', title], ['French title', french], ['level', level], ['objective', objective], ['setting', setting], ['start turn', startTurnId]]) {
     assert.ok(value.trim(), id + ': missing ' + label);
   }
   assert.ok(['A1', 'A2'].includes(level), id + ': only A1 or A2 should be included in this MVP');
+  assert.ok(maxTurns && ts.isNumericLiteral(maxTurns) && Number(maxTurns.text) === 3, id + ': each branch path must contain three dialogue steps');
   levels.add(level);
   scenarioIds.push(id);
 
   const turns = get('turns');
-  assert.ok(turns && ts.isArrayLiteralExpression(turns), id + ': turns array missing');
-  assert.equal(turns.elements.length, 3, id + ': expected exactly three conversation turns');
+  assert.ok(turns && ts.isArrayLiteralExpression(turns), id + ': turns graph missing');
+  assert.equal(turns.elements.length, 5, id + ': expected five graph nodes: start, standard route, two alternatives, and close');
   turnCount += turns.elements.length;
 
+  const nodes = new Map();
   for (const [index, turn] of turns.elements.entries()) {
     assert.ok(ts.isObjectLiteralExpression(turn), id + ': turn must be an object');
     const turnGet = name => property(turn, name)?.initializer;
+    const turnId = stringValue(turnGet('id'));
+    assert.ok(turnId && /^[a-z0-9-]+$/.test(turnId), id + ': every dialogue node needs a stable ID');
+    assert.ok(!nodes.has(turnId), id + ': duplicate dialogue node ID ' + turnId);
     for (const label of ['incomingFr', 'incomingAr', 'taskAr', 'modelMeaning', 'speakerName']) {
-      assert.ok(stringValue(turnGet(label)).trim(), id + ' turn ' + (index + 1) + ': missing ' + label);
+      assert.ok(stringValue(turnGet(label)).trim(), id + ' node ' + turnId + ': missing ' + label);
     }
     const choices = turnGet('choices');
-    assert.ok(choices && ts.isArrayLiteralExpression(choices), id + ': each turn needs choices');
-    assert.equal(choices.elements.length, 3, id + ' turn ' + (index + 1) + ': expected three response options');
+    assert.ok(choices && ts.isArrayLiteralExpression(choices), id + ': each node needs choices');
+    assert.equal(choices.elements.length, 3, id + ' node ' + turnId + ': expected three response options');
     const qualities = [];
+    const edges = [];
     for (const choice of choices.elements) {
       assert.ok(ts.isObjectLiteralExpression(choice), 'Response choice must be an object');
       const choiceGet = name => property(choice, name)?.initializer;
@@ -97,10 +106,47 @@ for (const scenario of scenarios) {
       for (const label of ['id', 'fr', 'ar', 'feedback', 'replyFr', 'replyAr']) {
         assert.ok(stringValue(choiceGet(label)).trim(), id + ': response requires ' + label);
       }
+      assert.ok(!/[\u0600-\u06FF]/.test(stringValue(choiceGet('replyFr'))), id + ' node ' + turnId + ': replyFr must be French');
+      assert.ok(/[\u0600-\u06FF]/.test(stringValue(choiceGet('replyAr'))), id + ' node ' + turnId + ': replyAr must be Arabic');
+      const next = choiceGet('nextTurnId');
+      if (next) {
+        const target = stringValue(next);
+        assert.ok(target, id + ': nextTurnId must be a non-empty string');
+        edges.push(target);
+        branchEdgeCount += 1;
+      }
     }
-    assert.deepEqual(qualities.sort(), ['great', 'okay', 'weak'], id + ' turn ' + (index + 1) + ': each turn must include three distinct quality levels');
+    assert.deepEqual(qualities.sort(), ['great', 'okay', 'weak'], id + ' node ' + turnId + ': each node must include three distinct quality levels');
+    if (turnId === startTurnId) {
+      assert.equal(new Set(edges).size, 3, id + ': the opening choices must lead to three distinct next dialogue nodes');
+      assert.equal(edges.length, 3, id + ': every opening choice must choose a route');
+    }
+    nodes.set(turnId, { id: turnId, choices: choices.elements, edges });
     responseCount += choices.elements.length;
   }
+
+  assert.ok(nodes.has(startTurnId), id + ': startTurnId must point to a real node');
+  for (const node of nodes.values()) {
+    for (const target of node.edges) assert.ok(nodes.has(target), id + ': broken route ' + node.id + ' -> ' + target);
+  }
+
+  const reached = new Set();
+  const walk = (nodeId, depth, ancestors) => {
+    assert.ok(!ancestors.has(nodeId), id + ': dialogue graph contains a cycle at ' + nodeId);
+    const node = nodes.get(nodeId);
+    assert.ok(node, id + ': route points to missing node ' + nodeId);
+    reached.add(nodeId);
+    const nextAncestors = new Set(ancestors);
+    nextAncestors.add(nodeId);
+    for (const choice of node.choices) {
+      const next = stringValue(property(choice, 'nextTurnId')?.initializer);
+      if (next) walk(next, depth + 1, nextAncestors);
+      else assert.equal(depth + 1, Number(maxTurns.text), id + ': every ending must occur after exactly ' + maxTurns.text + ' turns');
+    }
+  };
+  walk(startTurnId, 0, new Set());
+  assert.equal(reached.size, nodes.size, id + ': every dialogue node must be reachable from the opening node');
+  assert.equal([...nodes.values()].filter(node => node.edges.length === 0).length, 1, id + ': all routes should converge on one closing node');
 
   const vocabulary = get('vocabulary');
   assert.ok(vocabulary && ts.isArrayLiteralExpression(vocabulary), id + ': vocabulary list missing');
@@ -113,8 +159,9 @@ for (const scenario of scenarios) {
 }
 assert.equal(new Set(scenarioIds).size, scenarios.length, 'Scenario IDs must be unique');
 assert.deepEqual([...levels].sort(), ['A1', 'A2']);
-assert.equal(turnCount, 18);
-assert.equal(responseCount, 54);
+assert.equal(turnCount, 30, 'Expected 30 dialogue graph nodes across six scenarios');
+assert.equal(responseCount, 90, 'Expected 90 response options across all graph nodes');
+assert.equal(branchEdgeCount, 72, 'Expected 72 explicit conversation transitions across all scenarios');
 
 const tracker = read('src/ur/tracker.ts');
 const backend = read('backend/index.ts');
@@ -132,6 +179,12 @@ assert.ok(app.includes("id: 'life-simulation'") && app.includes("section === 'li
 assert.ok(mobile.includes("['life-simulation', '🗣️', 'المحاكاة'"), 'Mobile quick navigation must contain simulation');
 assert.ok(appCss.includes('grid-template-columns: repeat(6, minmax(0, 1fr));'), 'Mobile tab bar must account for six tabs');
 assert.ok(lifeText.includes('completionSaved.current') && lifeText.includes('processedTurns.current.has(turnIndex)'), 'Completion and turn scoring must be protected from duplicate clicks');
+assert.ok(lifeText.includes('turns.find(turn => turn.id === activeTurnId)'), 'The active conversation must be selected by graph node ID');
+assert.ok(lifeText.includes("'مسار التوضيح'") && lifeText.includes("'مسار إعادة الصياغة'") && lifeText.includes("'المسار الأساسي'"), 'The active branch must be identified in the learner UI');
+assert.ok(lifeText.includes('activeScenario.turns.find(turn => turn.id === selected.nextTurnId)'), 'The chosen response must determine the next dialogue node');
+assert.ok(lifeText.includes('turnId: activeTurn.id'), 'The dialogue recap must store the actual node traversed');
+assert.ok(lifeText.includes('nextTurnId: template.nextTurnId'), 'AI-reviewed free-form replies must preserve the branch selected by the learner');
+assert.ok(lifeText.includes('nextResults.length * 10'), 'Scoring must use the number of turns actually completed');
 assert.ok(lifeText.includes("quality === 'great' ? 10 : quality === 'okay' ? 7 : 0"), 'Score weights must be 10 / 7 / 0 for great / okay / weak answers');
 assert.ok(lifeText.includes("speak(selected.fr, 0.84, 'X')"), 'Learner reply playback must use the primary French voice');
 assert.ok(lifeText.includes('speak(activeTurn.incomingFr, 0.84, activeTurn.speaker)'), 'Other speaker playback must use the configured character voice');
@@ -154,4 +207,4 @@ assert.ok(lifeText.includes('voiceStopRef.current?.()') && lifeText.includes('li
 assert.ok(lifeText.includes('لا يعني بالضرورة أنها خاطئة'), 'The UI must transparently explain that non-matching free text is not necessarily incorrect');
 assert.ok(css.includes('@media(max-width:640px)') && css.includes('prefers-reduced-motion'), 'Life simulation must be responsive and respect reduced motion');
 
-console.log('PASS: TS/TSX syntax; 6 unique A1/A2 scenarios; 18 turns; 54 response options; 30 vocabulary pairs; bilingual content; memory vocabulary integration; cloud state; desktop/mobile navigation; recap and anti-double-submit.');
+console.log('PASS: TS/TSX syntax; 6 A1/A2 scenarios; 30 graph nodes; 90 response options; 72 transitions; every route reachable, cycle-free and exactly 3 turns; bilingual French/Arabic replies; branch-aware scoring and recap; memory, AI, microphone, cloud state and navigation integration.');

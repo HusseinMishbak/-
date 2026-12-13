@@ -1,0 +1,43 @@
+name: UR Adaptive Learning Validation
+
+on:
+  pull_request:
+    branches:
+      - feat/ur-life-simulation-branches
+    paths:
+      - 'apps/appdeploy/src/ur/adaptiveLearningEngine.ts'
+      - 'apps/appdeploy/src/ur/AdaptiveLearning.tsx'
+      - 'apps/appdeploy/src/ur/adaptive-learning.css'
+      - 'apps/appdeploy/src/ur/MyPath.tsx'
+      - 'apps/appdeploy/tests/validate-adaptive-learning.mjs'
+      - 'apps/appdeploy/src/ur/LifeSimulation.tsx'
+      - 'apps/appdeploy/tests/validate-life-simulation.mjs'
+      - 'apps/appdeploy/tests/validate-memory-scenes.mjs'
+
+permissions:
+  contents: read
+
+jobs:
+  validate-adaptive-learning:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout pull request
+        uses: actions/checkout@v4
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Install isolated TypeScript parser
+        run: npm install --prefix "$RUNNER_TEMP/ur-typescript" --no-save typescript@5.8.3
+      - name: Validate interactive memory scenes
+        env:
+          NODE_PATH: ${{ runner.temp }}/ur-typescript/node_modules
+        run: node apps/appdeploy/tests/validate-memory-scenes.mjs
+      - name: Validate branched French life simulations
+        env:
+          NODE_PATH: ${{ runner.temp }}/ur-typescript/node_modules
+        run: node apps/appdeploy/tests/validate-life-simulation.mjs
+      - name: Validate adaptive learning recommendations
+        env:
+          NODE_PATH: ${{ runner.temp }}/ur-typescript/node_modules
+        run: node apps/appdeploy/tests/validate-adaptive-learning.mjs
