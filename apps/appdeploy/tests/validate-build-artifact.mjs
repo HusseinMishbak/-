@@ -38,8 +38,8 @@ const entryBytes = statSync(join(dist, entryMatch[1])).size;
 // section-only datasets are genuinely deferred instead of merely renamed.
 assert.ok(entryBytes < 800_000, 'Application entry bundle must stay below 800 kB after deferred-content splitting; got ' + entryBytes + ' bytes.');
 
-const lazyContentChunks = scripts.filter(file => /(vocabularyLibrary|a11Exams|podcastData|HomeScreen|CourseScreen|LessonScreen|A1ExamScreen|QuestionsScreen)/i.test(file));
-assert.ok(lazyContentChunks.length >= 8, 'Expected separate lazy chunks for the home screen, course screen, lesson screen, A1 exam screen, questions screen, vocabulary library, A1 exam models and lesson podcast data.');
+const lazyContentChunks = scripts.filter(file => /(vocabularyLibrary|a11Exams|podcastData|HomeScreen|CourseScreen|LessonScreen|A1ExamScreen|QuestionsScreen|CestIlEstScreen)/i.test(file));
+assert.ok(lazyContentChunks.length >= 9, 'Expected separate lazy chunks for the home screen, course screen, lesson screen, A1 exam screen, questions screen, C’est / Il est screen, vocabulary library, A1 exam models and lesson podcast data.');
 assert.ok(!assetRefs.some(path => /(vocabularyLibrary|a11Exams|podcastData)/i.test(path)), 'Section-only content chunks must not be preloaded by the initial HTML.');
 
 const totalBytes = [...walk(dist)].reduce((sum, file) => sum + statSync(file).size, 0);
