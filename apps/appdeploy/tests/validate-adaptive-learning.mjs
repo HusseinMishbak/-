@@ -130,6 +130,19 @@ assert.deepEqual(
 assert.ok(plan.recommendations.some(action => action.type === 'lesson' && action.lessonId === 'a2-01'));
 assert.ok(plan.explanation.includes('لا يتغير مستواك الرسمي تلقائياً'));
 
+const weakWordsPlan = buildAdaptivePlan({
+  level: 'A1',
+  srs: { w1: 0, w2: 1, w3: 0, w4: 3 },
+  srsMeta: {
+    w1: { due: today, seen: 3, ko: 2, lapses: 1 },
+    w2: { due: today, seen: 4, ko: 1, lapses: 0 },
+    w3: { due: today, seen: 2, ko: 3, lapses: 1 },
+    w4: { due: today, seen: 5, ko: 0, lapses: 0 },
+  },
+}, now);
+assert.equal(weakWordsPlan.weakWords, 3);
+assert.ok(weakWordsPlan.recommendations.some(action => action.type === 'flashcards'), 'Repeated vocabulary errors should route to flashcards');
+
 const strongState = {
   level: 'A2',
   lessons: {},
@@ -173,7 +186,7 @@ assert.equal(boundedPlan.reviewDue, 0);
 const source = read('src/ur/AdaptiveLearning.tsx');
 const myPath = read('src/ur/MyPath.tsx');
 assert.ok(source.includes('buildAdaptivePlan(state)'), 'The adaptive panel must build recommendations from the learner tracker');
-assert.ok(source.includes("case 'memory':") && source.includes("case 'review':") && source.includes("case 'life':"), 'Recommendations must navigate to real practice modules');
+assert.ok(source.includes("case 'memory':") && source.includes("case 'review':") && source.includes("case 'flashcards':") && source.includes("case 'life':"), 'Recommendations must navigate to real practice modules');
 assert.ok(source.includes("case 'lesson':") && source.includes('LESSONS_PLUS.find'), 'Weak lesson recommendations must open the corresponding lesson');
 assert.ok(myPath.includes('<AdaptiveLearning onGo={onGo} onLesson={onLesson} />'), 'The adaptive coach must be integrated into the learner path');
 assert.ok(!source.includes('api.post') && !source.includes('fetch('), 'The adaptive engine must not send learner evidence to an external service');
