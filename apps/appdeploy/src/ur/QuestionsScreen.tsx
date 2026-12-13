@@ -1,7 +1,7 @@
 import { Languages } from 'lucide-react';
 
-type QuestionPhrase = typeof import('../questionPhrases').QUESTION_PHRASES[number];
-type QuestionQuizItem = typeof import('../questionPhrases').QUESTION_QUIZ[number];
+type QuestionPhrase = (typeof import('../questionPhrases').QUESTION_PHRASES)[number];
+type QuestionQuizItem = (typeof import('../questionPhrases').QUESTION_QUIZ)[number];
 type StateSetter<T> = (value: T | ((previous: T) => T)) => void;
 
 type Props = {
