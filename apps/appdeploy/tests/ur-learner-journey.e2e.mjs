@@ -119,13 +119,17 @@ try {
   page.on('pageerror', error => browserErrors.push('desktop: ' + error.message));
   const lazyVocabularyRequests = [];
   const progressDashboardRequests = [];
+  const homeScreenRequests = [];
   page.on('request', request => {
     if (/vocabularyLibrary/i.test(request.url())) lazyVocabularyRequests.push(request.url());
     if (/ProgressDashboard/i.test(request.url())) progressDashboardRequests.push(request.url());
+    if (/HomeScreen/i.test(request.url())) homeScreenRequests.push(request.url());
   });
 
   await page.goto(origin, { waitUntil: 'domcontentloaded' });
   await page.locator('.app-shell').waitFor({ timeout: 20000 });
+  await page.locator('.content-grid').waitFor({ timeout: 20000 });
+  assert.ok(homeScreenRequests.length > 0, 'The home route must load its extracted screen chunk');
   assert.equal(lazyVocabularyRequests.length, 0, 'Initial app load must not fetch the vocabulary library chunk');
   assert.equal(progressDashboardRequests.length, 0, 'Initial app load must not fetch the progress dashboard chunk');
 
