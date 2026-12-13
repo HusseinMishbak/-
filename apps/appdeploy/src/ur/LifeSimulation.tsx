@@ -1,11 +1,11 @@
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { api } from '@appdeploy/client';
 import {
-  ArrowRight, CheckCircle2, ChevronLeft, Clock3, MessageCircle,
+  ArrowRight, CheckCircle2, ChevronLeft, Clock3, MessageCircle, Mic, MicOff,
   RotateCcw, Sparkles, Volume2, XCircle,
 } from 'lucide-react';
 import { addVocabWord, recordLifeSimulation, useTracker } from './tracker';
-import { speak, type Speaker } from './speech';
+import { listenOnce, recognitionSupported, speak, type Speaker } from './speech';
 import './life-simulation.css';
 
 type ChoiceQuality = 'great' | 'okay' | 'weak';
@@ -369,8 +369,11 @@ export default function LifeSimulation() {
   const [aiReview, setAiReview] = useState('');
   const [aiError, setAiError] = useState('');
   const [aiBusy, setAiBusy] = useState(false);
+  const [listening, setListening] = useState(false);
+  const [speechError, setSpeechError] = useState('');
   const [finished, setFinished] = useState(false);
   const completionSaved = useRef(false);
+  const voiceStopRef = useRef<(() => void) | null>(null);
   const processedTurns = useRef(new Set<number>());
   const typedAnswerRef = useRef('');
   const aiRequestId = useRef(0);
@@ -380,8 +383,52 @@ export default function LifeSimulation() {
   const completedScenarios = Object.values(tracker.lifeSim || {}).filter(item => item.completed > 0).length;
   const totalRuns = Object.values(tracker.lifeSim || {}).reduce((sum, item) => sum + item.completed, 0);
   const vocabularyCount = useMemo(() => SCENARIOS.reduce((sum, scenario) => sum + scenario.vocabulary.length, 0), []);
+  const canUseMicrophone = recognitionSupported();
+
+  const stopVoiceCapture = () => {
+    voiceStopRef.current?.();
+    voiceStopRef.current = null;
+    setListening(false);
+  };
+
+  const startVoiceCapture = () => {
+    if (!recognitionSupported()) {
+      setSpeechError('التعرّف الصوتي غير متاح في هذا المتصفح. يمكنك كتابة الرد بدلاً من ذلك.');
+      return;
+    }
+    stopVoiceCapture();
+    setSpeechError('');
+    setListening(true);
+    voiceStopRef.current = listenOnce(
+      text => {
+        const value = text.trim().slice(0, 600);
+        if (!value) return;
+        typedAnswerRef.current = value;
+        setTypedAnswer(value);
+        setTypedNotice('التقط الميكروفون هذه العبارة. راجعها ثم اختر المطابقة السريعة أو اطلب تحليل المدرّس الذكي.');
+        setAiReview('');
+        setAiError('');
+      },
+      code => setSpeechError(code === 'not-allowed' || code === 'service-not-allowed'
+        ? 'لم يُسمح باستخدام الميكروفون. فعّل الإذن من إعدادات المتصفح.'
+        : code === 'no-speech'
+          ? 'لم نلتقط كلاماً. حاول مرة أخرى أو اكتب الرد.'
+          : 'تعذّر استخدام التعرف الصوتي. يمكنك كتابة الرد بدلاً من ذلك.'),
+      () => {
+        setListening(false);
+        voiceStopRef.current = null;
+      },
+    );
+  };
+
+  useEffect(() => () => {
+    voiceStopRef.current?.();
+    voiceStopRef.current = null;
+  }, []);
 
   const start = (id: string) => {
+    stopVoiceCapture();
+    setSpeechError('');
     setActiveId(id);
     setTurnIndex(0);
     setScore(0);
@@ -400,6 +447,7 @@ export default function LifeSimulation() {
   };
 
   const returnToScenarios = () => {
+    stopVoiceCapture();
     setActiveId(null);
     setSelected(null);
     setFinished(false);
@@ -413,6 +461,7 @@ export default function LifeSimulation() {
   };
 
   const choose = (choice: LifeChoice) => {
+    stopVoiceCapture();
     setSelected(choice);
     setTypedNotice('');
     setTypedAnswer('');
@@ -424,6 +473,7 @@ export default function LifeSimulation() {
   };
 
   const checkTypedAnswer = () => {
+    stopVoiceCapture();
     if (!activeTurn || !typedAnswer.trim()) return;
     const value = normalizeAnswer(typedAnswer);
     const match = activeTurn.choices.find(choice =>
@@ -438,7 +488,7 @@ export default function LifeSimulation() {
   };
 
   const reviewWithAiTeacher = async () => {
-    if (!activeScenario || !activeTurn || !typedAnswer.trim() || aiBusy) return;
+    if (!activeScenario || !activeTurn || !typedAnswer.trim() || aiBusy || listening) return;
     const learnerText = typedAnswer.trim().slice(0, 600);
     const requestId = ++aiRequestId.current;
     const context = [
@@ -485,6 +535,7 @@ export default function LifeSimulation() {
   };
 
   const advance = () => {
+    stopVoiceCapture();
     if (!activeScenario || !selected || completionSaved.current || processedTurns.current.has(turnIndex)) return;
     processedTurns.current.add(turnIndex);
     const nextScore = score + pointsFor(selected.quality);
@@ -511,6 +562,7 @@ export default function LifeSimulation() {
   };
 
   const retry = () => {
+    stopVoiceCapture();
     setSelected(null);
     setTypedAnswer('');
     typedAnswerRef.current = '';
@@ -639,7 +691,8 @@ export default function LifeSimulation() {
                 </div>
                 <div className="life-free-response">
                   <label htmlFor="life-free-answer">أو اكتب ردك بنفسك بالفرنسية</label>
-                  <div className="life-free-response-row"><input id="life-free-answer" type="text" lang="fr" dir="ltr" maxLength={600} value={typedAnswer} onChange={event => { typedAnswerRef.current = event.target.value; setTypedAnswer(event.target.value); setTypedNotice(''); setAiReview(''); setAiError(''); }} onKeyDown={event => { if (event.key === 'Enter') checkTypedAnswer(); }} placeholder="Écris ta réponse en français…" /><button type="button" onClick={checkTypedAnswer} disabled={!typedAnswer.trim()}>مطابقة سريعة</button></div>
+                  <div className="life-free-response-row"><input id="life-free-answer" type="text" lang="fr" dir="ltr" maxLength={600} value={typedAnswer} onChange={event => { stopVoiceCapture(); typedAnswerRef.current = event.target.value; setTypedAnswer(event.target.value); setTypedNotice(''); setAiReview(''); setAiError(''); setSpeechError(''); }} onKeyDown={event => { if (event.key === 'Enter') checkTypedAnswer(); }} placeholder="Écris ta réponse en français…" /><button type="button" onClick={checkTypedAnswer} disabled={!typedAnswer.trim() || listening}>مطابقة سريعة</button><button type="button" className={'life-voice-button' + (listening ? ' active' : '')} onClick={listening ? stopVoiceCapture : startVoiceCapture} aria-label={listening ? 'إيقاف تسجيل الرد' : 'تحدث بالفرنسية'} aria-pressed={listening} title={canUseMicrophone ? 'تحدث بالفرنسية' : 'الميكروفون غير مدعوم في هذا المتصفح'}><span>{listening ? <MicOff size={16} /> : <Mic size={16} />}</span>{listening ? 'إيقاف' : 'تحدث'}</button></div>
+                  {speechError && <p className="life-ai-error" role="alert">{speechError}</p>}
                   {typedNotice && <p className="life-typed-notice" role="status">{typedNotice}</p>}
                   <div className="life-ai-review-actions">
                     <button type="button" className="life-ai-review-button" onClick={reviewWithAiTeacher} disabled={!typedAnswer.trim() || aiBusy}>
