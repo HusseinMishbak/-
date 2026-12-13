@@ -1,0 +1,249 @@
+[
+  {
+    "name": "DELF A1 mock follows the four official skill requirements",
+    "sanity": true,
+    "viewport": "desktop",
+    "covers": [
+      "four separately authored listening documents",
+      "four separately authored reading documents",
+      "explicit question-to-source-document mapping",
+      "one French recording containing the four listening documents in order",
+      "two-part writing with a form and a short message",
+      "three-part oral exam",
+      "20/30/30 minute collective timing",
+      "ten independent A1 mock exams",
+      "practice-only adjustable audio speed",
+      "exam playback locked to normal speed",
+      "displayed listening transcript exactly matches audio"
+    ],
+    "description": "Verifies the ten A1 mock exams use explicitly authored source documents, map every question to the document containing the answer, and provide French recordings for the four listening documents.",
+    "steps": [
+      "Open DELF A1 Mock Exam 1",
+      "In training mode, select 0.8×, 0.9×, and 1.0× and confirm playback rate changes",
+      "Play the French listening recording and confirm it announces four documents in order",
+      "Check that each group of questions is shown beneath its matching source document",
+      "Check all four reading documents and their question groups",
+      "Open writing and complete the form and short-message tasks",
+      "Inspect the oral section and its three parts",
+      "Switch to exam mode and confirm the recorded track permits no more than two complete starts",
+      "Switch to exam mode and confirm the speed selector is hidden and playback remains at 1.0×"
+    ],
+    "expected": "Each mock contains four separately authored listening documents and four reading documents; question indexes are explicitly attached to the source document containing the answer; the French recording presents the listening documents in the same order; writing, oral tasks and official timing remain available. In training, 0.8×, 0.9× and 1.0× rates are available; exam mode is fixed at 1.0×; each displayed listening document matches the corresponding spoken segment."
+  },
+  {
+    "name": "Short-answer grading rejects partial-word false positives",
+    "viewport": "desktop",
+    "covers": [
+      "exact normalized short-answer grading",
+      "word-boundary matching for accepted words",
+      "justification matching in true/false questions",
+      "no false credit for a single-letter substring"
+    ],
+    "description": "Verifies short answers are matched as complete words or phrases rather than arbitrary substrings.",
+    "steps": [
+      "Open a DELF exercise containing a one-letter accepted answer such as a platform letter",
+      "Enter a longer unrelated word that merely contains that letter",
+      "Submit the section",
+      "Replace it with the exact expected letter and submit again",
+      "Try a true/false justification using the full sentence from the document"
+    ],
+    "expected": "A substring inside an unrelated word receives no credit, the exact answer is accepted, and a full quoted justification is accepted when it contains the complete expected phrase."
+  },
+  {
+    "name": "A1.2 mastery and saved writing are kept separate from activity completion",
+    "viewport": "mobile",
+    "covers": [
+      "A1.2 draft persistence",
+      "A1.2 mastery threshold of 80 percent",
+      "practice quiz does not imply mastery",
+      "legacy A1.2 activity completion preserved",
+      "separate completed and mastered progress",
+      "persistent mobile bottom navigation on small screens",
+      "safe-area spacing for devices with home indicators",
+      "accessible labels and current-page state for quick navigation"
+    ],
+    "description": "Verifies completing an activity or quick quiz does not incorrectly mark a unit as mastered, while an 80-percent mastery test does.",
+    "steps": [
+      "Open A1.2 Unit 1 and write a short answer",
+      "Switch to Unit 2 and return to Unit 1",
+      "Confirm the Unit 1 writing draft is restored",
+      "Complete the quick quiz with full marks",
+      "Confirm the unit is not marked mastered solely by the quick quiz",
+      "Pass the mastery test with at least 80 percent",
+      "Confirm the unit now appears in the mastered count",
+      "At a mobile viewport, confirm the five-item navigation bar remains visible at the bottom and does not cover lesson controls",
+      "Confirm the content can scroll above the navigation bar, including on a device with a bottom safe area",
+      "Use keyboard focus to reach each navigation item and verify the active section is announced"
+    ],
+    "expected": "The saved draft returns, quick-practice marks remain distinct from mastery, and only the 80-percent mastery assessment adds a new mastered unit. Older completion markers remain visible as completion rather than mastery. On mobile, the five primary destinations remain reachable in a fixed bottom bar with adequate touch targets and safe-area spacing; content remains scrollable above it, and each item exposes an accessible label and current-page state."
+  },
+  {
+    "name": "Learner writing drafts and assessment history persist",
+    "viewport": "desktop",
+    "covers": [
+      "A1.3 writing draft persistence",
+      "DELF writing draft persistence",
+      "latest result versus best result",
+      "attempt history",
+      "SRS cross-device latest-answer merge",
+      "A2 final assessment question count matches its ten units",
+      "B1 final assessment question count matches its six units",
+      "C1 learning journey accurately reflects eight advanced lessons",
+      "C1 critical reading and source evaluation lesson",
+      "C1 structured oral presentation and debate lesson",
+      "C1 advanced cohesion and syntax lesson",
+      "DALF C1 simplified practice subject is labelled transparently"
+    ],
+    "description": "Verifies course and DELF writing are retained and assessment history can distinguish the newest attempt from the best score.",
+    "steps": [
+      "Open an A1.3 writing task and enter a draft",
+      "Leave the unit and return to it",
+      "Confirm the text remains",
+      "Open a DELF A1 mock writing task and enter a draft",
+      "Return to the mock and confirm the text remains",
+      "Submit two assessment attempts with different scores",
+      "Confirm the latest attempt and best score are both retained in the learner record",
+      "Open the A2 course final assessment and confirm it states that the test contains 30 questions",
+      "Open the B1 course final assessment and confirm it states that the test contains 18 questions",
+      "Open the C1 station in the learning journey and confirm it lists eight advanced lessons",
+      "Open C1 lessons 6, 7, and 8 and verify critical reading, oral debate, and advanced cohesion practice are available",
+      "Open the DALF C1 practice area and confirm the available subject is explicitly labelled as a simplified training format"
+    ],
+    "expected": "Both writing drafts are restored, every assessment attempt is retained, the latest attempt is distinct from the best score, and a newer review action is not overwritten by an older SRS state. The A2 final assessment description states 30 questions (three per each of ten units), and the B1 final assessment description states 18 questions (three per each of six units). The C1 journey station describes eight advanced lessons; lessons 6–8 provide critical reading, oral debate, and advanced cohesion practice. The DALF C1 area identifies its available subject as a simplified training format rather than a full official-equivalent mock."
+  },
+  {
+    "name": "Teacher and AI progress reports distinguish completion from mastery",
+    "viewport": "desktop",
+    "covers": [
+      "teacher A1.2 completion and mastery counts",
+      "teacher A1.3 mastery count",
+      "teacher average over mastery assessments only",
+      "attempt count",
+      "AI tutor learner profile",
+      "teacher privacy boundary",
+      "original audio playback",
+      "copyright-protected textbook audio hidden in public lessons",
+      "DELF A1 preparation textbook audio hidden in public exam area",
+      "independently authored A1.2 podcast audio remains available"
+    ],
+    "description": "Verifies the teacher and AI tutor use meaningful mastery metrics, preserve private learner writing, and keep original audio available.",
+    "steps": [
+      "Sign in as a student and complete an activity without passing mastery in A1.2",
+      "Pass one A1.2 mastery test and one A1.3 mastery test",
+      "Open the AI teacher profile and compare completion and mastery indicators",
+      "Open the teacher dashboard from an approved teacher account",
+      "Review unit mastery, attempt count, and skill indicators for the linked student",
+      "Confirm writing text and voice recordings are not shown in the roster",
+      "Open an A1 lesson that previously displayed Entre Nous original audio and confirm the protected textbook audio panel and download links are absent",
+      "Open the DELF A1 preparation area and confirm its protected textbook audio panel and download links are absent",
+      "Open an existing A1.2 podcast and play its original audio"
+    ],
+    "expected": "Activity completion and mastery are shown separately, averages use mastery-unit assessments, attempts are not confused with mastered units, the roster contains only aggregate signals, and the original audio remains playable. Protected Entre Nous recordings and download links are not rendered in public lessons or the DELF A1 preparation area, while separately authored A1.2 podcast audio remains available."
+  },
+  {
+    "name": "Voice settings reveal non-French system voices for preview",
+    "viewport": "mobile",
+    "covers": [
+      "show other browser-provided system voices",
+      "preview non-French voices without assigning them as French course voices",
+      "retain French-only voice selection for French learning"
+    ],
+    "description": "Verifies learners can expand the voice settings to inspect and preview non-French voices exposed by the browser while French course voice selection remains French-only.",
+    "steps": [
+      "Open the voice settings panel",
+      "Tap the button to show other voices from the phone",
+      "Confirm non-French voice names and language codes are listed when the browser provides them",
+      "Play a sample of one listed non-French voice",
+      "Confirm the French main and second voice selectors remain limited to French voices"
+    ],
+    "expected": "The expanded section displays and previews available non-French voices, while the platform-wide main and second voice selectors continue to use French voices only."
+  },
+  {
+    "name": "A1 articles use elision and distinct plural distractors",
+    "sanity": false,
+    "viewport": "desktop",
+    "covers": [
+      "A1 article elision for école and hôtel",
+      "three distinct options per gender-and-number question",
+      "correct answer index follows shuffled options in questions 25 to 50"
+    ],
+    "description": "Verifies the existing A1 gender-and-number quiz accepts l’ for école and hôtel and never displays duplicate options in one question.",
+    "steps": [
+      "Open the lesson 'أدوات التعريف والجنس والعدد'",
+      "Open its 50-question quiz",
+      "For '___ école', choose l’ and submit",
+      "For '___ hôtel', choose l’ and submit",
+      "Inspect the remaining questions and compare the three choices within each question"
+    ],
+    "expected": "Both elision questions accept l’ as correct, each question shows three distinct choices, and questions 25–50 preserve the correct answer after their choices are shuffled."
+  },
+  {
+    "name": "Lesson sequence and related podcast appear before general podcast shortcuts",
+    "viewport": "desktop",
+    "covers": [
+      "course lesson list before general learning shortcuts",
+      "lesson objectives, vocabulary, grammar, examples, and practice sequence",
+      "one relevant lesson-linked podcast episode",
+      "quiz remains accessible after lesson content"
+    ],
+    "description": "Verifies the lesson area is presented ahead of the general podcast shortcuts and the gender-and-number lesson links to its relevant existing episode.",
+    "steps": [
+      "Open the home dashboard and compare the next-lessons panel with the general learning shortcuts",
+      "Open 'أدوات التعريف والجنس والعدد' and open the detailed lesson view",
+      "Confirm objectives appear before vocabulary, grammar, examples, and practice",
+      "Open lesson details across all levels and verify each of the 43 lessons contains eight added examples alongside its original examples",
+      "Open the linked episode and confirm it is episode 18, 'Les couleurs'",
+      "Return to the lesson and open its quiz"
+    ],
+    "expected": "The course lesson panel precedes the general podcast shortcuts, the lesson sections appear in the requested learning order, and its single related podcast link opens existing episode 18 without creating new audio or questions."
+  },
+  {
+    "name": "Podcast opening questions shuffle without losing the answer mapping",
+    "viewport": "desktop",
+    "covers": [
+      "B1 opening podcast question option shuffling",
+      "B2 opening podcast question option shuffling",
+      "opening question answer index remains correct after shuffling",
+      "Pré-A1 and C1 podcast level filters",
+      "dynamic podcast episode count"
+    ],
+    "description": "Verifies the opening question choices are shuffled in both the spoken script and visible episode view while the correct answer remains mapped correctly.",
+    "steps": [
+      "Open podcast episode 51 (B1) and inspect its opening question choices",
+      "Play the episode through the answer reveal and confirm the correct choice is identified",
+      "Open podcast episode 100 (B2) and repeat the check",
+      "Open episode 101 and episode 116 and confirm both are available",
+      "Open the transcript and hide, then show, the Arabic translation for every supplied dialogue line",
+      "Use the level filter to select Pré-A1 and C1",
+      "Confirm the total episode count and next-episode control use the current episode list length"
+    ],
+    "expected": "B1 and B2 opening choices are deterministically shuffled in the display and spoken script, the answer reveal still points to the original correct answer, both added level filters are available, episodes 101–116 are included, every supplied dialogue line has its matching Arabic translation with a hide/show control, and counts/navigation use the episode array length."
+  },
+  {
+    "name": "Voice settings are opt-in, dismissible, and safe on mobile",
+    "viewport": "mobile",
+    "covers": [
+      "voice settings do not auto-open",
+      "voice settings open on request",
+      "Audrey Premium is the default main and second French voice when available",
+      "any available French voice can be selected for either podcast speaker",
+      "main and second voice preferences persist after reload",
+      "platform-wide speech synthesis uses the saved main and second voices",
+      "Escape key and close button dismiss voice settings",
+      "mobile floating audio control avoids bottom navigation and content"
+    ],
+    "description": "Verifies the voice picker defaults to Audrey Premium when available, allows either voice slot to use any French voice, and keeps both choices after reload while remaining dismissible and safe on mobile.",
+    "steps": [
+      "Load the app without opening voice settings",
+      "Confirm the voice modal stays closed",
+      "Open voice settings from the settings control",
+      "When Audrey (Premium) is available, confirm it is selected for both the main and second voice by default",
+      "Choose an available French voice for the main slot and choose an available French voice for the second slot, without relying on gender or name",
+      "Save the choices and play a generated podcast dialogue plus a French lesson pronunciation sample",
+      "Refresh the page, reopen voice settings, and confirm both selected voices and the saved rate are restored",
+      "Press Escape to close the dialog, reopen it, and close it with the close button",
+      "At a mobile viewport, confirm the floating settings control stays above bottom navigation and does not cover lesson controls"
+    ],
+    "expected": "When the browser exposes Audrey (Premium), it is preselected for both podcast roles and is the default French speech voice across the platform. Either voice slot can be assigned any available French voice; generated podcasts use the saved main voice for Julien and the saved second voice for Nour, and the global saved voice is used for lessons and other speech-synthesis audio. Saving survives a page refresh. The modal remains closed on first load, opens only on request, closes with Escape or its close button, and the mobile control does not overlap navigation or lesson controls."
+  }
+]
