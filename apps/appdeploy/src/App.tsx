@@ -1521,7 +1521,7 @@ export default function App() {
       return { q: `ما معنى ${word.fr}؟`, options, answer, explain: `المعنى الصحيح هو «${word.ar}». اربط المفردة الفرنسية بمعناها العربي، ثم استخدمها في جملة قصيرة.` };
     });
     return [...lesson.questions, ...vocabularyQuestions];
-  }, [lesson, examMode, selectedTrack, examSub]);
+  }, [lesson, examMode, selectedTrack, examSub, GENDER_NUMBER_QUIZ]);
   const isAr = lang === 'ar';
   const direction = isAr ? 'rtl' : 'ltr';
   const doneCount = lessons.filter(item => progress[item.id] === 1).length;
