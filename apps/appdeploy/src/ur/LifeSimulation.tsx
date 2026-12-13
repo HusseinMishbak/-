@@ -1,4 +1,5 @@
 import { useMemo, useRef, useState } from 'react';
+import { api } from '@appdeploy/client';
 import {
   ArrowRight, CheckCircle2, ChevronLeft, Clock3, MessageCircle,
   RotateCcw, Sparkles, Volume2, XCircle,
@@ -365,6 +366,9 @@ export default function LifeSimulation() {
   const [turnResults, setTurnResults] = useState<Array<{ turnIndex: number; choice: LifeChoice }>>([]);
   const [typedAnswer, setTypedAnswer] = useState('');
   const [typedNotice, setTypedNotice] = useState('');
+  const [aiReview, setAiReview] = useState('');
+  const [aiError, setAiError] = useState('');
+  const [aiBusy, setAiBusy] = useState(false);
   const [finished, setFinished] = useState(false);
   const completionSaved = useRef(false);
   const processedTurns = useRef(new Set<number>());
@@ -383,6 +387,9 @@ export default function LifeSimulation() {
     setTurnResults([]);
     setTypedAnswer('');
     setTypedNotice('');
+    setAiReview('');
+    setAiError('');
+    setAiBusy(false);
     setFinished(false);
     completionSaved.current = false;
     processedTurns.current.clear();
@@ -394,12 +401,16 @@ export default function LifeSimulation() {
     setFinished(false);
     setTypedAnswer('');
     setTypedNotice('');
+    setAiReview('');
+    setAiError('');
   };
 
   const choose = (choice: LifeChoice) => {
     setSelected(choice);
     setTypedNotice('');
     setTypedAnswer('');
+    setAiReview('');
+    setAiError('');
   };
 
   const checkTypedAnswer = () => {
@@ -414,6 +425,49 @@ export default function LifeSimulation() {
       return;
     }
     setTypedNotice('لم نطابق العبارة حرفياً مع النماذج المحفوظة. هذا لا يعني بالضرورة أنها خاطئة؛ يمكنك تجربة صياغة أخرى أو مقارنة الخيارات المتاحة.');
+  };
+
+  const reviewWithAiTeacher = async () => {
+    if (!activeScenario || !activeTurn || !typedAnswer.trim() || aiBusy) return;
+    const learnerText = typedAnswer.trim().slice(0, 600);
+    const context = [
+      'أنت الآن مصحح لغوي لرد واحد في محاكاة موقف حياتي فرنسي، وليس محادثة مفتوحة.',
+      'لا تواصل الحوار ولا تطرح سؤالاً جديداً. لا تمنح درجة DELF ولا تقيّم الطالب على شبكة امتحان كاملة.',
+      'افهم المعنى الذي قصده الطالب أولاً، واقبل أي إعادة صياغة فرنسية صحيحة وطبيعية حتى لو اختلفت عن الجملة النموذجية.',
+      'قيّم: هل الرد ينجز المهمة؟ هل القواعد وأدوات التعريف وحروف الجر طبيعية؟ هل مستوى اللغة مناسب؟',
+      'أجب بالعربية في أربعة أسطر قصيرة: (1) الحكم: مناسب / مفهوم مع تحسين / يحتاج تصحيحاً، (2) سبب محدد، (3) صياغة طبيعية محسّنة بالفرنسية، (4) قاعدة واحدة أو تعبير مفيد.',
+      'إن كان رد الطالب صحيحاً، قل ذلك بوضوح ولا تخترع خطأ. لا تقدّم نصيحة طبية أو إدارية أو مهنية؛ هذا تدريب لغوي فقط.',
+      'الموقف: ' + activeScenario.title + ' — ' + activeScenario.french + '.',
+      'المكان: ' + activeScenario.setting + '. المستوى: ' + activeScenario.level + '.',
+      'كلام الطرف الآخر: ' + activeTurn.incomingFr + ' (' + activeTurn.incomingAr + ').',
+      'المهمة: ' + activeTurn.taskAr + '. المعنى المستهدف: ' + activeTurn.modelMeaning + '.',
+      'لا تستخدم أي معلومات خارج هذه المهمة لتقييم الطالب.',
+    ].join('\\n');
+    setAiBusy(true);
+    setAiReview('');
+    setAiError('');
+    try {
+      const response = await api.post('/api/ai-teacher', {
+        mode: 'correct',
+        style: 'ar',
+        level: activeScenario.level,
+        messages: [{ role: 'user', content: learnerText }],
+        context,
+      });
+      const reply = String(response.data?.reply || '').trim();
+      if (!reply) setAiError('لم يصل تعليق من المدرّس الذكي. حاول مرة أخرى.');
+      else setAiReview(reply);
+    } catch (error) {
+      const status = (error as { response?: { status?: number } })?.response?.status;
+      const details = JSON.stringify((error as { response?: { data?: unknown } })?.response?.data ?? '');
+      setAiError(status === 401
+        ? 'يتطلب تحليل الرد تسجيل الدخول إلى حساب UR.'
+        : status === 429
+          ? (/Too many/i.test(details) ? 'أرسلت طلبات كثيرة خلال دقيقة واحدة. انتظر قليلاً ثم أعد المحاولة.' : 'وصلت إلى حد استخدام المدرّس الذكي حالياً.')
+          : 'تعذّر الوصول إلى المدرّس الذكي الآن. يمكنك متابعة التدريب بالخيارات المحفوظة.');
+    } finally {
+      setAiBusy(false);
+    }
   };
 
   const advance = () => {
@@ -441,6 +495,8 @@ export default function LifeSimulation() {
     setSelected(null);
     setTypedAnswer('');
     setTypedNotice('');
+    setAiReview('');
+    setAiError('');
   };
 
   if (activeScenario && finished) {
@@ -561,9 +617,17 @@ export default function LifeSimulation() {
                 </div>
                 <div className="life-free-response">
                   <label htmlFor="life-free-answer">أو اكتب ردك بنفسك بالفرنسية</label>
-                  <div className="life-free-response-row"><input id="life-free-answer" type="text" lang="fr" dir="ltr" value={typedAnswer} onChange={event => { setTypedAnswer(event.target.value); setTypedNotice(''); }} onKeyDown={event => { if (event.key === 'Enter') checkTypedAnswer(); }} placeholder="Écris ta réponse en français…" /><button type="button" onClick={checkTypedAnswer} disabled={!typedAnswer.trim()}>تحقق</button></div>
+                  <div className="life-free-response-row"><input id="life-free-answer" type="text" lang="fr" dir="ltr" value={typedAnswer} onChange={event => { setTypedAnswer(event.target.value); setTypedNotice(''); setAiReview(''); setAiError(''); }} onKeyDown={event => { if (event.key === 'Enter') checkTypedAnswer(); }} placeholder="Écris ta réponse en français…" /><button type="button" onClick={checkTypedAnswer} disabled={!typedAnswer.trim()}>مطابقة سريعة</button></div>
                   {typedNotice && <p className="life-typed-notice" role="status">{typedNotice}</p>}
-                  <small>التحقق الكتابي يطابق الجملة مع عبارات ونماذج محفوظة؛ لا يدّعي تقييم كل صياغة حرة أو الحكم على صحتها دلالياً.</small>
+                  <div className="life-ai-review-actions">
+                    <button type="button" className="life-ai-review-button" onClick={reviewWithAiTeacher} disabled={!typedAnswer.trim() || aiBusy}>
+                      {aiBusy ? <><span className="life-ai-spinner" /> يجري التحليل…</> : <><Sparkles size={15} /> حلّل ردي مع المدرّس الذكي</>}
+                    </button>
+                    <small>تحليل اختياري يستخدم رسالة واحدة من حصة المدرّس الذكي. يرسل ردك الحالي وسياق المهمة فقط.</small>
+                  </div>
+                  {aiError && <p className="life-ai-error" role="alert">{aiError}</p>}
+                  {aiReview && <article className="life-ai-review-result" aria-live="polite"><div><Sparkles size={16} /><strong>مراجعة المدرّس الذكي</strong></div><p>{aiReview}</p></article>}
+                  <small>المطابقة السريعة تقارن بالنماذج المحفوظة فقط. تحليل المدرّس الذكي يفحص المعنى والصياغة ويمكنه قبول رد صحيح مختلف.</small>
                 </div>
               </>
             ) : (
