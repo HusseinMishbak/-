@@ -129,6 +129,11 @@ assert.ok(app.includes("id: 'life-simulation'") && app.includes("section === 'li
 assert.ok(mobile.includes("['life-simulation', '🗣️', 'المحاكاة'"), 'Mobile quick navigation must contain simulation');
 assert.ok(appCss.includes('grid-template-columns: repeat(6, minmax(0, 1fr));'), 'Mobile tab bar must account for six tabs');
 assert.ok(lifeText.includes('completionSaved.current') && lifeText.includes('processedTurns.current.has(turnIndex)'), 'Completion and turn scoring must be protected from duplicate clicks');
+assert.ok(lifeText.includes("quality === 'great' ? 10 : quality === 'okay' ? 7 : 0"), 'Score weights must be 10 / 7 / 0 for great / okay / weak answers');
+assert.ok(lifeText.includes("speak(selected.fr, 0.84, 'X')"), 'Learner reply playback must use the primary French voice');
+assert.ok(lifeText.includes('speak(activeTurn.incomingFr, 0.84, activeTurn.speaker)'), 'Other speaker playback must use the configured character voice');
+const trackingFunction = tracker.slice(tracker.indexOf('export function recordLifeSimulation'), tracker.indexOf('export function recordMemoryReview'));
+assert.ok(trackingFunction.includes('attempts:') && trackingFunction.includes('bestScore:') && trackingFunction.includes('lastScore:') && trackingFunction.includes('turns:'), 'Only compact scenario progress fields should be persisted');
 assert.ok(lifeText.includes('addVocabWord(fr, ar, activeScenario.level, \'life-simulation\')'), 'Scenario vocabulary must be added to the learner vocabulary library after completion');
 assert.ok(lifeText.includes('turnResults.map(result =>'), 'The completed session must provide a dialogue recap');
 assert.ok(lifeText.includes('normalizeAnswer(candidate) === value'), 'Typed answers must be matched only against explicit accepted examples');
