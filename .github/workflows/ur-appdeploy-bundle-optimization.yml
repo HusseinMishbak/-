@@ -1,0 +1,45 @@
+name: UR AppDeploy Bundle Optimization
+
+on:
+  push:
+    branches:
+      - feat/ur-bundle-optimization
+    paths:
+      - '.github/workflows/ur-appdeploy-bundle-optimization.yml'
+      - 'apps/appdeploy/package.json'
+      - 'apps/appdeploy/vite.config.ts'
+      - 'apps/appdeploy/index.html'
+      - 'apps/appdeploy/src/**'
+      - 'apps/appdeploy/tests/**'
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: apps/appdeploy
+    steps:
+      - name: Checkout optimization branch
+        uses: actions/checkout@v4
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install Vite 8 application dependencies
+        run: npm install --no-audit --no-fund --no-progress
+      - name: Build with the CI-only AppDeploy adapter
+        env:
+          UR_CI_APPDEPLOY_STUB: 'true'
+        run: npm run build
+      - name: Verify the generated distribution and entry budget
+        run: node tests/validate-build-artifact.mjs dist
+      - name: Install isolated browser test runtime
+        run: npm install --no-save --no-audit --no-fund playwright
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Run desktop, mobile and deferred-content journeys
+        run: node tests/ur-learner-journey.e2e.mjs
