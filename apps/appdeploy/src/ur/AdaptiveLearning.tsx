@@ -88,7 +88,11 @@ export default function AdaptiveLearning({
         <article className="adaptive-evidence-card">
           <span>نتائج الدروس</span>
           <strong>{plan.lessonAverage == null ? '—' : plan.lessonAverage + '%'}</strong>
-          <small>{plan.lessonAttempts ? plan.lessonAttempts + ' محاولة مسجلة' : 'لا توجد محاولات مسجلة'}</small>
+          <small>{plan.lessonAttempts
+            ? plan.lessonEvidenceLabel === 'best-scores'
+              ? plan.lessonAttempts + ' درس له نتيجة محفوظة'
+              : plan.lessonAttempts + ' محاولة مسجلة'
+            : 'لا توجد نتائج محفوظة'}</small>
         </article>
         <article className="adaptive-evidence-card">
           <span>ذاكرة مستحقة</span>
