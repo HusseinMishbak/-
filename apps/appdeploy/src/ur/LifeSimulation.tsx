@@ -372,6 +372,8 @@ export default function LifeSimulation() {
   const [finished, setFinished] = useState(false);
   const completionSaved = useRef(false);
   const processedTurns = useRef(new Set<number>());
+  const typedAnswerRef = useRef('');
+  const aiRequestId = useRef(0);
 
   const activeScenario = SCENARIOS.find(scenario => scenario.id === activeId) || null;
   const activeTurn = activeScenario?.turns[turnIndex] || null;
@@ -386,6 +388,8 @@ export default function LifeSimulation() {
     setSelected(null);
     setTurnResults([]);
     setTypedAnswer('');
+    typedAnswerRef.current = '';
+    aiRequestId.current += 1;
     setTypedNotice('');
     setAiReview('');
     setAiError('');
@@ -400,6 +404,9 @@ export default function LifeSimulation() {
     setSelected(null);
     setFinished(false);
     setTypedAnswer('');
+    typedAnswerRef.current = '';
+    aiRequestId.current += 1;
+    setAiBusy(false);
     setTypedNotice('');
     setAiReview('');
     setAiError('');
@@ -409,6 +416,9 @@ export default function LifeSimulation() {
     setSelected(choice);
     setTypedNotice('');
     setTypedAnswer('');
+    typedAnswerRef.current = '';
+    aiRequestId.current += 1;
+    setAiBusy(false);
     setAiReview('');
     setAiError('');
   };
@@ -430,6 +440,7 @@ export default function LifeSimulation() {
   const reviewWithAiTeacher = async () => {
     if (!activeScenario || !activeTurn || !typedAnswer.trim() || aiBusy) return;
     const learnerText = typedAnswer.trim().slice(0, 600);
+    const requestId = ++aiRequestId.current;
     const context = [
       'أنت الآن مصحح لغوي لرد واحد في محاكاة موقف حياتي فرنسي، وليس محادثة مفتوحة.',
       'لا تواصل الحوار ولا تطرح سؤالاً جديداً. لا تمنح درجة DELF ولا تقيّم الطالب على شبكة امتحان كاملة.',
@@ -455,9 +466,12 @@ export default function LifeSimulation() {
         context,
       });
       const reply = String(response.data?.reply || '').trim();
-      if (!reply) setAiError('لم يصل تعليق من المدرّس الذكي. حاول مرة أخرى.');
-      else setAiReview(reply);
+      if (requestId === aiRequestId.current && typedAnswerRef.current.trim().slice(0, 600) === learnerText) {
+        if (!reply) setAiError('لم يصل تعليق من المدرّس الذكي. حاول مرة أخرى.');
+        else setAiReview(reply);
+      }
     } catch (error) {
+      if (requestId !== aiRequestId.current) return;
       const status = (error as { response?: { status?: number } })?.response?.status;
       const details = JSON.stringify((error as { response?: { data?: unknown } })?.response?.data ?? '');
       setAiError(status === 401
@@ -466,7 +480,7 @@ export default function LifeSimulation() {
           ? (/Too many/i.test(details) ? 'أرسلت طلبات كثيرة خلال دقيقة واحدة. انتظر قليلاً ثم أعد المحاولة.' : 'وصلت إلى حد استخدام المدرّس الذكي حالياً.')
           : 'تعذّر الوصول إلى المدرّس الذكي الآن. يمكنك متابعة التدريب بالخيارات المحفوظة.');
     } finally {
-      setAiBusy(false);
+      if (requestId === aiRequestId.current) setAiBusy(false);
     }
   };
 
@@ -488,6 +502,9 @@ export default function LifeSimulation() {
     setTurnIndex(nextTurn);
     setSelected(null);
     setTypedAnswer('');
+    typedAnswerRef.current = '';
+    aiRequestId.current += 1;
+    setAiBusy(false);
     setTypedNotice('');
     setAiReview('');
     setAiError('');
@@ -496,6 +513,9 @@ export default function LifeSimulation() {
   const retry = () => {
     setSelected(null);
     setTypedAnswer('');
+    typedAnswerRef.current = '';
+    aiRequestId.current += 1;
+    setAiBusy(false);
     setTypedNotice('');
     setAiReview('');
     setAiError('');
@@ -619,7 +639,7 @@ export default function LifeSimulation() {
                 </div>
                 <div className="life-free-response">
                   <label htmlFor="life-free-answer">أو اكتب ردك بنفسك بالفرنسية</label>
-                  <div className="life-free-response-row"><input id="life-free-answer" type="text" lang="fr" dir="ltr" value={typedAnswer} onChange={event => { setTypedAnswer(event.target.value); setTypedNotice(''); setAiReview(''); setAiError(''); }} onKeyDown={event => { if (event.key === 'Enter') checkTypedAnswer(); }} placeholder="Écris ta réponse en français…" /><button type="button" onClick={checkTypedAnswer} disabled={!typedAnswer.trim()}>مطابقة سريعة</button></div>
+                  <div className="life-free-response-row"><input id="life-free-answer" type="text" lang="fr" dir="ltr" maxLength={600} value={typedAnswer} onChange={event => { typedAnswerRef.current = event.target.value; setTypedAnswer(event.target.value); setTypedNotice(''); setAiReview(''); setAiError(''); }} onKeyDown={event => { if (event.key === 'Enter') checkTypedAnswer(); }} placeholder="Écris ta réponse en français…" /><button type="button" onClick={checkTypedAnswer} disabled={!typedAnswer.trim()}>مطابقة سريعة</button></div>
                   {typedNotice && <p className="life-typed-notice" role="status">{typedNotice}</p>}
                   <div className="life-ai-review-actions">
                     <button type="button" className="life-ai-review-button" onClick={reviewWithAiTeacher} disabled={!typedAnswer.trim() || aiBusy}>
