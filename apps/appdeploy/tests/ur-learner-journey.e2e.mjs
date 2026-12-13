@@ -143,6 +143,7 @@ try {
   assert.equal(progressDashboardRequests.length, 0, 'Initial app load must not fetch the progress dashboard chunk');
 
   // My Path → adaptive recommendations based on the seeded learner record.
+  // The home and course routes above are asserted as independent lazy chunks.
   await page.locator('.nav-item').filter({ hasText: 'مساري وتقدّمي' }).click();
   page.setDefaultTimeout(12000);
   page.setDefaultNavigationTimeout(15000);
