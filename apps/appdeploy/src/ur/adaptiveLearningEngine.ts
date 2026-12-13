@@ -15,7 +15,7 @@ export type AdaptiveState = {
   days?: string[];
 };
 
-export type AdaptiveActionType = 'memory' | 'review' | 'lesson' | 'life' | 'pronunciation' | 'delf' | 'placement' | 'course';
+export type AdaptiveActionType = 'memory' | 'review' | 'flashcards' | 'lesson' | 'life' | 'pronunciation' | 'placement' | 'course';
 
 export type AdaptiveAction = {
   id: string;
@@ -131,7 +131,23 @@ function getWeeklyMinutes(minutes: Record<string, number> | undefined, now: Date
   return Math.round(total);
 }
 
-function nextActions(signals: Omit<AdaptivePlan, 'recommendations' | 'sessionMinutes' | 'explanation' | 'evidenceLabel' | 'evidenceSources'>): AdaptiveAction[] {
+type AdaptiveSignals = Pick<AdaptivePlan,
+  | 'level'
+  | 'lessonAverage'
+  | 'lessonAttempts'
+  | 'lessonEvidenceLabel'
+  | 'weakLessonId'
+  | 'weakLessonAverage'
+  | 'reviewDue'
+  | 'memoryDue'
+  | 'weakWords'
+  | 'lifeAverage'
+  | 'lifeScenarios'
+  | 'pronunciationAverage'
+  | 'pronunciationAttempts'
+>;
+
+function nextActions(signals: AdaptiveSignals): AdaptiveAction[] {
   const actions: AdaptiveAction[] = [];
   const add = (action: AdaptiveAction) => {
     if (actions.length < 3 && !actions.some(existing => existing.type === action.type)) actions.push(action);
@@ -156,6 +172,16 @@ function nextActions(signals: Omit<AdaptivePlan, 'recommendations' | 'sessionMin
       title: 'معالجة الأخطاء التي حان موعدها',
       reason: 'طابور المراجعة يحتوي ' + signals.reviewDue + ' سؤالاً مستحقاً. إعادة المحاولة تساعد على تثبيت التصحيح.',
       duration,
+    });
+  }
+
+  if (signals.weakWords >= 3) {
+    add({
+      id: 'weak-flashcards',
+      type: 'flashcards',
+      title: 'مراجعة مفردات تتكرر فيها الأخطاء',
+      reason: 'يوجد ' + signals.weakWords + ' مفردات لها سجل أخطاء وما زالت في مستوى تذكّر منخفض. استخدم بطاقات المفردات لاستعادتها.',
+      duration: 8,
     });
   }
 
@@ -270,6 +296,7 @@ export function buildAdaptivePlan(state: AdaptiveState, now = new Date()): Adapt
     lessons.attempts > 0,
     memoryRecords.length > 0,
     Object.keys(state.review || {}).length > 0,
+    Object.keys(state.srsMeta || {}).length > 0,
     lifeValues.length > 0,
     pronAttempts > 0,
     Object.keys(state.minutes || {}).length > 0,
