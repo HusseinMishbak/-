@@ -1,0 +1,32 @@
+.subl { margin: 18px 0 8px; }
+.subl-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 14px; margin-bottom: 10px; }
+.subl-head b { font-size: 1.05rem; }
+.subl-head small { color: var(--orr-muted, #66758b); font-size: max(12px, 0.85em); }
+.subl-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+.subl-card { display: flex; flex-direction: column; gap: 6px; text-align: right; padding: 14px; border-radius: 14px; border: 1px solid var(--orr-border, #e3e9f1); background: var(--orr-surface, var(--ur-white)); color: inherit; font: inherit; cursor: pointer; }
+.subl-card:hover, .subl-card:focus-visible { border-color: var(--orr-primary, var(--ur-blue-700)); box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15); outline: none; }
+.subl-card.done { border-color: rgba(22, 163, 74, 0.5); }
+.subl-id { align-self: flex-start; font-weight: 700; font-size: 0.8rem; padding: 2px 8px; border-radius: 999px; background: var(--orr-primary-soft, #edf3fb); color: var(--orr-primary, var(--ur-blue-700)); }
+.subl-card.done .subl-id { background: rgba(22, 163, 74, 0.12); color: var(--ur-success-700); }
+.subl-card small { font-size: max(12px, 0.85em); color: var(--orr-muted, #66758b); line-height: 1.5; }
+.subl-bar { display: block; height: 6px; border-radius: 999px; background: rgba(100, 116, 139, 0.18); overflow: hidden; }
+.subl-bar i { display: block; height: 100%; background: var(--orr-primary, var(--ur-blue-700)); border-radius: inherit; }
+.subl-card.done .subl-bar i { background: var(--ur-success); }
+.subl-meta { font-weight: 600; }
+@media (max-width: 700px) { .subl-grid { grid-template-columns: minmax(0, 1fr); } }
+.subl-item { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.subl-item .subl-card { flex: 1; }
+.subl-exam { align-self: stretch; padding: 8px 12px; border-radius: 10px; border: 1px dashed var(--orr-primary, var(--ur-blue-700)); background: transparent; color: var(--orr-primary, var(--ur-blue-700)); font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; }
+.subl-exam:hover, .subl-exam:focus-visible { background: var(--orr-primary-soft, #edf3fb); outline: none; }
+.subl-exam.ok { border-style: solid; border-color: rgba(22, 163, 74, 0.5); color: var(--ur-success-700); }
+
+/* حد أدنى لحجم الخط: 12px لكل النصوص الصغيرة */
+.app-shell .section-kicker { font-size: 13px; }
+.app-shell small, .app-shell .stat-card small { font-size: max(12px, 0.85em); }
+.app-shell .account-ribbon span, .app-shell .account-ribbon button { font-size: 13px; }
+
+/* صفحة الدروس على الهاتف: بطاقات المستويات في شريط أفقي بدل عمود طويل */
+@media (max-width: 700px) {
+  .app-shell .track-grid { display: flex; overflow-x: auto; gap: 10px; padding-bottom: 6px; scroll-snap-type: x mandatory; -webkit-overflow-scrolling: touch; min-width: 0; max-width: 100%; }
+  .app-shell .track-grid > .track-card { flex: 0 0 78%; scroll-snap-align: start; min-width: 0; }
+}

@@ -1,0 +1,16 @@
+{
+  "methods": [
+    "email"
+  ],
+  "headline": "منصة أور لتعلم الفرنسية",
+  "subtitle": "أدخل بريدك الإلكتروني وسنرسل إليك رابط دخول آمن",
+  "style": {
+    "mode": "light",
+    "accentColor": "#2563eb",
+    "backgroundColor": "#eff6ff",
+    "panelColor": "#ffffff",
+    "textColor": "#172554",
+    "fontFamily": "Inter, system-ui, sans-serif",
+    "borderRadius": 16
+  }
+}
