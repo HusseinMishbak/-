@@ -121,11 +121,13 @@ try {
   const progressDashboardRequests = [];
   const homeScreenRequests = [];
   const courseScreenRequests = [];
+  const lessonScreenRequests = [];
   page.on('request', request => {
     if (/vocabularyLibrary/i.test(request.url())) lazyVocabularyRequests.push(request.url());
     if (/ProgressDashboard/i.test(request.url())) progressDashboardRequests.push(request.url());
     if (/HomeScreen/i.test(request.url())) homeScreenRequests.push(request.url());
     if (/CourseScreen/i.test(request.url())) courseScreenRequests.push(request.url());
+    if (/LessonScreen/i.test(request.url())) lessonScreenRequests.push(request.url());
   });
 
   await page.goto(origin, { waitUntil: 'domcontentloaded' });
@@ -136,6 +138,10 @@ try {
   await page.locator('.track-grid').waitFor();
   assert.ok(courseScreenRequests.length > 0, 'Opening the course route must fetch its extracted screen chunk');
   console.log('E2E: course screen loaded on route entry.');
+  await page.locator('.course-card').first().click();
+  await page.locator('.lesson-page').waitFor();
+  assert.ok(lessonScreenRequests.length > 0, 'Opening a lesson must fetch its extracted lesson screen chunk');
+  console.log('E2E: lesson screen loaded on route entry.');
   await page.locator('.nav-item').filter({ hasText: 'الرئيسية' }).click();
   await page.locator('.content-grid').waitFor();
 
