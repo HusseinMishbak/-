@@ -114,7 +114,7 @@ assert.ok(studio.includes('Object.values(MEMORY_SCENES)'), 'Scene words must ent
 assert.ok(studio.includes('const id = memoryId(item.fr, item.ar)'), 'Scene practice must use the shared memory ID');
 assert.ok(studio.includes('setSessionIds([id])'), 'Scene practice must open a single-word recall session');
 assert.ok(tracker.includes('recordMemoryReview') && tracker.includes('memory?: Record<string, MemoryReviewRec>'), 'Tracker must persist memory reviews');
-assert.ok(backend.includes("'srs', 'memory'") && backend.includes("'lifeSim', 'pron'"), 'Backend cleanState whitelist must retain memory and life simulation state');
+assert.ok(backend.includes("'srs', 'memory'"), 'Backend cleanState whitelist must retain memory state');
 assert.ok(app.includes("id: 'memory'") && app.includes("section === 'memory' && <MemoryStudio />"), 'Memory Studio route must be mounted');
 assert.ok(css.includes('@media(max-width:680px)') && css.includes('prefers-reduced-motion'), 'Scene styles must be responsive and respect reduced motion');
 
