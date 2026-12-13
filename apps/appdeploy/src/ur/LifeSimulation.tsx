@@ -267,7 +267,7 @@ const SCENARIOS: LifeScenario[] = [
         taskAr: 'قل إن لديك خبرة سنتين في خدمة العملاء.',
         modelMeaning: 'عملت سنتين في خدمة العملاء.',
         choices: [
-          { id: 'best', fr: 'J’ai travaillé deux ans dans le service à la clientèle.', ar: 'عملت سنتين في خدمة العملاء.', quality: 'great', accepted: ['J’ai deux ans d’expérience dans la relation client.'], feedback: 'تركيب واضح لذكر الخبرة ومدتها ومجالها.', replyFr: 'C’est intéressant. Quand seriez-vous disponible pour commencer ?', replyAr: 'هذا مثير للاهتمام. متى ستكون متاحاً للبدء؟' },
+          { id: 'best', fr: 'J’ai travaillé deux ans dans le service client.', ar: 'عملت سنتين في خدمة العملاء.', quality: 'great', accepted: ['J’ai deux ans d’expérience dans le service client.'], feedback: 'تركيب واضح لذكر الخبرة ومدتها ومجالها.', replyFr: 'C’est intéressant. Quand seriez-vous disponible pour commencer ?', replyAr: 'هذا مثير للاهتمام. متى ستكون متاحاً للبدء؟' },
           { id: 'okay', fr: 'J’ai de l’expérience avec les clients.', ar: 'لدي خبرة في التعامل مع العملاء.', quality: 'okay', feedback: 'صحيح، لكنه لا يوضح مدة الخبرة.', replyFr: 'D’accord. Quand seriez-vous disponible ?', replyAr: 'حسناً. متى ستكون متاحاً؟' },
           { id: 'weak', fr: 'Je travaille client deux année.', ar: 'تركيب غير صحيح.', quality: 'weak', feedback: 'استخدم «J’ai travaillé» للماضي، و«deux ans» للمدة.', replyFr: 'Depuis combien de temps avez-vous travaillé dans ce domaine ?', replyAr: 'منذ متى عملت في هذا المجال؟' },
         ],
@@ -479,7 +479,7 @@ export default function LifeSimulation() {
                     </div>
                   )}
                   <small>{result.choice.feedback}</small>
-                  <button type="button" className="life-recap-speak" onClick={() => speak(result.choice.fr, 0.84, turn.speaker)}><Volume2 size={14} /> استمع إلى ردك</button>
+                  <button type="button" className="life-recap-speak" onClick={() => speak(result.choice.fr, 0.84, 'X')}><Volume2 size={14} /> استمع إلى ردك</button>
                 </article>
               );
             })}
@@ -574,7 +574,7 @@ export default function LifeSimulation() {
                   <span>{pointsFor(selected.quality)} / 10 نقاط</span>
                 </div>
                 <p className="life-selected-answer" lang="fr" dir="ltr">{selected.fr}</p>
-                <button type="button" className="life-own-answer-audio" onClick={() => speak(selected.fr, 0.84, activeTurn.speaker)}><Volume2 size={14} /> استمع إلى ردك بالفرنسية</button>
+                <button type="button" className="life-own-answer-audio" onClick={() => speak(selected.fr, 0.84, 'X')}><Volume2 size={14} /> استمع إلى ردك بالفرنسية</button>
                 <p className="life-selected-meaning">{selected.ar}</p>
                 {typedNotice && <p className="life-typed-notice" role="status">{typedNotice}</p>}
                 <p className="life-feedback">{selected.feedback}</p>
