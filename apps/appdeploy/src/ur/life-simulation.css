@@ -117,3 +117,20 @@
  .life-complete-actions button{flex:1}
 }
 @media(prefers-reduced-motion:reduce){.life-scenario-card,.life-progress-track i,.life-choice{transition:none}}
+
+
+.life-own-answer-audio,.life-recap-speak{display:inline-flex;align-items:center;gap:6px;border:0;background:transparent;color:#4b61a9;padding:5px 0;font-size:11px;font-weight:800;cursor:pointer;justify-self:start}
+.life-recap{display:grid;gap:10px;border:1px solid var(--border,#e0e5ef);border-radius:16px;background:#fff;padding:16px}
+.life-recap>h3{margin:0 0 2px;font-size:17px}
+.life-recap-row{display:grid;gap:7px;border:1px solid var(--border,#e7ebf2);border-radius:12px;padding:12px}
+.life-recap-heading{display:flex;align-items:center;justify-content:space-between;font-size:11px;color:var(--muted,#667085)}
+.life-recap-heading b{font-size:11px}
+.life-recap-heading .recap-great{color:#16834b}
+.life-recap-heading .recap-okay{color:#936b17}
+.life-recap-heading .recap-weak{color:#a34848}
+.life-recap-task{margin:0;font-size:12px;color:var(--muted,#667085)}
+.life-recap-answer{margin:0;text-align:left;font-size:15px;font-weight:900;color:var(--navy,#25295b)}
+.life-recap-correction{display:grid;gap:3px;padding:8px 10px;border-radius:9px;background:#f4f6fb}
+.life-recap-correction span{font-size:10px;color:var(--muted,#667085);font-weight:800}
+.life-recap-correction strong{font-size:14px;color:#4056a2}
+.life-recap-row>small{font-size:11px;line-height:1.6;color:var(--muted,#667085)}
