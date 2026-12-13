@@ -35,7 +35,7 @@ export const MEMORY_SCENES: Record<MemorySceneKey, SceneDefinition> = {
       { id: 'room-door', fr: 'une porte', ar: 'باب', emoji: '🚪', level: 'A1', category: 'المنزل', context: 'تدخل من الباب إلى الغرفة وتغلقه عند الخروج.', exampleFr: 'Je ferme la porte.', exampleAr: 'أغلق الباب.', top: 57, left: 91 },
       { id: 'room-window', fr: 'une fenêtre', ar: 'نافذة', emoji: '🪟', level: 'A1', category: 'المنزل', context: 'تسمح النافذة بدخول الضوء والهواء.', exampleFr: 'J’ouvre la fenêtre le matin.', exampleAr: 'أفتح النافذة صباحاً.', top: 18, left: 19 },
       { id: 'room-sofa', fr: 'un canapé', ar: 'أريكة', emoji: '🛋️', level: 'A1', category: 'الأثاث', context: 'نجلس على الأريكة للراحة أو مشاهدة التلفاز.', exampleFr: 'Le livre est sur le canapé.', exampleAr: 'الكتاب على الأريكة.', top: 70, left: 48 },
-      { id: 'room-lamp', fr: 'une lampe', ar: 'مصباح', emoji: '🛋️', level: 'A1', category: 'الأثاث', context: 'يضيء المصباح الغرفة عندما يحل المساء.', exampleFr: 'J’allume la lampe.', exampleAr: 'أشغّل المصباح.', top: 34, left: 68 },
+      { id: 'room-lamp', fr: 'une lampe', ar: 'مصباح', emoji: '💡', level: 'A1', category: 'الأثاث', context: 'يضيء المصباح الغرفة عندما يحل المساء.', exampleFr: 'J’allume la lampe.', exampleAr: 'أشغّل المصباح.', top: 34, left: 68 },
       { id: 'room-table', fr: 'une table', ar: 'طاولة', emoji: '🪑', level: 'A1', category: 'الأثاث', context: 'نضع الكتب أو الطعام على الطاولة.', exampleFr: 'La tasse est sur la table.', exampleAr: 'الفنجان على الطاولة.', top: 77, left: 23 },
       { id: 'room-chair', fr: 'une chaise', ar: 'كرسي', emoji: '🪑', level: 'A1', category: 'الأثاث', context: 'نجلس على الكرسي أثناء القراءة أو تناول الطعام.', exampleFr: 'La chaise est près de la table.', exampleAr: 'الكرسي قرب الطاولة.', top: 67, left: 10 },
       { id: 'room-book', fr: 'un livre', ar: 'كتاب', emoji: '📕', level: 'A1', category: 'أشياء يومية', context: 'نقرأ الكتاب لتعلم شيء جديد أو للاستمتاع.', exampleFr: 'Je lis un livre.', exampleAr: 'أقرأ كتاباً.', top: 53, left: 42 },
@@ -87,8 +87,10 @@ export default function MemoryScenes({
 }) {
   const [activeScene, setActiveScene] = useState<MemorySceneKey>('room');
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [foundByScene, setFoundByScene] = useState<Record<MemorySceneKey, string[]>>({ room: [], kitchen: [], market: [] });
   const scene = MEMORY_SCENES[activeScene];
   const selected = scene.items.find(item => item.id === selectedId);
+  const foundCount = foundByScene[activeScene].length;
 
   const changeScene = (key: MemorySceneKey) => {
     setActiveScene(key);
@@ -103,7 +105,7 @@ export default function MemoryScenes({
           <h2>مشاهد من الحياة اليومية</h2>
           <p>اربط الكلمة بمكانها: اختر شيئاً في المشهد، تعرّف عليه بالفرنسية، ثم تدرّب على تذكّره.</p>
         </div>
-        <span className="memory-scene-count"><MapPin size={14} /> 3 مشاهد · 24 مفردة</span>
+        <span className="memory-scene-count"><MapPin size={14} /> استكشفت {foundCount} / {scene.items.length} عناصر</span>
       </header>
 
       <div className="memory-scene-tabs" role="tablist" aria-label="اختيار المشهد">
@@ -146,14 +148,14 @@ export default function MemoryScenes({
           )}
         </div>
         <div className="memory-scene-overlay">
-          <div className="memory-scene-instruction">{scene.instruction}</div>
-          {scene.items.map(item => (
+          <div className="memory-scene-instruction"><span>{scene.subtitle}</span>{scene.instruction}</div>
+          {scene.items.map((item, index) => (
             <button type="button" key={item.id}
               className={'memory-scene-hotspot' + (selectedId === item.id ? ' selected' : '')}
               style={{ top: item.top + '%', left: item.left + '%' }}
-              aria-label="اكشف اسماً جديداً في المشهد"
+              aria-label={'اكشف اسم العنصر رقم ' + (index + 1)}
               aria-pressed={selectedId === item.id}
-              onClick={() => setSelectedId(item.id)}>
+              onClick={() => { setSelectedId(item.id); setFoundByScene(current => ({ ...current, [activeScene]: Array.from(new Set([...current[activeScene], item.id])) })); }}>
               <span>{item.emoji}</span>
               <i />
             </button>
@@ -187,7 +189,7 @@ export default function MemoryScenes({
         <div className="memory-scene-empty"><RotateCcw size={18} /> اختر أحد الرموز في المشهد ليظهر اسمه ومعناه وسياقه.</div>
       )}
 
-      <p className="memory-scene-footnote">هذه المشاهد رسوم توضيحية مبنية داخل المنصة وليست صوراً لأماكن حقيقية. جميع العناصر قابلة للاختيار بلوحة المفاتيح أو اللمس.</p>
+      <p className="memory-scene-footnote">هذه المشاهد رسوم توضيحية مبنية داخل المنصة وليست صوراً لأماكن حقيقية. جميع العناصر قابلة للاختيار بلوحة المفاتيح أو اللمس. اختر المشهد التالي لاكتشاف مفردات جديدة.</p>
     </section>
   );
 }
