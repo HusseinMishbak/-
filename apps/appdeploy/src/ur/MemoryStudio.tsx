@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Brain, Check, Headphones, Image, RotateCcw, Sparkles, Volume2 } from 'lucide-react';
+import { Brain, BookOpen, Check, Image, RotateCcw, Sparkles, Volume2 } from 'lucide-react';
 import { LESSONS_PLUS } from './lessonData';
 import { PODCAST } from './podcastData';
 import { VOCABULARY_LIBRARY } from '../vocabularyLibrary';
@@ -123,7 +123,7 @@ export default function MemoryStudio() {
   const [answerChecked, setAnswerChecked] = useState(false);
   const [sessionStarted, setSessionStarted] = useState(false);
 
-  const byId = useMemo(() => new Map(cards.map(card => [card.id, card])), [cards]);
+  const byId = useMemo(() => new Map<string, MemoryCard>(cards.map(card => [card.id, card] as const)), [cards]);
   const currentLevel = st.level || 'A1';
   const reviewState = st.memory || {};
   const day = today();
@@ -194,7 +194,7 @@ export default function MemoryStudio() {
         </div>
         <div className="memory-filter-group" aria-label="طريقة الاستدعاء">
           <button type="button" className={mode === 'meaning' ? 'active' : ''} onClick={() => setMode('meaning')}>
-            <Headphones size={15} /> المعنى
+            <BookOpen size={15} /> المعنى
           </button>
           <button type="button" className={mode === 'visual' ? 'active' : ''} onClick={() => setMode('visual')}>
             <Image size={15} /> الإشارة البصرية
