@@ -22,11 +22,19 @@ export function normalizeMemoryText(value: string): string {
     .toLocaleLowerCase('fr-FR');
 }
 
-/** Keep different Arabic meanings of the same French form separate. */
+/** Keep different Arabic meanings of the same French form separate. Use a short deterministic key. */
 export function memoryId(french: string, arabic: string): string {
   const fr = normalizeMemoryText(french);
   const ar = String(arabic || '').normalize('NFC').trim().replace(/\s+/g, ' ');
-  return 'memory-v1:' + fr + '::' + ar;
+  const source = fr + '\u0000' + ar;
+  let hashA = 2166136261;
+  let hashB = 5381;
+  for (let i = 0; i < source.length; i += 1) {
+    const code = source.charCodeAt(i);
+    hashA = Math.imul(hashA ^ code, 16777619) >>> 0;
+    hashB = (Math.imul(hashB, 33) ^ code) >>> 0;
+  }
+  return 'memory-v1:' + fr.length.toString(36) + '-' + ar.length.toString(36) + '-' + hashA.toString(36) + '-' + hashB.toString(36);
 }
 
 function dateKey(date: Date): string {
