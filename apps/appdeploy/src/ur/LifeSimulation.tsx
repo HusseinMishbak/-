@@ -422,6 +422,7 @@ export default function LifeSimulation() {
   };
 
   useEffect(() => () => {
+    aiRequestId.current += 1;
     voiceStopRef.current?.();
     voiceStopRef.current = null;
   }, []);
@@ -695,7 +696,7 @@ export default function LifeSimulation() {
                   {speechError && <p className="life-ai-error" role="alert">{speechError}</p>}
                   {typedNotice && <p className="life-typed-notice" role="status">{typedNotice}</p>}
                   <div className="life-ai-review-actions">
-                    <button type="button" className="life-ai-review-button" onClick={reviewWithAiTeacher} disabled={!typedAnswer.trim() || aiBusy}>
+                    <button type="button" className="life-ai-review-button" onClick={reviewWithAiTeacher} disabled={!typedAnswer.trim() || aiBusy || listening}>
                       {aiBusy ? <><span className="life-ai-spinner" /> يجري التحليل…</> : <><Sparkles size={15} /> حلّل ردي مع المدرّس الذكي</>}
                     </button>
                     <small>تحليل اختياري يستخدم رسالة واحدة من حصة المدرّس الذكي. يرسل ردك الحالي وسياق المهمة فقط.</small>
