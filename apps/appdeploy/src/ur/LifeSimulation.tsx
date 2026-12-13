@@ -367,6 +367,7 @@ export default function LifeSimulation() {
   const [typedNotice, setTypedNotice] = useState('');
   const [finished, setFinished] = useState(false);
   const completionSaved = useRef(false);
+  const processedTurns = useRef(new Set<number>());
 
   const activeScenario = SCENARIOS.find(scenario => scenario.id === activeId) || null;
   const activeTurn = activeScenario?.turns[turnIndex] || null;
@@ -384,6 +385,7 @@ export default function LifeSimulation() {
     setTypedNotice('');
     setFinished(false);
     completionSaved.current = false;
+    processedTurns.current.clear();
   };
 
   const returnToScenarios = () => {
@@ -415,7 +417,8 @@ export default function LifeSimulation() {
   };
 
   const advance = () => {
-    if (!activeScenario || !selected || completionSaved.current) return;
+    if (!activeScenario || !selected || completionSaved.current || processedTurns.current.has(turnIndex)) return;
+    processedTurns.current.add(turnIndex);
     const nextScore = score + pointsFor(selected.quality);
     const nextTurn = turnIndex + 1;
     setTurnResults(current => [...current, { turnIndex, choice: selected }]);
