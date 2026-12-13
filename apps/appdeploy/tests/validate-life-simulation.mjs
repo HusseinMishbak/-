@@ -137,6 +137,11 @@ assert.ok(trackingFunction.includes('attempts:') && trackingFunction.includes('b
 assert.ok(lifeText.includes('addVocabWord(fr, ar, activeScenario.level, \'life-simulation\')'), 'Scenario vocabulary must be added to the learner vocabulary library after completion');
 assert.ok(lifeText.includes('turnResults.map(result =>'), 'The completed session must provide a dialogue recap');
 assert.ok(lifeText.includes('normalizeAnswer(candidate) === value'), 'Typed answers must be matched only against explicit accepted examples');
+assert.ok(lifeText.includes("api.post('/api/ai-teacher'"), 'Optional semantic reply review must use the existing AI teacher endpoint');
+assert.ok(lifeText.includes("mode: 'correct'") && lifeText.includes("'لا تمنح درجة DELF"), 'AI review must be a single-response language correction, not an exam score');
+assert.ok(lifeText.includes('typedAnswerRef.current.trim().slice(0, 600) === learnerText'), 'AI feedback must not be attached to a different or subsequently edited response');
+assert.ok(lifeText.includes('تحليل اختياري يستخدم رسالة واحدة من حصة المدرّس الذكي'), 'The UI must disclose that AI review uses one teacher message');
+assert.ok(lifeText.includes("messages: [{ role: 'user', content: learnerText }]"), 'Only the current learner response should be sent to AI review');
 assert.ok(lifeText.includes('لا يعني بالضرورة أنها خاطئة'), 'The UI must transparently explain that non-matching free text is not necessarily incorrect');
 assert.ok(css.includes('@media(max-width:640px)') && css.includes('prefers-reduced-motion'), 'Life simulation must be responsive and respect reduced motion');
 
