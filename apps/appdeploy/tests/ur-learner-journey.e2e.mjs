@@ -120,16 +120,25 @@ try {
   const lazyVocabularyRequests = [];
   const progressDashboardRequests = [];
   const homeScreenRequests = [];
+  const courseScreenRequests = [];
   page.on('request', request => {
     if (/vocabularyLibrary/i.test(request.url())) lazyVocabularyRequests.push(request.url());
     if (/ProgressDashboard/i.test(request.url())) progressDashboardRequests.push(request.url());
     if (/HomeScreen/i.test(request.url())) homeScreenRequests.push(request.url());
+    if (/CourseScreen/i.test(request.url())) courseScreenRequests.push(request.url());
   });
 
   await page.goto(origin, { waitUntil: 'domcontentloaded' });
   await page.locator('.app-shell').waitFor({ timeout: 20000 });
   await page.locator('.content-grid').waitFor({ timeout: 20000 });
   assert.ok(homeScreenRequests.length > 0, 'The home route must load its extracted screen chunk');
+  await page.locator('.nav-item').filter({ hasText: 'الدروس حسب المستوى' }).click();
+  await page.locator('.track-grid').waitFor();
+  assert.ok(courseScreenRequests.length > 0, 'Opening the course route must fetch its extracted screen chunk');
+  console.log('E2E: course screen loaded on route entry.');
+  await page.locator('.nav-item').filter({ hasText: 'الرئيسية' }).click();
+  await page.locator('.content-grid').waitFor();
+
   assert.equal(lazyVocabularyRequests.length, 0, 'Initial app load must not fetch the vocabulary library chunk');
   assert.equal(progressDashboardRequests.length, 0, 'Initial app load must not fetch the progress dashboard chunk');
 
