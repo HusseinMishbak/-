@@ -81,7 +81,8 @@ const engineResult = ts.transpileModule(engineText, {
   fileName: 'memoryEngine.ts',
   compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.CommonJS },
 });
-const sandbox = { exports: {}, module: { exports: {} }, require, Date, Math };
+const engineExports = {};
+const sandbox = { exports: engineExports, module: { exports: engineExports }, require, Date, Math };
 vm.runInNewContext(engineResult.outputText, sandbox);
 const engine = sandbox.module.exports;
 const sameWordSameId = engine.memoryId('LA CLÉ', 'المفتاح') === engine.memoryId('la clé', 'المفتاح');
