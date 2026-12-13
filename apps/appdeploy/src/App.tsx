@@ -3976,7 +3976,7 @@ export default function App() {
                 {t.reset}
               </button>
             </div>
-            <ProgressDashboard courseDone={doneCount} courseTotal={lessons.length} onGo={setSection} />
+            <Suspense fallback={<div className="ur2-loading" role="status">جارٍ تحميل لوحة التقدّم...</div>}><ProgressDashboard courseDone={doneCount} courseTotal={lessons.length} onGo={setSection} /></Suspense>
             <div className="progress-summary">
               <div className="progress-big">
                 <strong>
