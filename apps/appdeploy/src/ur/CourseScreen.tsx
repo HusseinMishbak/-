@@ -32,9 +32,7 @@ export default function CourseScreen({
   setChecked, setTab, setSection, journey, openStep, startSubExam,
   filtered, openLesson,
 }: Props) {
-  const section = 'course';
   return (
-        {section === 'course' && (
           <div className="page track-page">
             <div className="page-title">
               <div>
@@ -111,7 +109,5 @@ export default function CourseScreen({
               ))}
             </div>
           </div>
-        )}
-
   );
 }
