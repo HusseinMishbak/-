@@ -1,0 +1,48 @@
+name: UR AppDeploy Full Build and Learner Journey
+
+on:
+  pull_request:
+    branches:
+      - feat/ur-adaptive-learning
+    paths:
+      - 'apps/appdeploy/package.json'
+      - 'apps/appdeploy/vite.config.ts'
+      - 'apps/appdeploy/index.html'
+      - 'apps/appdeploy/src/**'
+      - 'apps/appdeploy/tests/validate-build-artifact.mjs'
+      - 'apps/appdeploy/tests/ur-learner-journey.e2e.mjs'
+      - 'apps/appdeploy/tests/validate-adaptive-learning.mjs'
+      - 'apps/appdeploy/tests/validate-life-simulation.mjs'
+      - 'apps/appdeploy/tests/validate-memory-scenes.mjs'
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: apps/appdeploy
+    steps:
+      - name: Checkout pull request
+        uses: actions/checkout@v4
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install Vite 8 application dependencies
+        run: npm install --no-audit --no-fund --no-progress
+      - name: Build the complete React/Vite app with CI-only AppDeploy adapter
+        env:
+          UR_CI_APPDEPLOY_STUB: 'true'
+        run: npm run build
+      - name: Verify the generated distribution
+        run: node tests/validate-build-artifact.mjs dist
+      - name: Install isolated browser test runtime
+        run: npm install --no-save --no-audit --no-fund playwright
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Run desktop and mobile learner journey
+        run: node tests/ur-learner-journey.e2e.mjs
