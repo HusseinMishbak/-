@@ -122,12 +122,14 @@ try {
   const homeScreenRequests = [];
   const courseScreenRequests = [];
   const lessonScreenRequests = [];
+  const questionsScreenRequests = [];
   page.on('request', request => {
     if (/vocabularyLibrary/i.test(request.url())) lazyVocabularyRequests.push(request.url());
     if (/ProgressDashboard/i.test(request.url())) progressDashboardRequests.push(request.url());
     if (/HomeScreen/i.test(request.url())) homeScreenRequests.push(request.url());
     if (/CourseScreen/i.test(request.url())) courseScreenRequests.push(request.url());
     if (/LessonScreen/i.test(request.url())) lessonScreenRequests.push(request.url());
+    if (/QuestionsScreen/i.test(request.url())) questionsScreenRequests.push(request.url());
   });
 
   await page.goto(origin, { waitUntil: 'domcontentloaded' });
@@ -142,6 +144,15 @@ try {
   await page.locator('.lesson-page').waitFor();
   assert.ok(lessonScreenRequests.length > 0, 'Opening a lesson must fetch its extracted lesson screen chunk');
   console.log('E2E: lesson screen loaded on route entry.');
+  // Grammar Hub → the question-building legacy lesson is a visible route.
+  await page.locator('.nav-item').filter({ hasText: 'القواعد' }).click();
+  const questionGrammarCard = page.locator('.grammar-card').filter({ hasText: 'تكوين السؤال وأدوات الاستفهام' });
+  await questionGrammarCard.locator('.grammar-card-toggle').click();
+  await questionGrammarCard.locator('.grammar-original-link').click();
+  await page.getByRole('heading', { name: 'كيفية السؤال باللغة الفرنسية' }).waitFor();
+  assert.ok(questionsScreenRequests.length > 0, 'Opening the question-building lesson from Grammar Hub must fetch its extracted screen chunk');
+  console.log('E2E: questions screen loaded through the visible Grammar Hub route.');
+
   await page.locator('.nav-item').filter({ hasText: 'الرئيسية' }).click();
   await page.locator('.content-grid').waitFor();
 
