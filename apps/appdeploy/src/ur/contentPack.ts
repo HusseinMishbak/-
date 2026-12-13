@@ -1997,4 +1997,1251 @@ export const EPISODES_101_116: Episode[] = [
         "« Merci ! » — « … »",
         [
           "Bonjour",
-          "Je vous en prie",
+          "Je vous en prie",          "S’il vous plaît"
+        ],
+        1
+      ]
+    ],
+    "tr": [
+      "مرحباً، ماذا تطلبين؟",
+      "مرحباً. أود شاياً من فضلك.",
+      "شاي. وماذا أيضاً؟",
+      "كرواسون من فضلك.",
+      "تفضلي.",
+      "شكراً جزيلاً. كم الحساب؟",
+      "أربعة يورو.",
+      "تفضل خمسة يورو.",
+      "شكراً. وهذا يورو واحد.",
+      "عذراً، أين الحمّام؟",
+      "هناك، على اليمين.",
+      "شكراً سيدي!",
+      "على الرحب والسعة. نهاراً سعيداً!"
+    ]
+  },
+  {
+    "n": 106,
+    "audio": "/audio/podcast-106.mp3",
+    "dur": 127,
+    "lv": "Pré-A1",
+    "fr": "Quel jour sommes-nous ?",
+    "ar": "أي يوم نحن؟",
+    "q": [
+      "Quel jour vient après mercredi ?",
+      [
+        "Jeudi",
+        "Mardi",
+        "Samedi"
+      ],
+      0,
+      "Lundi, mardi, mercredi, jeudi, vendredi, samedi, dimanche."
+    ],
+    "b": [
+      "N|Julien, quel jour sommes-nous ?",
+      "J|Nous sommes lundi.",
+      "N|Et quelle est la date ?",
+      "J|C’est le trois mars.",
+      "N|Le cours de français, c’est quand ?",
+      "J|Le cours est mardi et jeudi.",
+      "N|À quelle heure ?",
+      "J|À dix heures.",
+      "N|Mardi, c’est demain !",
+      "J|Oui, c’est demain.",
+      "N|Et le week-end ?",
+      "J|Samedi et dimanche, il n’y a pas de cours.",
+      "N|Super ! À demain, Julien !"
+    ],
+    "v": [
+      [
+        "un jour",
+        "يوم"
+      ],
+      [
+        "la date",
+        "التاريخ"
+      ],
+      [
+        "aujourd’hui",
+        "اليوم"
+      ],
+      [
+        "demain",
+        "غداً"
+      ],
+      [
+        "un cours",
+        "درس"
+      ],
+      [
+        "le week-end",
+        "عطلة نهاية الأسبوع"
+      ]
+    ],
+    "k": [
+      [
+        "Aujourd’hui, nous sommes…",
+        [
+          "mardi",
+          "lundi",
+          "jeudi"
+        ],
+        1
+      ],
+      [
+        "Le cours est à… heures.",
+        [
+          "trois",
+          "deux",
+          "dix"
+        ],
+        2
+      ],
+      [
+        "Il n’y a pas de cours…",
+        [
+          "samedi",
+          "mardi",
+          "jeudi"
+        ],
+        0
+      ],
+      [
+        "Quelle est la date ?",
+        [
+          "Le dix mars",
+          "Le trois mars",
+          "Le trois mai"
+        ],
+        1
+      ]
+    ],
+    "tr": [
+      "جوليان، أي يوم نحن؟",
+      "اليوم الاثنين.",
+      "وما التاريخ؟",
+      "إنه الثالث من مارس.",
+      "متى درس الفرنسية؟",
+      "الدرس يوم الثلاثاء ويوم الخميس.",
+      "في أي ساعة؟",
+      "في الساعة العاشرة.",
+      "الثلاثاء هو الغد!",
+      "نعم، إنه الغد.",
+      "وعطلة نهاية الأسبوع؟",
+      "السبت والأحد لا يوجد درس.",
+      "رائع! إلى الغد يا جوليان!"
+    ]
+  },
+  {
+    "n": 107,
+    "audio": "/audio/podcast-107.mp3",
+    "dur": 122,
+    "lv": "A2",
+    "fr": "Un rendez-vous à la préfecture",
+    "ar": "موعد في المحافظة",
+    "q": [
+      "En France, la préfecture représente…",
+      [
+        "l’hôpital",
+        "l’État dans le département",
+        "l’école"
+      ],
+      1,
+      "La préfecture représente l’État dans le département. Elle s’occupe, par exemple, des titres de séjour."
+    ],
+    "b": [
+      "N|Julien, je suis un peu stressée. J’ai un rendez-vous à la préfecture jeudi.",
+      "J|C’est pour quoi ?",
+      "N|Pour renouveler mon titre de séjour. Il finit dans deux mois.",
+      "J|Tu as fait ta demande en ligne ?",
+      "N|Oui, j’ai rempli le formulaire et j’ai envoyé mes documents. Maintenant, je dois présenter les originaux.",
+      "J|Alors, prépare bien ton dossier : ton passeport, ta convocation, tes photos et un justificatif de domicile.",
+      "N|Un justificatif de domicile, c’est une facture d’électricité ?",
+      "J|Oui, ou une quittance de loyer. Et regarde la liste officielle, parce que les documents changent selon la situation.",
+      "N|Et si je ne comprends pas une question ?",
+      "J|Tu peux dire : « Excusez-moi, vous pouvez reformuler, s’il vous plaît ? » C’est très poli.",
+      "N|Bonne idée. Et à la fin, qu’est-ce que je demande ?",
+      "J|Demande toujours une preuve de ton passage, et fais une photocopie de tout.",
+      "N|D’accord. J’arriverai quinze minutes en avance.",
+      "J|Parfait ! Tu es prête."
+    ],
+    "v": [
+      [
+        "un titre de séjour",
+        "بطاقة إقامة"
+      ],
+      [
+        "renouveler",
+        "يجدّد"
+      ],
+      [
+        "une convocation",
+        "استدعاء رسمي"
+      ],
+      [
+        "un justificatif de domicile",
+        "إثبات سكن"
+      ],
+      [
+        "remplir un formulaire",
+        "يملأ استمارة"
+      ],
+      [
+        "reformuler",
+        "يعيد الصياغة"
+      ]
+    ],
+    "k": [
+      [
+        "Pourquoi Nour va-t-elle à la préfecture ?",
+        [
+          "Pour un passeport",
+          "Pour renouveler son titre de séjour",
+          "Pour un permis de conduire"
+        ],
+        1
+      ],
+      [
+        "Quel document peut prouver l’adresse ?",
+        [
+          "Une photo",
+          "Une convocation",
+          "Une facture d’électricité"
+        ],
+        2
+      ],
+      [
+        "Que dit-on quand on ne comprend pas ?",
+        [
+          "Vous pouvez reformuler ?",
+          "Ce n’est pas vrai !",
+          "Au revoir."
+        ],
+        0
+      ],
+      [
+        "Que conseille Julien à la fin ?",
+        [
+          "D’arriver en retard",
+          "De tout photocopier",
+          "De payer la facture"
+        ],
+        1
+      ]
+    ],
+    "tr": [
+      "جوليان، أنا متوترة قليلاً. لديّ موعد في المحافظة يوم الخميس.",
+      "لأي غرض؟",
+      "لتجديد بطاقة إقامتي. تنتهي بعد شهرين.",
+      "هل قدّمتِ طلبكِ عبر الإنترنت؟",
+      "نعم، ملأت الاستمارة وأرسلت وثائقي. الآن عليّ تقديم الأصول.",
+      "إذن حضّري ملفكِ جيداً: جواز السفر، والاستدعاء، والصور، وإثبات السكن.",
+      "إثبات السكن، هل هو فاتورة كهرباء؟",
+      "نعم، أو إيصال إيجار. وراجعي القائمة الرسمية، لأن الوثائق تختلف حسب الحالة.",
+      "وإذا لم أفهم سؤالاً؟",
+      "يمكنكِ القول: «المعذرة، هل يمكنكم إعادة الصياغة من فضلكم؟» هذا مهذب جداً.",
+      "فكرة جيدة. وفي النهاية ماذا أطلب؟",
+      "اطلبي دائماً ما يثبت حضوركِ، وصوّري نسخة من كل شيء.",
+      "حسناً. سأصل قبل الموعد بربع ساعة.",
+      "ممتاز! أنتِ جاهزة."
+    ]
+  },
+  {
+    "n": 108,
+    "audio": "/audio/podcast-108.mp3",
+    "dur": 114,
+    "lv": "A2",
+    "fr": "Ouvrir un compte bancaire",
+    "ar": "فتح حساب مصرفي",
+    "q": [
+      "Que signifie « RIB » ?",
+      [
+        "Retrait immédiat de billets",
+        "Réseau international bancaire",
+        "Relevé d’identité bancaire"
+      ],
+      2,
+      "Le relevé d’identité bancaire contient les coordonnées de votre compte."
+    ],
+    "b": [
+      "J|Bonjour madame, je peux vous aider ?",
+      "N|Bonjour, je voudrais ouvrir un compte, s’il vous plaît.",
+      "J|Très bien. Vous avez une pièce d’identité et un justificatif de domicile ?",
+      "N|Oui, voici mon passeport. Mais j’habite chez ma sœur.",
+      "J|Dans ce cas, il faut une attestation d’hébergement, signée par votre sœur, avec une copie de sa pièce d’identité et un justificatif de domicile à son nom.",
+      "N|D’accord, je l’ai. Combien coûte le compte ?",
+      "J|Le compte est gratuit, mais la carte coûte trois euros par mois.",
+      "N|Et je peux retirer de l’argent dans toutes les banques ?",
+      "J|Oui, mais après quatre retraits dans une autre banque, il y a des frais.",
+      "N|Je comprends. Et pour recevoir mon salaire ?",
+      "J|Vous donnez votre RIB à votre employeur. Vous le trouverez dans l’application.",
+      "N|Quand est-ce que je recevrai ma carte ?",
+      "J|Dans une semaine environ. Le code arrive séparément : ne le donnez jamais à personne !",
+      "N|Bien sûr. Merci beaucoup, monsieur."
+    ],
+    "v": [
+      [
+        "ouvrir un compte",
+        "يفتح حساباً"
+      ],
+      [
+        "une pièce d’identité",
+        "وثيقة هوية"
+      ],
+      [
+        "une attestation d’hébergement",
+        "إقرار استضافة"
+      ],
+      [
+        "retirer de l’argent",
+        "يسحب المال"
+      ],
+      [
+        "des frais",
+        "رسوم"
+      ],
+      [
+        "un employeur",
+        "صاحب عمل"
+      ]
+    ],
+    "k": [
+      [
+        "Chez qui habite Nour ?",
+        [
+          "Chez sa sœur",
+          "Chez son employeur",
+          "Seule"
+        ],
+        0
+      ],
+      [
+        "Dans ce dialogue, combien coûte la carte ?",
+        [
+          "Elle est gratuite",
+          "Quatre euros par mois",
+          "Trois euros par mois"
+        ],
+        2
+      ],
+      [
+        "À qui Nour donne-t-elle son RIB ?",
+        [
+          "À sa voisine",
+          "À son employeur",
+          "À la préfecture"
+        ],
+        1
+      ],
+      [
+        "Que faut-il faire avec le code ?",
+        [
+          "Le garder secret",
+          "L’envoyer par mail",
+          "Le donner au conseiller"
+        ],
+        0
+      ]
+    ],
+    "tr": [
+      "مرحباً سيدتي، هل يمكنني مساعدتكِ؟",
+      "مرحباً، أود فتح حساب من فضلك.",
+      "حسناً. هل لديكِ وثيقة هوية وإثبات سكن؟",
+      "نعم، هذا جواز سفري. لكنني أسكن عند أختي.",
+      "في هذه الحالة يلزم إقرار استضافة موقّع من أختكِ، مع نسخة من هويتها وإثبات سكن باسمها.",
+      "حسناً، إنه معي. كم يكلّف الحساب؟",
+      "الحساب مجاني، لكن البطاقة تكلف ثلاثة يورو شهرياً.",
+      "وهل يمكنني سحب المال من كل البنوك؟",
+      "نعم، لكن بعد أربع سحوبات من بنك آخر توجد رسوم.",
+      "فهمت. ولاستلام راتبي؟",
+      "تعطين الـ RIB لصاحب العمل. ستجدينه في التطبيق.",
+      "متى سأستلم بطاقتي؟",
+      "خلال أسبوع تقريباً. يصل الرمز منفصلاً: لا تعطيه لأحد أبداً!",
+      "بالطبع. شكراً جزيلاً سيدي."
+    ]
+  },
+  {
+    "n": 109,
+    "audio": "/audio/podcast-109.mp3",
+    "dur": 130,
+    "lv": "B1",
+    "fr": "Trouver un logement : le dossier",
+    "ar": "البحث عن سكن: الملف",
+    "q": [
+      "Un propriétaire peut-il demander n’importe quel document à un candidat locataire ?",
+      [
+        "Oui, tout est permis",
+        "Non, la loi fixe une liste",
+        "Oui, si le candidat est d’accord"
+      ],
+      1,
+      "Non : en France, la liste des pièces que l’on peut demander est fixée par décret."
+    ],
+    "b": [
+      "N|Julien, j’ai visité sept appartements et j’ai reçu sept refus. Je commence à me décourager.",
+      "J|Ça arrive à beaucoup de monde dans les grandes villes. Tu envoies ton dossier avant ou après la visite ?",
+      "N|Après, quand l’appartement me plaît.",
+      "J|À ta place, je le préparerais à l’avance, pour pouvoir l’envoyer dans l’heure qui suit.",
+      "N|Et qu’est-ce que je dois y mettre exactement ?",
+      "J|Une pièce d’identité, ton contrat de travail, tes trois dernières fiches de paie et ton dernier avis d’imposition, si tu en as un.",
+      "N|Un propriétaire m’a demandé un relevé de compte. C’est normal ?",
+      "J|Non, il n’en a pas le droit. Tu peux refuser poliment.",
+      "N|Et si je n’ai pas de garant ?",
+      "J|Il existe une garantie gratuite, qui s’appelle Visale. Tout le monde n’y a pas droit, mais ça vaut la peine de vérifier.",
+      "N|Je ne connaissais pas. Bien que je cherche depuis trois mois, personne ne m’en avait parlé !",
+      "J|Dernier conseil : méfie-toi des annonces trop belles. Ne verse jamais d’argent avant d’avoir visité et signé.",
+      "N|Justement, hier, quelqu’un m’a demandé deux cents euros pour réserver une visite.",
+      "J|C’est une arnaque classique ! Signale l’annonce tout de suite."
+    ],
+    "v": [
+      [
+        "se décourager",
+        "يفقد حماسه"
+      ],
+      [
+        "un garant",
+        "كفيل"
+      ],
+      [
+        "une fiche de paie",
+        "قسيمة راتب"
+      ],
+      [
+        "un avis d’imposition",
+        "إشعار ضريبي"
+      ],
+      [
+        "ça vaut la peine",
+        "الأمر يستحق"
+      ],
+      [
+        "une arnaque",
+        "عملية احتيال"
+      ]
+    ],
+    "k": [
+      [
+        "Quel est le conseil principal de Julien ?",
+        [
+          "Préparer le dossier à l’avance",
+          "Visiter moins d’appartements",
+          "Payer avant la visite"
+        ],
+        0
+      ],
+      [
+        "Quel document le propriétaire n’a-t-il pas le droit de demander ?",
+        [
+          "Le contrat de travail",
+          "La pièce d’identité",
+          "Un relevé de compte"
+        ],
+        2
+      ],
+      [
+        "Visale, c’est…",
+        [
+          "une annonce",
+          "une garantie gratuite",
+          "un impôt"
+        ],
+        1
+      ],
+      [
+        "Pourquoi parle-t-on d’arnaque ?",
+        [
+          "L’appartement est petit",
+          "Le dossier est incomplet",
+          "On demande de l’argent pour une visite"
+        ],
+        2
+      ]
+    ],
+    "tr": [
+      "جوليان، زرت سبع شقق وتلقيت سبع مرات الرفض. بدأت أفقد حماسي.",
+      "يحدث هذا لكثيرين في المدن الكبرى. هل ترسلين ملفكِ قبل الزيارة أم بعدها؟",
+      "بعدها، عندما تعجبني الشقة.",
+      "لو كنت مكانكِ لحضّرته مسبقاً لأتمكن من إرساله خلال الساعة التالية.",
+      "وماذا يجب أن أضع فيه بالضبط؟",
+      "وثيقة هوية، وعقد عملكِ، وآخر ثلاث قسائم راتب، وآخر إشعار ضريبي إن وُجد.",
+      "طلب مني أحد الملاك كشف حساب. هل هذا طبيعي؟",
+      "لا، ليس من حقه ذلك. يمكنكِ الرفض بأدب.",
+      "وإذا لم يكن لديّ كفيل؟",
+      "توجد ضمانة مجانية اسمها Visale. ليست متاحة للجميع، لكن الأمر يستحق التحقق.",
+      "لم أكن أعرفها. رغم أنني أبحث منذ ثلاثة أشهر، لم يحدثني عنها أحد!",
+      "نصيحة أخيرة: احذري الإعلانات المغرية جداً. لا تدفعي مالاً أبداً قبل الزيارة والتوقيع.",
+      "بالمناسبة، طلب مني شخص أمس مئتي يورو لحجز زيارة.",
+      "هذا احتيال معروف! بلّغي عن الإعلان فوراً."
+    ]
+  },
+  {
+    "n": 110,
+    "audio": "/audio/podcast-110.mp3",
+    "dur": 124,
+    "lv": "B1",
+    "fr": "La réunion parents-professeurs",
+    "ar": "اجتماع أولياء الأمور والمدرّسين",
+    "q": [
+      "En France, l’instruction est obligatoire à partir de…",
+      [
+        "trois ans",
+        "six ans",
+        "cinq ans"
+      ],
+      0,
+      "Depuis 2019, l’instruction est obligatoire dès l’âge de trois ans."
+    ],
+    "b": [
+      "J|Alors Nour, comment s’est passée la réunion au collège de ta nièce ?",
+      "N|Mieux que prévu. Ma sœur craignait de ne pas tout comprendre, alors je l’ai accompagnée.",
+      "J|Et qu’ont dit les professeurs ?",
+      "N|La professeure principale a dit que Yasmine était sérieuse, mais qu’elle ne participait pas assez à l’oral.",
+      "J|C’est fréquent quand on vient d’arriver dans un pays.",
+      "N|C’est ce que ma sœur a expliqué : à la maison, Yasmine parle beaucoup, mais en classe, elle a peur de se tromper.",
+      "J|Et on leur a proposé une solution ?",
+      "N|Oui. La professeure va la faire travailler en petit groupe, et le collège propose une aide aux devoirs deux soirs par semaine.",
+      "J|C’est rassurant. Et le carnet de notes, vous l’avez consulté ?",
+      "N|Tout est en ligne maintenant. On nous a montré comment suivre les notes, les absences et les devoirs.",
+      "J|Beaucoup de parents n’osent pas poser de questions. Quel conseil leur donnerais-tu ?",
+      "N|De noter deux ou trois questions avant la réunion, par exemple : « Comment puis-je aider mon enfant à la maison ? »",
+      "J|Et surtout, de ne pas s’excuser pour leur accent !",
+      "N|Exactement. L’école a besoin des parents, quelle que soit leur langue."
+    ],
+    "v": [
+      [
+        "craindre",
+        "يخشى"
+      ],
+      [
+        "une professeure principale",
+        "المدرّسة المسؤولة عن الصف"
+      ],
+      [
+        "l’aide aux devoirs",
+        "المساعدة في الواجبات"
+      ],
+      [
+        "se tromper",
+        "يخطئ"
+      ],
+      [
+        "oser",
+        "يجرؤ"
+      ],
+      [
+        "rassurant(e)",
+        "مطمئن"
+      ]
+    ],
+    "k": [
+      [
+        "Pourquoi Nour est-elle allée à la réunion ?",
+        [
+          "Elle est professeure",
+          "Pour accompagner sa sœur",
+          "Pour s’inscrire"
+        ],
+        1
+      ],
+      [
+        "Quel est le problème de Yasmine ?",
+        [
+          "Elle est souvent absente",
+          "Elle ne fait pas ses devoirs",
+          "Elle participe peu à l’oral"
+        ],
+        2
+      ],
+      [
+        "Que propose le collège ?",
+        [
+          "Une aide aux devoirs",
+          "Un changement de classe",
+          "Des vacances"
+        ],
+        0
+      ],
+      [
+        "Que conseille Nour aux parents ?",
+        [
+          "De s’excuser",
+          "De préparer des questions",
+          "De ne rien dire"
+        ],
+        1
+      ]
+    ],
+    "tr": [
+      "إذن يا نور، كيف جرى الاجتماع في إعدادية ابنة أختكِ؟",
+      "أفضل من المتوقع. كانت أختي تخشى ألا تفهم كل شيء، فرافقتها.",
+      "وماذا قال المدرّسون؟",
+      "قالت المدرّسة الرئيسية إن ياسمين جادّة، لكنها لا تشارك شفهياً بما يكفي.",
+      "هذا شائع عند من وصل حديثاً إلى بلد.",
+      "هذا ما شرحته أختي: في البيت تتكلم ياسمين كثيراً، لكنها في الصف تخاف أن تخطئ.",
+      "وهل اقتُرح عليهما حل؟",
+      "نعم. ستجعلها المدرّسة تعمل في مجموعة صغيرة، وتقدم الإعدادية مساعدة في الواجبات مساءين في الأسبوع.",
+      "هذا مطمئن. وكشف العلامات، هل اطّلعتم عليه؟",
+      "كل شيء عبر الإنترنت الآن. أرونا كيف نتابع العلامات والغيابات والواجبات.",
+      "كثير من الأهل لا يجرؤون على طرح الأسئلة. بماذا تنصحينهم؟",
+      "أن يكتبوا سؤالين أو ثلاثة قبل الاجتماع، مثل: «كيف يمكنني مساعدة طفلي في البيت؟»",
+      "والأهم ألا يعتذروا عن لهجتهم!",
+      "بالضبط. المدرسة بحاجة إلى الأهل مهما كانت لغتهم."
+    ]
+  },
+  {
+    "n": 111,
+    "audio": "/audio/podcast-111.mp3",
+    "dur": 140,
+    "lv": "C1",
+    "fr": "Lire entre les lignes : l’ironie",
+    "ar": "القراءة بين السطور: السخرية",
+    "q": [
+      "Quel écrivain a publié « Candide », conte philosophique célèbre pour son ironie, en 1759 ?",
+      [
+        "Rousseau",
+        "Diderot",
+        "Voltaire"
+      ],
+      2,
+      "C’est Voltaire, qui tourne en dérision l’optimisme à toute épreuve."
+    ],
+    "b": [
+      "N|Julien, l’autre jour, une collègue est arrivée avec une heure de retard, et notre chef lui a lancé : « Quelle ponctualité ! » J’ai mis quelques secondes à comprendre.",
+      "J|C’est un cas d’école : l’ironie consiste à laisser entendre autre chose, souvent le contraire, de ce que l’on dit.",
+      "N|Le problème, c’est que rien, dans la phrase elle-même, ne le signale.",
+      "J|En effet. Tout repose sur le décalage entre les mots et la situation. À l’oral, l’intonation nous met sur la voie ; à l’écrit, il faut traquer d’autres indices.",
+      "N|Lesquels, par exemple ?",
+      "J|L’exagération, les louanges excessives, les guillemets, ou encore une logique poussée jusqu’à l’absurde.",
+      "N|N’est-ce pas une arme à double tranchant ? Si le lecteur passe à côté, il prend le texte au premier degré.",
+      "J|C’est tout le risque. L’ironie suppose une connivence ; elle flatte ceux qui la saisissent et exclut les autres.",
+      "N|J’y vois même une forme de violence, quand elle s’exerce de haut en bas, d’un chef à une subordonnée.",
+      "J|Votre remarque est juste, et elle rejoint une distinction utile : l’ironie qui interroge le pouvoir n’a pas la même portée que celle qui l’exerce.",
+      "N|Alors, comment réagir quand on n’est pas certain d’avoir compris ?",
+      "J|En demandant, sur un ton léger : « Dois-je le prendre au pied de la lettre ? » On gagne du temps, et l’on oblige l’autre à dévoiler son jeu."
+    ],
+    "v": [
+      [
+        "un cas d’école",
+        "حالة نموذجية"
+      ],
+      [
+        "laisser entendre",
+        "يلمّح"
+      ],
+      [
+        "une arme à double tranchant",
+        "سلاح ذو حدين"
+      ],
+      [
+        "au premier degré",
+        "بالمعنى الحرفي"
+      ],
+      [
+        "la connivence",
+        "التواطؤ الضمني"
+      ],
+      [
+        "au pied de la lettre",
+        "حرفياً"
+      ]
+    ],
+    "k": [
+      [
+        "Selon Julien, à l’écrit, quel élément peut signaler l’ironie ?",
+        [
+          "L’intonation",
+          "Des louanges excessives",
+          "La longueur du texte"
+        ],
+        1
+      ],
+      [
+        "Pourquoi l’ironie est-elle « à double tranchant » ?",
+        [
+          "Elle peut ne pas être comprise",
+          "Elle est toujours drôle",
+          "Elle est interdite au travail"
+        ],
+        0
+      ],
+      [
+        "Quelle réserve exprime Nour ?",
+        [
+          "L’ironie est trop rare",
+          "L’ironie est réservée aux écrivains",
+          "L’ironie peut être violente quand elle vient d’un supérieur"
+        ],
+        2
+      ],
+      [
+        "« Dévoiler son jeu » signifie ici…",
+        [
+          "jouer aux cartes",
+          "révéler ses intentions",
+          "changer de sujet"
+        ],
+        1
+      ]
+    ],
+    "tr": [
+      "جوليان، وصلت زميلة قبل أيام متأخرة ساعة، فقال لها مديرنا: «يا لها من دقة في المواعيد!» احتجت إلى ثوانٍ لأفهم.",
+      "إنها حالة نموذجية: السخرية هي أن توحي بغير ما تقول، وغالباً بعكسه.",
+      "المشكلة أن لا شيء في الجملة نفسها يدل على ذلك.",
+      "فعلاً. كل شيء يقوم على الفجوة بين الكلمات والموقف. في الكلام يرشدنا التنغيم، وفي الكتابة علينا تعقّب مؤشرات أخرى.",
+      "مثل ماذا؟",
+      "المبالغة، والمديح المفرط، وعلامات التنصيص، أو منطق يُدفع إلى حد العبث.",
+      "أليست سلاحاً ذا حدين؟ إن فات ذلك القارئ، أخذ النص بمعناه الحرفي.",
+      "هذا هو الخطر كله. السخرية تفترض تواطؤاً ضمنياً؛ فهي تُرضي من يلتقطها وتقصي الآخرين.",
+      "بل أرى فيها شكلاً من العنف حين تُمارس من أعلى إلى أسفل، من مدير إلى مرؤوسة.",
+      "ملاحظة صائبة، وتلتقي مع تمييز مفيد: السخرية التي تسائل السلطة ليس لها أثر السخرية التي تمارسها.",
+      "إذن كيف نتصرف حين لا نكون متأكدين من الفهم؟",
+      "بأن نسأل بنبرة خفيفة: «هل آخذ هذا حرفياً؟» نكسب وقتاً ونجبر الآخر على كشف أوراقه."
+    ]
+  },
+  {
+    "n": 112,
+    "audio": "/audio/podcast-112.mp3",
+    "dur": 132,
+    "lv": "C1",
+    "fr": "Vulgariser sans trahir",
+    "ar": "تبسيط العلوم دون تشويهها",
+    "q": [
+      "Qui a reçu deux prix Nobel dans deux disciplines scientifiques différentes ?",
+      [
+        "Marie Curie",
+        "Louis Pasteur",
+        "Albert Einstein"
+      ],
+      0,
+      "Marie Curie a été récompensée en physique en 1903, puis en chimie en 1911."
+    ],
+    "b": [
+      "J|Nour, vous présentez bientôt vos travaux sur le stockage du carbone devant un public de non-spécialistes. Comment vous y prenez-vous ?",
+      "N|Avec une certaine appréhension ! Simplifier, c’est forcément renoncer à quelque chose.",
+      "J|Faut-il pour autant s’en tenir au jargon ?",
+      "N|Certainement pas. Le jargon rassure le chercheur, mais il tient le public à distance. Toute la difficulté est de choisir ce que l’on sacrifie.",
+      "J|Donnez-nous un exemple.",
+      "N|Je compare souvent la roche-réservoir à une éponge. L’image est parlante, puisqu’elle évoque les pores. Mais elle induit en erreur : une éponge est molle, la roche ne l’est pas.",
+      "J|Vous conservez malgré tout cette comparaison ?",
+      "N|Oui, à condition d’en signaler aussitôt les limites. Une bonne analogie est un échafaudage : on l’enlève une fois le bâtiment debout.",
+      "J|Et que faites-vous de l’incertitude ? Le public attend souvent un oui ou un non.",
+      "N|C’est le point le plus délicat. Dire « nous ne savons pas encore » passe pour un aveu de faiblesse, alors que c’est le moteur même de la recherche.",
+      "J|Ne craignez-vous pas que certains s’en emparent pour semer le doute ?",
+      "N|Si, bien sûr. Mais taire l’incertitude serait pire : le jour où elle éclate, c’est toute la confiance qui s’effondre."
+    ],
+    "v": [
+      [
+        "vulgariser",
+        "يبسّط العلوم للعامة"
+      ],
+      [
+        "l’appréhension",
+        "القلق / التوجس"
+      ],
+      [
+        "le jargon",
+        "المصطلحات التخصصية"
+      ],
+      [
+        "induire en erreur",
+        "يضلّل"
+      ],
+      [
+        "un échafaudage",
+        "سقالة"
+      ],
+      [
+        "s’emparer de",
+        "يستولي على / يستغل"
+      ]
+    ],
+    "k": [
+      [
+        "Que reproche Nour au jargon ?",
+        [
+          "Il est trop simple",
+          "Il éloigne le public",
+          "Il est imprécis"
+        ],
+        1
+      ],
+      [
+        "Pourquoi l’image de l’éponge est-elle imparfaite ?",
+        [
+          "La roche n’est pas molle",
+          "La roche n’a pas de pores",
+          "L’éponge est trop petite"
+        ],
+        0
+      ],
+      [
+        "Comment Nour utilise-t-elle l’analogie ?",
+        [
+          "Sans aucune explication",
+          "Jamais en public",
+          "En précisant ses limites"
+        ],
+        2
+      ],
+      [
+        "Quelle est sa position sur l’incertitude ?",
+        [
+          "Il faut la cacher",
+          "Il faut l’assumer",
+          "Elle n’existe pas"
+        ],
+        1
+      ]
+    ],
+    "tr": [
+      "نور، ستعرضين قريباً أعمالكِ حول تخزين الكربون أمام جمهور غير متخصص. كيف تتعاملين مع ذلك؟",
+      "بشيء من القلق! فالتبسيط يعني حتماً التخلي عن شيء ما.",
+      "وهل يعني ذلك الاكتفاء بالمصطلحات التخصصية؟",
+      "بالتأكيد لا. المصطلحات تُطمئن الباحث لكنها تُبعد الجمهور. تكمن الصعوبة كلها في اختيار ما نضحي به.",
+      "أعطينا مثالاً.",
+      "كثيراً ما أشبّه الصخر الخازن بالإسفنج. الصورة معبّرة لأنها توحي بالمسام، لكنها مضللة: الإسفنج ليّن والصخر ليس كذلك.",
+      "ومع ذلك تحتفظين بهذا التشبيه؟",
+      "نعم، بشرط التنبيه فوراً إلى حدوده. التشبيه الجيد كالسقالة: نزيلها حين يقوم البناء.",
+      "وماذا تفعلين بعدم اليقين؟ ينتظر الجمهور غالباً نعم أو لا.",
+      "هذه أدق نقطة. قول «لا نعرف بعد» يبدو اعترافاً بالضعف، في حين أنه محرك البحث العلمي ذاته.",
+      "ألا تخشين أن يستغل بعضهم ذلك لزرع الشك؟",
+      "بلى، بالطبع. لكن إخفاء عدم اليقين أسوأ: يوم ينكشف تنهار الثقة كلها."
+    ]
+  },
+  {
+    "n": 113,
+    "audio": "/audio/podcast-113.mp3",
+    "dur": 136,
+    "lv": "C1",
+    "fr": "Le travail a-t-il encore un sens ?",
+    "ar": "هل ما زال للعمل معنى؟",
+    "q": [
+      "Quelle est la durée légale hebdomadaire du travail à temps complet en France ?",
+      [
+        "Trente-cinq heures",
+        "Trente-neuf heures",
+        "Quarante heures"
+      ],
+      0,
+      "La durée légale est de trente-cinq heures ; au-delà, on parle d’heures supplémentaires."
+    ],
+    "b": [
+      "N|Une amie vient de quitter un poste bien payé pour devenir menuisière. Son entourage est tombé des nues.",
+      "J|Ces reconversions font beaucoup parler d’elles. Reste à savoir si elles traduisent un mouvement de fond ou un simple effet de loupe médiatique.",
+      "N|Vous êtes sceptique ?",
+      "J|Prudent, plutôt. On met volontiers en avant le cadre devenu artisan, bien moins la caissière qui, elle, n’a guère le loisir de s’interroger.",
+      "N|Je vous l’accorde. Cela dit, la question du sens ne se réduit pas à un luxe. Une aide-soignante peut aimer son métier et souffrir de ne plus pouvoir bien le faire.",
+      "J|Vous touchez là un point essentiel : ce n’est pas toujours le métier qui perd son sens, mais les conditions dans lesquelles on l’exerce.",
+      "N|D’où l’ambiguïté des entreprises qui affichent de grandes valeurs sans rien changer au quotidien.",
+      "J|Le discours finit alors par se retourner contre elles. À force d’invoquer le sens, on souligne son absence.",
+      "N|Faudrait-il, dans ce cas, attendre moins du travail ?",
+      "J|Certains le défendent : un emploi correct, des horaires décents, et l’épanouissement ailleurs. D’autres y voient une forme de résignation.",
+      "N|Pour ma part, je refuse l’alternative. On peut exiger un travail digne sans en faire le centre de sa vie.",
+      "J|Voilà une conclusion qui ferait un excellent sujet de dissertation !"
+    ],
+    "v": [
+      [
+        "tomber des nues",
+        "يُفاجأ تماماً"
+      ],
+      [
+        "une reconversion",
+        "تحوّل مهني"
+      ],
+      [
+        "un effet de loupe",
+        "أثر التضخيم"
+      ],
+      [
+        "je vous l’accorde",
+        "أوافقك في ذلك"
+      ],
+      [
+        "l’épanouissement",
+        "تحقيق الذات"
+      ],
+      [
+        "la résignation",
+        "الاستسلام للواقع"
+      ]
+    ],
+    "k": [
+      [
+        "Pourquoi Julien est-il prudent ?",
+        [
+          "Les médias montrent surtout certains profils",
+          "Il n’aime pas l’artisanat",
+          "Il manque d’emplois"
+        ],
+        0
+      ],
+      [
+        "L’exemple de l’aide-soignante montre que…",
+        [
+          "le métier est inutile",
+          "le salaire suffit",
+          "les conditions de travail peuvent détruire le sens"
+        ],
+        2
+      ],
+      [
+        "Que se passe-t-il quand une entreprise parle de valeurs sans agir ?",
+        [
+          "Elle recrute mieux",
+          "Son discours se retourne contre elle",
+          "Les salariés l’applaudissent"
+        ],
+        1
+      ],
+      [
+        "Quelle est la position finale de Nour ?",
+        [
+          "Un travail digne, sans en faire le centre de la vie",
+          "Ne plus travailler",
+          "Vivre pour son travail"
+        ],
+        0
+      ]
+    ],
+    "tr": [
+      "تركت صديقة لي للتو وظيفة جيدة الراتب لتصبح نجّارة. وقع الخبر على محيطها كالصاعقة.",
+      "هذه التحولات المهنية تثير حديثاً كثيراً. يبقى أن نعرف: أهي حركة عميقة أم مجرد تضخيم إعلامي؟",
+      "أأنت متشكك؟",
+      "بل حذر. نُبرز بسهولة المدير الذي صار حِرَفياً، أكثر بكثير من أمينة الصندوق التي لا تملك ترف التساؤل.",
+      "أوافقك. لكن مسألة المعنى ليست مجرد ترف. قد تحب مساعدة التمريض مهنتها وتتألم لأنها لم تعد قادرة على أدائها جيداً.",
+      "لقد لمستِ نقطة جوهرية: ليست المهنة دائماً ما يفقد معناه، بل الظروف التي تُمارس فيها.",
+      "ومن هنا غموض الشركات التي ترفع قيماً كبرى دون أن تغيّر شيئاً في الواقع اليومي.",
+      "عندئذ ينقلب الخطاب عليها. فكثرة استحضار المعنى تُبرز غيابه.",
+      "هل ينبغي إذن أن نتوقع من العمل أقل؟",
+      "يدافع بعضهم عن ذلك: وظيفة مقبولة، وساعات لائقة، وتحقيق الذات في مكان آخر. ويرى آخرون في ذلك نوعاً من الاستسلام.",
+      "أما أنا فأرفض هذا الخيار الثنائي. يمكن المطالبة بعمل كريم دون جعله محور الحياة.",
+      "هذه خاتمة تصلح موضوعاً ممتازاً لمقال!"
+    ]
+  },
+  {
+    "n": 114,
+    "audio": "/audio/podcast-114.mp3",
+    "dur": 133,
+    "lv": "C1",
+    "fr": "Traduire l’intraduisible",
+    "ar": "ترجمة ما لا يُترجم",
+    "q": [
+      "Lequel de ces mots français vient de l’arabe ?",
+      [
+        "Fenêtre",
+        "Algèbre",
+        "Jardin"
+      ],
+      1,
+      "« Algèbre » vient de l’arabe « al-jabr », titre d’un traité d’Al-Khwarizmi, savant de Bagdad."
+    ],
+    "b": [
+      "J|Nour, vous passez sans cesse de l’arabe au français. Y a-t-il des mots devant lesquels vous rendez les armes ?",
+      "N|Bien sûr. Prenez « tarab » : cette émotion presque physique que procure la musique. « Extase » est trop fort, « plaisir » trop plat.",
+      "J|Que faites-vous, alors ?",
+      "N|Tout dépend du texte. Tantôt je garde le mot arabe et je l’éclaire par le contexte, tantôt je le déplie en une phrase entière.",
+      "J|On dit volontiers que traduire, c’est trahir. Cette formule vous agace-t-elle ?",
+      "N|Elle me paraît un peu paresseuse. Elle suppose qu’il existerait une fidélité parfaite, dont le traducteur se serait écarté.",
+      "J|Or la langue d’arrivée impose ses propres contraintes.",
+      "N|Précisément. Le français m’oblige à choisir entre « tu » et « vous », là où l’arabe dira simplement « anta ». Ce choix, je dois l’assumer : il dit quelque chose de la relation.",
+      "J|Autrement dit, traduire oblige à rendre explicite ce que l’original laissait en suspens.",
+      "N|Et inversement ! L’arabe distingue le masculin et le féminin jusque dans « tu ». En français, l’information se perd, à moins de la réintroduire ailleurs.",
+      "J|La machine fait-elle aussi bien que vous, aujourd’hui ?",
+      "N|Elle m’impressionne pour les textes courants. Mais elle choisit sans savoir qu’elle choisit. Le traducteur, lui, répond de ses choix."
+    ],
+    "v": [
+      [
+        "rendre les armes",
+        "يستسلم"
+      ],
+      [
+        "procurer",
+        "يبعث / يمنح"
+      ],
+      [
+        "tantôt… tantôt…",
+        "تارة… وتارة…"
+      ],
+      [
+        "s’écarter de",
+        "يحيد عن"
+      ],
+      [
+        "en suspens",
+        "معلّق"
+      ],
+      [
+        "répondre de",
+        "يتحمل مسؤولية"
+      ]
+    ],
+    "k": [
+      [
+        "Pourquoi « tarab » est-il difficile à traduire ?",
+        [
+          "C’est un mot technique",
+          "Aucun équivalent n’en rend la nuance",
+          "Il n’a pas de sens"
+        ],
+        1
+      ],
+      [
+        "Que pense Nour de la formule « traduire, c’est trahir » ?",
+        [
+          "Elle la trouve simpliste",
+          "Elle l’approuve pleinement",
+          "Elle ne la connaît pas"
+        ],
+        0
+      ],
+      [
+        "Que montre l’exemple de « tu » et « vous » ?",
+        [
+          "L’arabe est plus difficile",
+          "Le français est plus précis",
+          "Chaque langue impose des choix"
+        ],
+        2
+      ],
+      [
+        "Selon Nour, qu’est-ce qui distingue le traducteur de la machine ?",
+        [
+          "La vitesse",
+          "La responsabilité de ses choix",
+          "Le vocabulaire"
+        ],
+        1
+      ]
+    ],
+    "tr": [
+      "نور، تنتقلين باستمرار بين العربية والفرنسية. هل من كلمات تستسلمين أمامها؟",
+      "بالطبع. خذ «الطرب»: ذلك الانفعال شبه الجسدي الذي تبعثه الموسيقى. كلمة extase أقوى من اللازم وplaisir باهتة.",
+      "فماذا تفعلين؟",
+      "الأمر يتوقف على النص. تارة أُبقي الكلمة العربية وأوضحها بالسياق، وتارة أبسطها في جملة كاملة.",
+      "كثيراً ما يقال إن الترجمة خيانة. هل تزعجكِ هذه العبارة؟",
+      "تبدو لي كسولة بعض الشيء. فهي تفترض وجود أمانة كاملة حاد عنها المترجم.",
+      "غير أن اللغة الهدف تفرض قيودها الخاصة.",
+      "بالضبط. تجبرني الفرنسية على الاختيار بين tu وvous، حيث تكتفي العربية بـ«أنت». عليّ تحمّل هذا الاختيار: فهو يقول شيئاً عن العلاقة.",
+      "بعبارة أخرى، تجبرنا الترجمة على التصريح بما تركه الأصل معلقاً.",
+      "والعكس صحيح! تميّز العربية بين المذكر والمؤنث حتى في «أنتَ/أنتِ». في الفرنسية تضيع المعلومة ما لم نُعدها في موضع آخر.",
+      "وهل تؤدي الآلة اليوم أداءً مماثلاً لكِ؟",
+      "تبهرني في النصوص العادية. لكنها تختار دون أن تدري أنها تختار. أما المترجم فمسؤول عن خياراته."
+    ]
+  },
+  {
+    "n": 115,
+    "audio": "/audio/podcast-115.mp3",
+    "dur": 130,
+    "lv": "C1",
+    "fr": "Négocier sans perdre la face",
+    "ar": "التفاوض مع حفظ ماء الوجه",
+    "q": [
+      "Dans une négociation « raisonnée », sur quoi faut-il se concentrer ?",
+      [
+        "Les positions",
+        "Les intérêts",
+        "Les personnalités"
+      ],
+      1,
+      "Sur les intérêts. Cette approche a été popularisée par Roger Fisher et William Ury dans un livre paru en 1981."
+    ],
+    "b": [
+      "N|Julien, je dois négocier le calendrier d’un projet avec un partenaire réputé intraitable. J’avoue que j’appréhende.",
+      "J|Commençons par une mise en situation. Je joue votre partenaire : « Nous exigeons une livraison en mars, un point c’est tout. »",
+      "N|Je serais tentée de répondre : « C’est impossible ! »",
+      "J|Et vous voilà position contre position. Cherchez plutôt ce qui se cache derrière la date.",
+      "N|Par exemple : « Je mesure l’importance de cette échéance pour vous. Qu’est-ce qui la rend si déterminante ? »",
+      "J|Excellent. Vous reconnaissez la contrainte sans rien céder. Supposons qu’il réponde : « Nous avons un salon professionnel début avril. »",
+      "N|Alors tout change ! Il n’a peut-être pas besoin du produit fini, mais d’une version de démonstration.",
+      "J|Vous pourriez donc avancer : « Et si nous vous remettions un prototype en mars, quitte à livrer la version définitive en mai ? »",
+      "N|Le conditionnel adoucit la proposition, et « quitte à » introduit la contrepartie. C’est habile.",
+      "J|Et s’il campe sur ses positions ?",
+      "N|Je dirais : « Je crains que nous ne soyons dans une impasse. Je vous propose d’en reparler demain à tête reposée. »",
+      "J|Parfait : vous suspendez sans rompre, et chacun sauve la face."
+    ],
+    "v": [
+      [
+        "intraitable",
+        "صلب لا يلين"
+      ],
+      [
+        "une échéance",
+        "موعد نهائي"
+      ],
+      [
+        "céder",
+        "يتنازل"
+      ],
+      [
+        "quitte à",
+        "حتى لو اقتضى الأمر / على أن"
+      ],
+      [
+        "camper sur ses positions",
+        "يتشبث بمواقفه"
+      ],
+      [
+        "à tête reposée",
+        "بذهن صافٍ"
+      ]
+    ],
+    "k": [
+      [
+        "Pourquoi la date de mars est-elle importante pour le partenaire ?",
+        [
+          "À cause d’un salon professionnel",
+          "À cause des vacances",
+          "Pour des raisons fiscales"
+        ],
+        0
+      ],
+      [
+        "Quelle solution est imaginée ?",
+        [
+          "Livrer tout en mars",
+          "Annuler le projet",
+          "Un prototype en mars, la version finale en mai"
+        ],
+        2
+      ],
+      [
+        "Quel est l’effet du conditionnel dans la proposition ?",
+        [
+          "Il exprime un ordre",
+          "Il adoucit la demande",
+          "Il marque le passé"
+        ],
+        1
+      ],
+      [
+        "Que fait Nour en cas d’impasse ?",
+        [
+          "Elle suspend la discussion",
+          "Elle quitte le projet",
+          "Elle accepte tout"
+        ],
+        0
+      ]
+    ],
+    "tr": [
+      "جوليان، عليّ التفاوض على جدول مشروع مع شريك معروف بصلابته. أعترف أنني متوجسة.",
+      "لنبدأ بتمثيل الموقف. ألعب دور شريككِ: «نطالب بالتسليم في مارس، نقطة على السطر.»",
+      "قد أميل إلى الرد: «هذا مستحيل!»",
+      "وها أنتما موقف ضد موقف. ابحثي بالأحرى عما يختبئ خلف التاريخ.",
+      "مثلاً: «أدرك أهمية هذا الموعد بالنسبة إليكم. ما الذي يجعله حاسماً إلى هذا الحد؟»",
+      "ممتاز. تعترفين بالقيد دون أي تنازل. لنفترض أنه أجاب: «لدينا معرض مهني مطلع أبريل.»",
+      "إذن يتغير كل شيء! ربما لا يحتاج إلى المنتج النهائي بل إلى نسخة عرض.",
+      "يمكنكِ إذن أن تقترحي: «ماذا لو سلّمناكم نموذجاً أولياً في مارس، على أن نسلّم النسخة النهائية في مايو؟»",
+      "صيغة الشرطي تلطّف الاقتراح، وquitte à تُدخل المقابل. هذا ذكي.",
+      "وإذا تشبث بمواقفه؟",
+      "سأقول: «أخشى أننا في طريق مسدود. أقترح أن نتحدث مجدداً غداً بذهن صافٍ.»",
+      "رائع: تعلّقين النقاش دون قطعه، ويحفظ كل طرف ماء وجهه."
+    ]
+  },
+  {
+    "n": 116,
+    "audio": "/audio/podcast-116.mp3",
+    "dur": 139,
+    "lv": "C1",
+    "fr": "Le droit à l’oubli numérique",
+    "ar": "الحق في النسيان الرقمي",
+    "q": [
+      "En quelle année la Cour de justice de l’Union européenne a-t-elle consacré un droit au déréférencement face à Google ?",
+      [
+        "1998",
+        "2021",
+        "2014"
+      ],
+      2,
+      "C’était en 2014, dans l’arrêt dit « Google Spain »."
+    ],
+    "b": [
+      "N|Julien, en préparant un entretien, j’ai cherché mon nom sur Internet. Je suis tombée sur des commentaires que j’avais écrits à seize ans. J’étais mortifiée !",
+      "J|Rassurez-vous, vous n’êtes pas la seule. Le numérique a inversé la règle : jadis, l’oubli allait de soi ; désormais, c’est la mémoire.",
+      "N|Peut-on exiger que ces traces disparaissent ?",
+      "J|En Europe, sous certaines conditions. Mais il faut distinguer l’effacement, qui supprime le contenu, du déréférencement, qui le rend seulement plus difficile à trouver.",
+      "N|La nuance est de taille. Et qui tranche ?",
+      "J|Dans un premier temps, la plateforme elle-même, ce qui ne va pas sans poser problème. En cas de refus, on peut saisir l’autorité de contrôle ; en France, c’est la CNIL.",
+      "N|Imaginons maintenant un élu condamné pour corruption. Pourrait-il, lui aussi, réclamer l’oubli ?",
+      "J|C’est là que le bât blesse. Il faut mettre en balance la vie privée et le droit du public à l’information. Plus la personne joue un rôle public, plus l’effacement se justifie difficilement.",
+      "N|Autrement dit, oublier mes maladresses d’adolescente, oui ; réécrire l’histoire, non.",
+      "J|On ne saurait mieux dire. Encore faut-il que chacun connaisse ses droits.",
+      "N|En attendant, j’ai supprimé mon vieux compte. Il n’est jamais trop tard pour faire le ménage !"
+    ],
+    "v": [
+      [
+        "mortifié(e)",
+        "شديد الخجل"
+      ],
+      [
+        "aller de soi",
+        "يكون بديهياً"
+      ],
+      [
+        "le déréférencement",
+        "إلغاء الفهرسة"
+      ],
+      [
+        "trancher",
+        "يحسم"
+      ],
+      [
+        "c’est là que le bât blesse",
+        "هنا مكمن المشكلة"
+      ],
+      [
+        "mettre en balance",
+        "يوازن بين"
+      ]
+    ],
+    "k": [
+      [
+        "Quelle différence y a-t-il entre effacement et déréférencement ?",
+        [
+          "Aucune",
+          "L’un supprime le contenu, l’autre le rend moins visible",
+          "L’un est gratuit, l’autre payant"
+        ],
+        1
+      ],
+      [
+        "En France, qui peut-on saisir en cas de refus ?",
+        [
+          "La préfecture",
+          "Le journal",
+          "La CNIL"
+        ],
+        2
+      ],
+      [
+        "Dans quel cas l’effacement se justifie-t-il difficilement ?",
+        [
+          "Quand la personne joue un rôle public",
+          "Quand le contenu est ancien",
+          "Quand l’auteur était mineur"
+        ],
+        0
+      ],
+      [
+        "Que veut dire « trancher » dans ce contexte ?",
+        [
+          "Couper",
+          "Décider",
+          "Publier"
+        ],
+        1
+      ]
+    ],
+    "tr": [
+      "جوليان، بينما كنت أحضّر لمقابلة بحثت عن اسمي على الإنترنت. وقعت على تعليقات كتبتها في السادسة عشرة. شعرت بخجل شديد!",
+      "اطمئني، لستِ وحدكِ. قلب العالم الرقمي القاعدة: كان النسيان بديهياً في الماضي، أما الآن فالذاكرة هي البديهية.",
+      "هل يمكن المطالبة باختفاء هذه الآثار؟",
+      "في أوروبا، بشروط معينة. لكن يجب التمييز بين المحو الذي يحذف المحتوى، وإلغاء الفهرسة الذي يجعله أصعب إيجاداً فحسب.",
+      "الفارق كبير. ومن يحسم الأمر؟",
+      "في المرحلة الأولى المنصة نفسها، وهذا لا يخلو من إشكال. وعند الرفض يمكن اللجوء إلى هيئة الرقابة؛ وهي في فرنسا CNIL.",
+      "لنتخيل الآن مسؤولاً منتخباً أُدين بالفساد. هل يمكنه هو أيضاً المطالبة بالنسيان؟",
+      "هنا مكمن المشكلة. يجب الموازنة بين الحياة الخاصة وحق الجمهور في المعلومة. وكلما كان للشخص دور عام، صعب تبرير المحو.",
+      "بعبارة أخرى: نسيان هفواتي في المراهقة، نعم؛ أما إعادة كتابة التاريخ فلا.",
+      "لا يمكن قول ذلك بأفضل منه. ويبقى أن يعرف كل شخص حقوقه.",
+      "في الانتظار، حذفت حسابي القديم. لم يفت الأوان أبداً لترتيب الأمور!"
+    ]
+  }
+];
