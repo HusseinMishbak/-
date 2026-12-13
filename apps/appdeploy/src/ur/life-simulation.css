@@ -147,3 +147,9 @@
 .life-ai-spinner{width:13px;height:13px;border:2px solid #b8c2e8;border-top-color:#4559a4;border-radius:50%;animation:life-ai-spin .75s linear infinite}
 @keyframes life-ai-spin{to{transform:rotate(360deg)}}
 @media(prefers-reduced-motion:reduce){.life-ai-spinner{animation:none}}
+
+
+.life-voice-button{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:1px solid #d5def0!important;border-radius:10px;background:#edf2fb!important;color:#405a91!important;padding:0 12px!important;font-size:12px;font-weight:800;cursor:pointer}
+.life-voice-button.active{border-color:#e4b7b7!important;background:#fff0f0!important;color:#a34848!important}
+.life-voice-button:focus-visible{outline:3px solid rgba(64,90,145,.24);outline-offset:2px}
+.life-voice-button>span{display:inline-flex;align-items:center;justify-content:center}
